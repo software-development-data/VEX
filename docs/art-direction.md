@@ -8,3 +8,5 @@ User clarification: interface art follows the approved attack button; other game
 - Preserve class/race identity, disciple growth, and functional HP/MP and rank distinctions. Do not recolor actual recovery items when changing their feature/menu category icon.
 
 V93 supersedes V92's full-color feature icons for UI use. Runtime mapping keeps the existing semantic keys but points at `feature93-*.png`. Earlier source sprites remain as archived source art, not runtime replacements for world or item sprites.
+
+UI role classes must stay version-independent. Modal title and section art use `feature-title-icon` and `feature-section-icon`, with explicit display dimensions, never their native sprite size. Changing an asset filename/version must not rename CSS roles. Quest geometry belongs to its frame registration, not the skill-loadout updater.

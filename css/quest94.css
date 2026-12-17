@@ -1,0 +1,14 @@
+/* Text uses the new frame's quiet inset, without the old left scroll reservation. */
+#hud-overlay .journey-panel{padding:23px 25px 15px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;box-sizing:border-box}
+#hud-overlay .journey-panel>.hud-painted-surface{object-fit:contain!important}
+#hud-overlay .journey-panel>b{font-size:13px!important;line-height:15px!important;margin:0!important}
+#hud-overlay .journey-panel #hud-journey{margin-top:2px!important;max-height:none!important;overflow:visible!important;font-size:11px!important;line-height:13px!important}
+#hud-overlay .journey-panel #hud-journey>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:14px!important}
+#hud-overlay .journey-panel small{display:-webkit-box!important;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px!important;font-size:10px!important;line-height:12px!important}
+#hud-overlay .journey-panel .quest94-reward{display:block;margin-top:2px;font-size:10px;line-height:12px;color:#ffe190;white-space:nowrap}
+#game-modal .modal-head{align-items:center;gap:10px;min-height:58px;height:auto}
+#game-modal #modal-title{flex:1;max-width:calc(100% - 48px);min-width:0;font-size:16px;line-height:21px;margin:0}
+#game-modal #modal-title>span{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#game-modal #btn-modal-close{flex:none}
+@media(max-width:480px){#hud-overlay .vex-world-feed{top:276px!important}#game-modal #modal-title{font-size:14px;line-height:19px}}
+@media(max-height:480px) and (min-width:601px){#hud-overlay .journey-panel{padding:18px 20px 12px!important}#hud-overlay .journey-panel>b{font-size:11px!important;line-height:13px!important}#hud-overlay .journey-panel #hud-journey{font-size:10px!important;line-height:12px!important}#hud-overlay .journey-panel #hud-journey>div{line-height:12px!important}#hud-overlay .journey-panel small{font-size:9px!important;line-height:10px!important}#hud-overlay .journey-panel .quest94-reward{font-size:9px;line-height:11px}}

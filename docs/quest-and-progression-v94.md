@@ -1,0 +1,13 @@
+# V94 — quest frame, title sizing and useful quest XP
+
+Redrew the quest frame in the approved attack-button gold/brown style, without the old scroll protrusion. `quest94.png` is the unmodified generated source `/workspace/generated_images/exec-2db2c3a6-5a64-432e-b5d6-d8e6e0798262.png` (2172×724). Its measured dimensions and safe inset live in `quest94-geometry.js`. Removed the skill-loadout updater's repeated overwrite of quest dimensions; the quest frame now has one geometry owner. Text uses the plain interior, with a visible completion-EXP line and a portrait gap before world announcements.
+
+Fixed a V93 regression: version-prefixed icon classes changed in JS while CSS still targeted the older names. This allowed native 256px title/section icons into modal layouts. Those role classes are now stable (`feature-title-icon`, `feature-section-icon`), titles may wrap to two lines, and the close control has a reserved gutter. Stylesheet versions are refreshed.
+
+Changed hero XP need from `110*L^2.6*(1+L/80)^.8` to `80*L^2.1*(1+L/100)^.6`. Intrinsic monster stats/XP, relative-level XP and kill rate multiplier remain unchanged. The existing companion curve remains four times the hero curve plus 120, keeping independent companion levels while easing the same progression pressure. No stored levels, EXP or allocated potential are reset. On entry, grantExp with zero added XP applies the new thresholds to previously earned EXP immediately.
+
+Completion XP scales to the level when accepted and is saved as a stable reward snapshot. Reaccepting or leveling cannot raise that snapshot. Existing accepted quests acquire a snapshot on first read after update. Hunt completion adds at least twice the XP of ten same-level monsters (using the highest normal species coefficient); boss completion uses twice a comparable boss reward. Exploration/farm/item tasks have level-scaled rewards with existing minimums. Acceptance itself grants no XP; existing completion/auto-turn-in behavior pays once. Existing XP buffs apply through grantExp once.
+
+Examples at level 20: need 48,168 XP instead of 317,393; ten-monster quest completion 105,140 XP instead of the old fixed 300, in addition to kill XP. An isolated browser turn-in starts at Lv20/0XP and reaches Lv22/3,341XP with 6 potential points, then retains exactly that after reload.
+
+Validation: production build; 241 unit tests; quest text-safe bounds and visible reward at 1280×720, 844×390, 390×844 and 320×740; modal title/close separation and icon-size regression; quest acceptance, inventory fruit progress, single rewards and reload; existing responsive panels and inventory/skills/mail/rank/attendance regression.

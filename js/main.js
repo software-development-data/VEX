@@ -101,7 +101,7 @@ async function pullVexWorld(){if(!runningGame||vexPolling||location.hostname.end
 
 async function startGameWithState(loadedState) {
   if(!await requireAccount())return;
-  state = suspendRiding(ensureZegion(ensureTransformations(loadedState)));state.autoFightMode=0;autoFight=false;cancelNavigation90();
+  state = suspendRiding(ensureZegion(ensureTransformations(loadedState)));state.autoFightMode=0;autoFight=false;cancelNavigation90();grantExp(state,0);
   if(!heroSkillUnlocked(state,'awaken')){state.awakenedTimer=0;state.heroTransformFlash=0;}
   player.pendingRespawn=state.hp<=0;player.race=heroRace(state).id;player.raceForm=heroForm(state);
   combat.pendingMelee = [];

@@ -591,8 +591,8 @@
   }
 
   // js/balance.js
-  var BALANCE = Object.freeze({ phase: "BALANCED", xpRate: 1, recruitChance: 0.25, recruitCooldown: 45 });
-  var heroXpCurve = (level) => Math.floor(110 * Math.pow(Math.max(1, level), 2.6) * Math.pow(1 + Math.max(1, level) / 80, 0.8));
+  var BALANCE = Object.freeze({ phase: "QUEST_FRIENDLY", xpRate: 1, recruitChance: 0.25, recruitCooldown: 45 });
+  var heroXpCurve = (level) => Math.floor(80 * Math.pow(Math.max(1, level), 2.1) * Math.pow(1 + Math.max(1, level) / 100, 0.6));
   var companionXpCurve = (level) => Math.floor(heroXpCurve(level) * 4 + 120);
   function killXpAward(base, owner = "hero") {
     const xp = Math.max(0, Math.floor((base || 0) * BALANCE.xpRate));
@@ -2522,21 +2522,35 @@
     { id: "farm-fruit", name: "H\u1ED3i ph\u1EE5c linh l\u1EF1c", goal: 1, metric: (s) => s.devilFruitUsed || 0, hint: "M\u1EDF Trang b\u1ECB \u2192 H\xE0nh trang, d\xF9ng m\u1ED9t qu\u1EA3 qu\u1EF7 \u0111\u1EC3 h\u1ED3i HP/MP.", gold: 150, xp: 200 },
     { id: "equipment", name: "Trang b\u1ECB chi\u1EBFn l\u1EE3i ph\u1EA9m", goal: 1, metric: (s) => Object.values(s.wornGear || {}).filter(Boolean).length, hint: "Nh\u1EB7t trang b\u1ECB t\u1EEB qu\xE1i v\xE0 m\u1EB7c trong H\xE0nh trang.", gold: 200, xp: 250 }
   ];
+  function questXp94(q, level) {
+    const lv = Math.max(1, Math.min(120, Math.floor(Number(level) || 1))), normal = Math.ceil(25 * lv ** 1.65 * 1.5);
+    if (q.id === "hunt") return Math.max(q.xp, normal * q.goal * 2);
+    if (q.id === "boss") return Math.max(q.xp, normal * 6 * 2);
+    const share = { explore: 0.75, "farm-harvest": 0.6, "farm-fruit": 0.5, equipment: 0.75 }[q.id] || 0.5;
+    return Math.max(q.xp, Math.ceil(heroXpCurve(lv) * share));
+  }
   function currentQuest(state2) {
     state2.questClaims ??= [];
     const q = STARTER_QUESTS.find((q2) => !state2.questClaims.includes(q2.id));
-    return q ? { ...q, progress: Math.min(q.goal, q.metric(state2)), ready: q.metric(state2) >= q.goal } : null;
+    if (!q) return null;
+    const accepted = state2.acceptedQuestId === q.id;
+    if (accepted && state2.questReward94?.id !== q.id) state2.questReward94 = { id: q.id, level: state2.level, xp: questXp94(q, state2.level) };
+    return { ...q, xp: accepted ? state2.questReward94.xp : questXp94(q, state2.level), progress: Math.min(q.goal, q.metric(state2)), ready: q.metric(state2) >= q.goal };
   }
   function acceptQuest(state2) {
     const q = currentQuest(state2);
     if (!q) return null;
-    state2.acceptedQuestId = q.id;
-    return q;
+    if (state2.acceptedQuestId !== q.id) {
+      state2.acceptedQuestId = q.id;
+      state2.questReward94 = { id: q.id, level: state2.level, xp: q.xp };
+    }
+    return currentQuest(state2);
   }
   function claimQuest(state2) {
     const q = currentQuest(state2);
     if (!q?.ready || state2.acceptedQuestId !== q.id) return null;
     state2.acceptedQuestId = null;
+    state2.questReward94 = null;
     state2.inventory.potionsHp = (state2.inventory.potionsHp || 0) + 2;
     state2.inventory.potionsMp = (state2.inventory.potionsMp || 0) + 2;
     state2.questClaims.push(q.id);
@@ -2739,11 +2753,6 @@
     });
   }
   function updateSkillLoadoutHUD82(s) {
-    const q = document.querySelector(".journey-panel");
-    if (q) {
-      q.style.setProperty("--quest-height", 328 * hud82_geometry_default.quest82.source[1] / hud82_geometry_default.quest82.source[0] + "px");
-      q.style.setProperty("--quest-compact-height", 260 * hud82_geometry_default.quest82.source[1] / hud82_geometry_default.quest82.source[0] + "px");
-    }
     const root = document.documentElement;
     for (const [k, v] of Object.entries({ "--map82-height": 238 * hud82_geometry_default.map82.source[1] / hud82_geometry_default.map82.source[0] + "px", "--map82-left": 238 * hud82_geometry_default.map82.window[0] / hud82_geometry_default.map82.source[0] + "px", "--map82-top": 24 + 238 * hud82_geometry_default.map82.window[1] / hud82_geometry_default.map82.source[0] + "px", "--map82-width": 238 * hud82_geometry_default.map82.window[2] / hud82_geometry_default.map82.source[0] + "px", "--map82-inner-height": 238 * hud82_geometry_default.map82.window[3] / hud82_geometry_default.map82.source[0] + "px" })) if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v);
     const slots = ensureSkillLoadout82(s), layout = slotsGeometry82();
@@ -3652,6 +3661,9 @@
     });
   }
 
+  // assets/painted/quest94-geometry.js
+  var quest94_geometry_default = { "source": [2172, 724], "safe": [0.08, 0.18, 0.84, 0.66] };
+
   // js/hudGeometry81.js
   var RADAR_ART81 = Object.freeze({ source: [1e3, 500], display: [238, 119], window: [105, 126, 791, 248], offsetY: 24, raster: [376, 118] });
   var SKILL_RINGS81 = Object.freeze({ center: [298, 208], size: 62, rings: [{ radius: 108, angles: [-95, -60, -25, 10], keys: ["fireball", "dash", "icelance", "lightning"] }, { radius: 172, angles: [-55, -30, -1, 24], keys: ["clones", "meteor", "blackhole", "awaken"] }] });
@@ -3662,7 +3674,7 @@
       return { key: key2, layer: layer + 1, size, radius: ring.radius, x: cx - ring.radius * Math.cos(a) - size / 2, y: cy + ring.radius * Math.sin(a) - size / 2 };
     }));
   }
-  var QUEST_ART81 = Object.freeze({ source: [845, 277], width: 328, compactWidth: 260, safe: [150, 85, 635, 130] });
+  var QUEST_ART81 = Object.freeze({ source: quest94_geometry_default.source, width: 328, compactWidth: 260, safe: [quest94_geometry_default.source[0] * 0.08, quest94_geometry_default.source[1] * 0.18, quest94_geometry_default.source[0] * 0.84, quest94_geometry_default.source[1] * 0.66] });
   function installHudGeometry81() {
     const q = document.querySelector(".journey-panel");
     if (q?.style?.setProperty) {
@@ -4557,7 +4569,7 @@
       const name = document.createElement("span");
       name.textContent = title.textContent;
       const image = document.createElement("img");
-      image.className = "feature93-title-icon";
+      image.className = "feature-title-icon";
       image.src = "assets/painted/" + file;
       image.alt = "";
       image.setAttribute("aria-hidden", "true");
@@ -4568,7 +4580,7 @@
       if (!key2) continue;
       const image = document.createElement("img");
       image.src = "assets/painted/" + featureArtwork92(key2);
-      image.className = "feature93-section-icon";
+      image.className = "feature-section-icon";
       image.alt = "";
       image.setAttribute("aria-hidden", "true");
       heading.prepend(image);
@@ -6839,7 +6851,7 @@
       }
       const journey = document.getElementById("hud-journey");
       if (journey) {
-        const q = currentQuest(state2), accepted = q && state2.acceptedQuestId === q.id, key2 = q ? q.id + ":" + q.progress + ":" + accepted : "complete";
+        const q = currentQuest(state2), accepted = q && state2.acceptedQuestId === q.id, key2 = q ? q.id + ":" + q.progress + ":" + accepted + ":" + q.xp : "complete";
         if (journey.dataset.quest !== key2) {
           journey.dataset.quest = key2;
           journey.replaceChildren();
@@ -6851,6 +6863,10 @@
             const hint = document.createElement("small");
             hint.textContent = accepted ? q.ready ? "Ho\xE0n th\xE0nh \xB7 t\u1EF1 nh\u1EADn th\u01B0\u1EDFng..." : q.hint : "B\u1EA5m \u0111\u1EC3 t\u1EF1 \u0111\u1EBFn Tr\u01B0\u1EDFng l\xE0ng v\xE0 nh\u1EADn nhi\u1EC7m v\u1EE5.";
             journey.append(hint);
+            const reward = document.createElement("strong");
+            reward.className = "quest94-reward";
+            reward.textContent = "Th\u01B0\u1EDFng nhi\u1EC7m v\u1EE5: +" + q.xp.toLocaleString("vi-VN") + " EXP";
+            journey.append(reward);
           }
         }
       }
@@ -7714,6 +7730,7 @@
     state.autoFightMode = 0;
     autoFight = false;
     cancelNavigation90();
+    grantExp(state, 0);
     if (!heroSkillUnlocked(state, "awaken")) {
       state.awakenedTimer = 0;
       state.heroTransformFlash = 0;

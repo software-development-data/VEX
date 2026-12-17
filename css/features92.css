@@ -1,7 +1,7 @@
 #modal-title{display:flex;align-items:center;gap:9px;min-width:0;max-width:calc(100% - 42px)}
 #modal-title>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-#game-modal .feature92-title-icon{width:28px;height:28px;object-fit:contain;flex:none;margin:0;filter:none}
-#game-modal .feature92-section-icon{width:32px;height:32px;object-fit:contain;vertical-align:middle;margin:0 8px 0 0;filter:none}
+#game-modal .feature-title-icon{width:28px;height:28px;object-fit:contain;flex:none;margin:0;filter:none}
+#game-modal .feature-section-icon{width:32px;height:32px;object-fit:contain;vertical-align:middle;margin:0 8px 0 0;filter:none}
 #hud-overlay .q-btn>img[src*="feature92-"]{width:30px;height:30px;object-fit:contain;flex:none;filter:none}
 #hud-overlay .q-btn>span{min-width:0}
-@media(max-width:480px){#game-modal .feature92-title-icon{width:24px;height:24px}#modal-title{gap:6px}}
+@media(max-width:480px){#game-modal .feature-title-icon{width:24px;height:24px}#modal-title{gap:6px}}

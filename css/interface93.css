@@ -1,6 +1,6 @@
 /* UI uses the approved attack-button gold/flame style. World/item art is separate. */
 #hud-overlay .quick-menu .q-btn{background:none!important;border:8px solid transparent!important;border-image:url('../assets/painted/ui83-field.png') 48 fill stretch!important;border-radius:0!important;box-shadow:none!important;padding:4px!important;min-height:78px;box-sizing:border-box}
 #hud-overlay .quick-menu .q-btn>img[src*="feature93-"]{width:38px!important;height:38px!important;object-fit:contain!important;filter:none!important;flex-shrink:0}
-#game-modal .feature92-title-icon{width:30px;height:30px}
-#game-modal .feature92-section-icon{width:34px;height:34px}
-@media(max-width:480px){#hud-overlay .quick-menu .q-btn{min-height:78px}#game-modal .feature92-title-icon{width:26px;height:26px}}
+#game-modal .feature-title-icon{width:30px;height:30px}
+#game-modal .feature-section-icon{width:34px;height:34px}
+@media(max-width:480px){#hud-overlay .quick-menu .q-btn{min-height:78px}#game-modal .feature-title-icon{width:26px;height:26px}}

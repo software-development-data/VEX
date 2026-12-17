@@ -1,3 +1,4 @@
+import{heroXpCurve}from'./balance.js';
 export const STARTER_QUESTS=[
  {id:'explore',name:'Bước chân đầu tiên',goal:2,metric:s=>new Set(s.visitedProvinces||[]).size,hint:'Bấm đá dịch chuyển, chọn một map đủ cấp rồi dịch chuyển để khám phá.',gold:300,xp:100},
  {id:'hunt',name:'Rèn luyện linh lực',goal:10,metric:s=>s.kills||0,hint:'Rời map chính, đánh bại 10 quái vật.',gold:700,xp:300},
@@ -6,6 +7,7 @@ export const STARTER_QUESTS=[
  {id:'farm-fruit',name:'Hồi phục linh lực',goal:1,metric:s=>s.devilFruitUsed||0,hint:'Mở Trang bị → Hành trang, dùng một quả quỷ để hồi HP/MP.',gold:150,xp:200},
  {id:'equipment',name:'Trang bị chiến lợi phẩm',goal:1,metric:s=>Object.values(s.wornGear||{}).filter(Boolean).length,hint:'Nhặt trang bị từ quái và mặc trong Hành trang.',gold:200,xp:250}
 ];
-export function currentQuest(state){state.questClaims??=[];const q=STARTER_QUESTS.find(q=>!state.questClaims.includes(q.id));return q?{...q,progress:Math.min(q.goal,q.metric(state)),ready:q.metric(state)>=q.goal}:null;}
-export function acceptQuest(state){const q=currentQuest(state);if(!q)return null;state.acceptedQuestId=q.id;return q;}
-export function claimQuest(state){const q=currentQuest(state);if(!q?.ready||state.acceptedQuestId!==q.id)return null;state.acceptedQuestId=null;state.inventory.potionsHp=(state.inventory.potionsHp||0)+2;state.inventory.potionsMp=(state.inventory.potionsMp||0)+2;state.questClaims.push(q.id);state.gold+=q.gold;return q;}
+export function questXp94(q,level){const lv=Math.max(1,Math.min(120,Math.floor(Number(level)||1))),normal=Math.ceil(25*lv**1.65*1.5);if(q.id==='hunt')return Math.max(q.xp,normal*q.goal*2);if(q.id==='boss')return Math.max(q.xp,normal*6*2);const share={explore:.75,'farm-harvest':.6,'farm-fruit':.5,equipment:.75}[q.id]||.5;return Math.max(q.xp,Math.ceil(heroXpCurve(lv)*share));}
+export function currentQuest(state){state.questClaims??=[];const q=STARTER_QUESTS.find(q=>!state.questClaims.includes(q.id));if(!q)return null;const accepted=state.acceptedQuestId===q.id;if(accepted&&state.questReward94?.id!==q.id)state.questReward94={id:q.id,level:state.level,xp:questXp94(q,state.level)};return{...q,xp:accepted?state.questReward94.xp:questXp94(q,state.level),progress:Math.min(q.goal,q.metric(state)),ready:q.metric(state)>=q.goal};}
+export function acceptQuest(state){const q=currentQuest(state);if(!q)return null;if(state.acceptedQuestId!==q.id){state.acceptedQuestId=q.id;state.questReward94={id:q.id,level:state.level,xp:q.xp};}return currentQuest(state);}
+export function claimQuest(state){const q=currentQuest(state);if(!q?.ready||state.acceptedQuestId!==q.id)return null;state.acceptedQuestId=null;state.questReward94=null;state.inventory.potionsHp=(state.inventory.potionsHp||0)+2;state.inventory.potionsMp=(state.inventory.potionsMp||0)+2;state.questClaims.push(q.id);state.gold+=q.gold;return q;}
