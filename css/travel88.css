@@ -13,3 +13,10 @@
 @media(max-width:480px) and (orientation:portrait){#map-arrival88{top:40%}}
 .map88-current small{display:block;margin-top:4px;color:#d7b67a}
 @media(max-width:480px) and (orientation:portrait){#hud-overlay .map88-label #hud-map-title{font-size:18px!important;line-height:22px!important}}
+
+#hud-overlay #btn-map-radar90{pointer-events:auto;z-index:7;background:transparent!important;border:0!important;border-image:none!important;box-shadow:none!important;padding:0!important;min-width:0;cursor:pointer}
+#hud-overlay #btn-map-radar90:focus-visible{outline:2px solid #ffe3a3;outline-offset:-5px}
+
+.settings90{max-width:760px;margin:auto}.settings90-row{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:8px;margin-bottom:8px;border:10px solid transparent;border-image:url('../assets/painted/ui83-row.png') 60 fill stretch}.settings90-row span{flex:1;min-width:0}.settings90-row small{display:block;margin-top:6px;line-height:1.5;color:#d8bb8b}.settings90-row input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#dda840}.settings90-row input[type=number]{width:72px;min-height:40px}.owner90-nav{display:flex;gap:10px;flex-wrap:wrap}.owner90-nav button{min-width:110px;min-height:44px}
+
+#hud-overlay .portrait-medallion{pointer-events:auto;cursor:pointer}

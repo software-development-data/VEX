@@ -1,3 +1,4 @@
+import{gameOption90,supportReady90}from'./gameSettings90.js';
 import{questRoute89}from'./questNavigation89.js';
 import{installTeleportStone88,teleportStoneX88,teleportDestination88}from'./teleport88.js';
 let teleportStone88=null;
@@ -13,7 +14,6 @@ import {tickGardener} from './gardener.js';
 import {refreshCommunity} from './community.js';
 import {recoverParty,hurtCompanion} from './recovery.js';
 import {currentQuest,claimQuest} from './quests.js';
-import {mapTravelBlock} from './mapProgression.js';
 import {heroSkillUnlocked} from './heroSkillUnlocks.js';
 import {accountReady,requireAccount} from './accountUI.js';
 import {MOUNTS_LOCKED,suspendRiding} from './mountAvailability.js';
@@ -88,13 +88,20 @@ let saveAcc = 0;
 let petAtkAcc = 0;
 let runningGame = false;
 
+function cancelNavigation90(){
+  state.questNavigation=null;
+  for(const key of Object.keys(keys))keys[key]=false;
+  joy.active=false;joy.dx=joy.dy=0;
+  const base=document.getElementById('joystick-base'),thumb=document.getElementById('joystick-thumb');
+  base?.classList.remove('moving');if(thumb)thumb.style.transform='translate(0px, 0px)';
+}
 let vexPolling=false,vexClockAcc=0;
 function applyVexReward(outcome){state.vexAwarded??=[];if(!outcome?.completed||state.vexAwarded.includes(outcome.id))return;const result=awardVexCompanion(state,outcome.companionId);state.vexAwarded.push(outcome.id);state.lastRecruitResult=result;addLog(state,result.duplicate?'Đã có '+result.name+': nhận 1 vé đổi đệ tử.':'Đã hạ Super Vex và nhận '+result.name+'!');saveState(state);}
 async function pullVexWorld(){if(!runningGame||vexPolling||location.hostname.endsWith('github.io'))return;vexPolling=true;try{for(const e of world.enemies.filter(e=>e.encounterId&&e.engaged&&Date.now()-(e.lastCombatAt||0)<10000))await fetch('api/world/vex/touch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:e.encounterId,stage:e.vexStage})});const r=await fetch('api/world/vex');if(r.ok){const data=await r.json();if(data.shared){state.vexShared=true;state.vexWorld=data.world;for(const reward of data.rewards||[])applyVexReward(reward);syncVexMap(state,world);}else state.vexShared=false;}}catch{}finally{vexPolling=false;}}
 
 async function startGameWithState(loadedState) {
   if(!await requireAccount())return;
-  state = suspendRiding(ensureZegion(ensureTransformations(loadedState)));state.autoFightMode=0;autoFight=false;
+  state = suspendRiding(ensureZegion(ensureTransformations(loadedState)));state.autoFightMode=0;autoFight=false;cancelNavigation90();
   if(!heroSkillUnlocked(state,'awaken')){state.awakenedTimer=0;state.heroTransformFlash=0;}
   player.pendingRespawn=state.hp<=0;player.race=heroRace(state).id;player.raceForm=heroForm(state);
   combat.pendingMelee = [];
@@ -128,7 +135,7 @@ async function startGameWithState(loadedState) {
 function travelToProvince(provinceId, viaPortal, entrySide=1) {
   state.lastAttacker=null;
   const prov = getProvince(provinceId);
-  const blocked=player.pendingRespawn?'':state.level<prov.minLevel?`Cần Lv.${prov.minLevel} để vào ${prov.name}.`:viaPortal?(teleportDestination88(state,provinceId)?'':'Điểm đến không hợp lệ.'):mapTravelBlock(state,world.province.id,prov.id);if(blocked){if(!state.travelHintAt||Date.now()-state.travelHintAt>3000){addLog(state,blocked);state.travelHintAt=Date.now();}return false;}
+  const blocked=player.pendingRespawn?'':state.level<prov.minLevel?`Cần Lv.${prov.minLevel} để vào ${prov.name}.`:viaPortal?(teleportDestination88(state,provinceId)?'':'Điểm đến không hợp lệ.'):'';if(blocked){if(!state.travelHintAt||Date.now()-state.travelHintAt>3000){addLog(state,blocked);state.travelHintAt=Date.now();}return false;}
   state.provinceId = prov.id;
   state.revivedUsedInMap = false;
   syncVexMap(state,world);
@@ -136,7 +143,7 @@ function travelToProvince(provinceId, viaPortal, entrySide=1) {
   syncVexMap(state,world);
   player.x = viaPortal ? teleportStoneX88(prov) : entrySide<0 ? WORLD_W-110 : 110;
   player.y = viaPortal ? MONOLITH_Y : GROUND_Y;
-  player.vy = 0;
+  player.vy = 0;player.vx=0;player.isGrounded=true;
   player.isFlying = false;player.flightExhausted=false;player.flightNeedsRelease=false;player.flightArtActive=false;player.flightArtTime=0;player.flightLandingTimer=0;
   disciple.x = player.x - 28;
   disciple.y = player.y;disciple.vy=0;disciple.isGrounded=player.isGrounded;disciple.isFlying=false;
@@ -202,7 +209,7 @@ function toggleAutoFight() {
 }
 
 function setupControls() {
-  window.addEventListener('travel-farm',()=>{document.querySelector('.hud-right-col')?.classList.remove('menu-open');document.getElementById('btn-menu-tray')?.setAttribute('aria-expanded','false');ui.closeModal();travelToProvince('trangtrai',false);});
+  window.addEventListener('travel-farm',()=>{document.querySelector('.hud-right-col')?.classList.remove('menu-open');document.getElementById('btn-menu-tray')?.setAttribute('aria-expanded','false');ui.closeModal();cancelNavigation90();state.autoReturn=null;travelToProvince('trangtrai',false);});
   setInterval(pullVexWorld,5000);
   window.addEventListener('vex-defeat',async e=>{const detail=e.detail,reportState=state;try{const r=await fetch('api/world/vex/defeat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:detail.id,stage:detail.stage})}),data=await r.json();if(state!==reportState)return;if(data.world)state.vexWorld=data.world;if(r.ok)applyVexReward(data.outcome);else addLog(state,data.error||'Chưa xác nhận hạ boss');state.vexPending=(state.vexPending||[]).filter(id=>id!==detail.id);syncVexMap(state,world);saveState(state);}catch{if(!detail.retry)addLog(state,'Chưa kết nối được máy chủ xác nhận boss; đang thử lại.');setTimeout(()=>{if(runningGame&&state===reportState)window.dispatchEvent(new CustomEvent('vex-defeat',{detail:{...detail,retry:true}}));},5000);}});
 
@@ -258,7 +265,7 @@ function setupControls() {
     }
   });
 
-  const resetInput=()=>{for(const key of Object.keys(keys))keys[key]=false;joy.active=false;joy.dx=joy.dy=0;lastFrameMs=performance.now();};
+  const resetInput=()=>{cancelNavigation90();lastFrameMs=performance.now();};
   window.addEventListener('blur',resetInput);
   document.addEventListener('visibilitychange',resetInput);
   window.addEventListener("keyup", (e) => {
@@ -282,7 +289,7 @@ function setupControls() {
       joy.dy = dy / maxR;
     };
     jBase.addEventListener("pointerdown", (e) => {
-      joy.active = true;jBase.classList.add('moving');
+      cancelNavigation90();joy.active = true;jBase.classList.add('moving');
       jBase.setPointerCapture(e.pointerId);
       updateJoy(e.clientX, e.clientY);
     });
@@ -297,9 +304,11 @@ function setupControls() {
   }
 
   document.getElementById("btn-modal-close").onclick = () => ui.closeModal();
+  const portrait=document.querySelector('.portrait-medallion');portrait.setAttribute('role','button');portrait.tabIndex=0;portrait.setAttribute('aria-label','Mở bảng nhân vật và hành trang');portrait.onclick=()=>ui.openModal('equipment',state,world);portrait.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();portrait.click();}};
   document.getElementById("btn-open-stats").onclick = () => ui.openModal("stats", state, world);
   document.getElementById("btn-open-farm").onclick = () => ui.openModal("farm", state, world);
   document.getElementById("btn-open-map").onclick = () => ui.openModal("map", state, world);
+  document.getElementById("btn-map-radar90").onclick = () => ui.openModal("map", state, world);
   document.getElementById("btn-open-pets").onclick = () => ui.openModal("pets", state, world);
   document.getElementById("btn-open-market").onclick = () => ui.openModal("market", state, world);
   document.getElementById("btn-open-forge").onclick = () => ui.openModal("forge", state, world);
@@ -308,7 +317,7 @@ function setupControls() {
   document.getElementById('btn-vex-board').onclick=()=>ui.openModal('vexWorld',state,world);
   document.getElementById("btn-open-disciple-shop").onclick=()=>ui.openModal("discipleShop",state,world);
   document.getElementById("btn-open-inventory").onclick=()=>ui.openModal("inventory",state,world);
-  document.getElementById("btn-open-equipment").onclick=()=>ui.openModal("equipment",state,world);
+  document.getElementById("btn-open-settings90").onclick=()=>ui.openModal("settings",state,world);
   document.getElementById("btn-open-disciple").onclick = () => ui.openModal("disciple", state, world);
 
   document.getElementById('btn-disciple-rage').onclick=()=>{if(activateDiscipleRage(state)){combat.spawnFx(hitSparkFx,disciple.x,disciple.y-22,{height:20});addLog(state,'Ifrit cuồng nộ: chuyển dạng nam trong 12 giây!');}};
@@ -463,6 +472,12 @@ function updatePlayer(dt) {
   if(player.isGrounded){if(player.flightArtActive)player.flightLandingTimer=.12;player.flightArtActive=false;player.flightArtTime=0;}
   else if(player.isFlying||actualLiftHeld&&liftAllowed){if(!player.flightArtActive)player.flightArtTime=0;player.flightArtActive=true;player.flightArtTime=(player.flightArtTime||0)+dt;}
   player.x = Math.max(20, Math.min(WORLD_W - 20, player.x));
+  if(gameOption90(state,'edgeTravel')&&!autoFight&&!state.questNavigation&&!ui.activeModal&&!player.pendingRespawn){
+    const direction=crossedMapExit(player.x,mx,20,WORLD_W-20);
+    const destination=direction&&edgeDestination(world.province.id,direction);
+    if(destination)travelToProvince(destination.id,false,direction);
+  }
+
 
 
 
@@ -516,20 +531,20 @@ function updateDiscipleAndPet(dt) {
   if (disciple.attackCd > 0) disciple.attackCd = Math.max(0, disciple.attackCd - dt);
 
   const d = state.derived;
-  if (disc.unlocked && (state.hp / d.maxHp) * 100 < disc.autoHealHpPct && state.inventory.potionsHp > 0) {
+  if (supportReady90(state) && gameOption90(state,'supportHp') && (state.hp / d.maxHp) * 100 < disc.autoHealHpPct && state.inventory.potionsHp > 0) {
     state.inventory.potionsHp -= 1;
     state.hp = Math.min(d.maxHp, state.hp + Math.floor(d.maxHp * 0.45));
     combat.triggerHealFx(player.x, player.y);
     addLog(state, " Đệ tử tự động bơm bình HP cho sư phụ!");
   }
-  if (disc.unlocked && (state.mp / d.maxMp) * 100 < disc.autoHealMpPct && state.inventory.potionsMp > 0) {
+  if (supportReady90(state) && gameOption90(state,'supportMp') && (state.mp / d.maxMp) * 100 < disc.autoHealMpPct && state.inventory.potionsMp > 0) {
     state.inventory.potionsMp -= 1;
     state.mp = Math.min(d.maxMp, state.mp + Math.floor(d.maxMp * 0.5));
     addLog(state, " Đệ tử tự động bơm bình MP cho sư phụ!");
   }
 
   updateAbilityCompanion(dt,disciple,'ifrit',player,state,world,combat);
-  magnetLoot(dt,state,world,player,[{...disciple,enabled:disc.unlocked&&!(disc.deadUntil>Date.now())&&disc.autoLoot&&disc.mode!=='rest'},{...zegion,enabled:state.secondDisciple.unlocked&&!(state.secondDisciple.deadUntil>Date.now())&&state.secondDisciple.mode!=='rest'}],drop=>combat.collectDrop(drop,state,world));
+  magnetLoot(dt,state,world,player,[{...disciple,enabled:disc.unlocked&&!(disc.deadUntil>Date.now())&&gameOption90(state,'companionLoot')&&disc.mode!=='rest'},{...zegion,enabled:state.secondDisciple.unlocked&&!(state.secondDisciple.deadUntil>Date.now())&&gameOption90(state,'companionLoot')&&state.secondDisciple.mode!=='rest'}],drop=>combat.collectDrop(drop,state,world));
   const pet = getActivePet(state);
   if (pet) {
     petAtkAcc += dt;
@@ -605,7 +620,7 @@ function loop(nowMs) {
   updateDiscipleAndPet(dt);
   updateZegion(dt,zegion,player,state,world,combat);
   world.update(dt, player, onEnemyAttackPlayer);
-  if(player.pendingRespawn){const home=respawnPoint(state);travelToProvince(home.provinceId,false);player.x=home.x;player.y=home.y;player.isGrounded=true;player.pendingRespawn=false;player.invulnTimer=2;if(state.autoReturn)state.autoReturn.resumeAt=Date.now()+3000;disciple.x=home.x-54;disciple.y=home.y;resetZegion(zegion,player);state.hp=state.derived.maxHp;state.mp=state.derived.maxMp;addLog(state,'Trọng thương! Đã hồi sinh tại '+world.province.name+' theo tọa độ đã lưu.');saveState(state);}
+  if(player.pendingRespawn){cancelNavigation90();const home=respawnPoint(state);travelToProvince(home.provinceId,false);player.x=home.x;player.y=home.y;player.isGrounded=true;player.pendingRespawn=false;player.invulnTimer=2;if(state.autoReturn)state.autoReturn.resumeAt=Date.now()+3000;disciple.x=home.x-54;disciple.y=home.y;resetZegion(zegion,player);state.hp=state.derived.maxHp;state.mp=state.derived.maxMp;addLog(state,'Trọng thương! Đã hồi sinh tại '+world.province.name+' theo tọa độ đã lưu.');saveState(state);}
 
   combat.update(dt, player, state, world);if(state.statsDirty){delete state.statsDirty;recalcVitality(state,false);}
 
@@ -640,7 +655,7 @@ async function initApp() {
   const canvas = document.getElementById("game-canvas");
   const textCanvas = document.getElementById("ui-text-canvas");
   renderer = new PixelRenderer(canvas, textCanvas);
-  ui = new UIManager({ travelToProvince });
+  ui = new UIManager({ onModalOpen:cancelNavigation90,travelToProvince:(...args)=>{cancelNavigation90();state.autoReturn=null;return travelToProvince(...args);} });
 
   const loaded = loadState();
   if (loaded?.tampered) {

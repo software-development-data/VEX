@@ -1,0 +1,11 @@
+# V90 — stop stale movement and make map travel discoverable
+
+Opening a panel now releases held keyboard/joystick input and cancels quest navigation. Touching the joystick also cancels navigation, matching keyboard behavior. Login, window blur and respawn clear stale routes. Manual map travel additionally clears a pending automatic return, preventing an old task from pulling the hero back to the previous map.
+
+Travel resets grounded state before synchronizing companions. The painted radar is now directly clickable and keyboard accessible, opening the same destination selector as the stone and M shortcut. Opening the selector starts at the current map instead of retaining an unrelated old selection. Existing level restrictions remain visible; no portal or artwork replacement is introduced.
+
+Validation: production build and 234 unit tests; quest acceptance/fruit/reward browser scenarios; new desktop/mobile browser coverage for stale saved routes, joystick interruption, radar opening while a movement key is held, stationary arrival and persistent manual destination. Existing flight, travel and responsive panels suites also run against this build.
+
+Restored walking exits at both map edges using the existing reversible 34-map route. Walking shows destination and level requirement, enters at the opposite edge, and is guarded against automatic combat/navigation accidentally leaving the map. Removed the obsolete boss-clear gate from physical travel; destination level requirements remain. The teleport stone still offers explicit destination selection and respawn saving.
+
+Added a separate Settings menu with persisted toggles for edge walking, damage text, companion loot and HP/MP support, plus bounded potion thresholds. Support no longer spends potions while the disciple is locked, resting, fused or dead. Character and disciple panels share an owner selector, retain their own inventory/equipment and stats content, and the hero portrait opens the hero workspace. Removed the duplicate hero inventory menu entry; mail, ranking and attendance stay separate, while titles remain under character navigation. Browser coverage verifies owner switching, disciple bag, settings persistence/reload and mobile overflow.

@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <link rel="icon" href="assets/ui/human.svg" type="image/svg+xml">
   <title>VEX FIGHT — Huyền Tích Việt Nam</title>
-  <link rel="stylesheet" href="css/style.css?v=quest-flow-89">
-  <link rel="stylesheet" href="css/entry.css?v=quest-flow-89">
-  <link rel="stylesheet" href="css/dragon-ui.css?v=quest-flow-89">
+  <link rel="stylesheet" href="css/style.css?v=input-travel-90">
+  <link rel="stylesheet" href="css/entry.css?v=input-travel-90">
+  <link rel="stylesheet" href="css/dragon-ui.css?v=input-travel-90">
   <link rel="stylesheet" href="css/interface-v57.css?v=59">
   <link rel="stylesheet" href="css/warm-v59.css?v=68">
   <link rel="stylesheet" href="css/premium68.css?v=77">
@@ -98,10 +98,11 @@
               <small id="hud-map-sub">1. Bắc Bộ Tổ Đình</small></div><img class="radar-frame81" src="assets/painted/map82.png" alt="" aria-hidden="true">
               <span class="curr-pill gold"><img class="currency-art" src="assets/painted/ui83-gold.png" alt="Vàng"> <b id="hud-gold">0</b></span>
               <span class="curr-pill dia"><img class="currency-art" src="assets/painted/ui83-diamond.png" alt="Kim cương"> <b id="hud-diamonds">0</b></span>
+              <button id="btn-map-radar90" class="radar-frame81 map90-open" type="button" aria-label="Bản đồ: chọn nơi dịch chuyển" title="Bấm mở bản đồ dịch chuyển"></button>
               <canvas id="radar-canvas" width="128" height="36" title="Mini-map Radar"></canvas>
             </div>
             <button id="btn-menu-tray" class="menu-tray-toggle" type="button" aria-expanded="false">Menu</button><div class="quick-menu">
-              <button class="q-btn" data-icon="inventory" id="btn-open-inventory">Hành trang</button>
+              <button class="q-btn" data-icon="inventory" id="btn-open-inventory">Nhân vật & Hành trang</button>
               <button class="q-btn" data-icon="stats" id="btn-open-stats"> Tiềm Năng <span class="q-badge" id="badge-stat-pts"></span></button>
               <button class="q-btn" data-icon="skills" id="btn-open-skill-loadout">Kỹ năng & phím tắt</button>
               <button class="q-btn" data-icon="farm" id="btn-open-farm"> Trang Trại</button>
@@ -110,7 +111,7 @@
               <button class="q-btn" data-icon="market" id="btn-open-market"> Chợ Tự Do</button>
               <button class="q-btn" data-icon="forge" id="btn-open-forge"> Lò Rèn</button>
               <button class="q-btn" data-icon="jewels" id="btn-open-jewels"> Ngọc Linh</button>
-              <button class="q-btn" data-icon="boss" id="btn-open-vex-world">Boss Vex</button><button class="q-btn" data-icon="recruit" id="btn-open-disciple-shop">Shop Đệ Tử</button><button class="q-btn" data-icon="inventory" id="btn-open-equipment">Nhân vật & Hành trang</button><button class="q-btn" data-icon="disciple" id="btn-open-disciple"> Đệ Tử</button>
+              <button class="q-btn" data-icon="boss" id="btn-open-vex-world">Boss Vex</button><button class="q-btn" data-icon="recruit" id="btn-open-disciple-shop">Shop Đệ Tử</button><button class="q-btn" id="btn-open-settings90">Cài đặt</button><button class="q-btn" data-icon="disciple" id="btn-open-disciple"> Đệ Tử</button>
               <button class="q-btn danger" data-icon="reset" id="btn-reset-save" title="Tạo lại nhân vật">Làm lại</button>
             </div>
           </div>
@@ -122,7 +123,7 @@
           <!-- Joystick ảo -->
           <div class="joystick-wrap">
             <div id="joystick-base" role="button" aria-label="Cần di chuyển: kéo để chạy, lên để bay"><div class="joystick-core62" aria-hidden="true"></div><img class="joystick-ring62" src="assets/painted/control-movement-ring.png?v=55" alt="" aria-hidden="true"><span class="joystick-axis axis-x"></span><span class="joystick-axis axis-y"></span><div id="joystick-thumb"></div></div>
-            <small class="ctrl-hint">A/D chạy  -  W nhảy/giữ bay  -  S tụt bệ  -  Space/J đánh  -  H/4 dùng bình HP/MP  -  E cổng/vườn</small>
+            <small class="ctrl-hint">A/D chạy  -  W nhảy/giữ bay  -  S tụt bệ  -  Space/J đánh  -  H/4 dùng bình HP/MP  -  E tương tác</small>
           </div>
 
           <!-- Cụm nút kỹ năng PixelFX có biểu tượng trực quan kiểu Game 2D -->
@@ -190,6 +191,6 @@
     </div>
   </div>
 
-  <script src="js/bundle.js?v=quest-flow-89"></script>
+  <script src="js/bundle.js?v=input-travel-90"></script>
 </body>
 </html>

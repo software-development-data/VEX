@@ -1,7 +1,7 @@
+import{gameOption90}from'./gameSettings90.js';
 import{teleportStoneX88}from'./teleport88.js';
 import {companionHeight70} from './visualScale70.js';
 import {displayTitle69,rankIdentity} from './rankVisual69.js';
-import {mapTravelBlock} from './mapProgression.js';
 import {drawFarmChest,drawDevilTree} from './paintedEnvironment.js';
 import {MOUNTS_LOCKED} from './mountAvailability.js';
 import {dragonFlightActive} from './dragonFlightArt.js';
@@ -264,7 +264,7 @@ export class PixelRenderer {
     ctx.scale(this.rasterScale,this.rasterScale);
     ctx.translate(-ox, -VIEW_OY);
     drawSmoothMagic(ctx, combat, timeSec);
-    for(const fx of combat.fxList){const age=fx.age||0;if(fx.text){ctx.save();ctx.globalAlpha=Math.max(0,1-age/1.2);ctx.font=fx.crit?'bold 8px sans-serif':'bold 7px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#18202c';ctx.lineWidth=2;ctx.strokeText(fx.text,fx.x,fx.y-age*22);ctx.fillStyle=fx.crit?'#ffe27a':'#fff3df';ctx.fillText(fx.text,fx.x,fx.y-age*22);ctx.restore();}else if(fx.art==='impact'){if(age<.14)drawPaintedSkillVFX(ctx,'impact',fx.x,fx.y,{w:14,h:14,alpha:1-age/.14});}else if(age<.45)drawPaintedSkillVFX(ctx,fx.art||'basic',fx.x,fx.y,{w:fx.size||28+age*35,h:fx.size||28+age*35,alpha:Math.max(0,1-age/.45)});}
+    for(const fx of combat.fxList){const age=fx.age||0;if(fx.text){if(!gameOption90(state,'damageNumbers'))continue;ctx.save();ctx.globalAlpha=Math.max(0,1-age/1.2);ctx.font=fx.crit?'bold 8px sans-serif':'bold 7px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#18202c';ctx.lineWidth=2;ctx.strokeText(fx.text,fx.x,fx.y-age*22);ctx.fillStyle=fx.crit?'#ffe27a':'#fff3df';ctx.fillText(fx.text,fx.x,fx.y-age*22);ctx.restore();}else if(fx.art==='impact'){if(age<.14)drawPaintedSkillVFX(ctx,'impact',fx.x,fx.y,{w:14,h:14,alpha:1-age/.14});}else if(age<.45)drawPaintedSkillVFX(ctx,fx.art||'basic',fx.x,fx.y,{w:fx.size||28+age*35,h:fx.size||28+age*35,alpha:Math.max(0,1-age/.45)});}
 
     if(state.heroTransformFlash>0&&heroRace(state).id==='dragon')drawPaintedSkillVFX(ctx,'awaken',player.x,player.y-30,{w:85,h:85,rotation:timeSec*.4,alpha:Math.min(1,state.heroTransformFlash*1.5)});
     if(activePet && this.petVisual) {if(!drawPaintedPet(ctx,this.petVisual.x,this.petVisual.y,activePet,timeSec,player.flip))drawHDCreature(ctx,this.petVisual.x,this.petVisual.y,petSpecies(activePet),timeSec,{flip:player.flip,scale:.85});}
@@ -418,6 +418,12 @@ export class PixelRenderer {
       ctx.fillText(text, sx, sy);
     };
 
+    for(const direction of [-1,1]){
+      const destination=edgeDestination(world.province.id,direction);if(!destination)continue;
+      const x=direction<0?112:WORLD_W-112,allowed=state.level>=destination.minLevel;
+      drawLbl(x,GROUND_Y-24,`${direction<0?'← ':''}${destination.name}${direction>0?' →':''}`,allowed?'#ffe1a3':'#f0aaa0',10);
+      drawLbl(x,GROUND_Y-12,allowed?'Đi sát mép để sang map':`Cần Lv.${destination.minLevel}`,allowed?'#fff3db':'#f0aaa0',9);
+    }
     const st = getWaypointStatus(state, world.province);
     drawLbl(teleportStoneX88(world.province),MONOLITH_Y-56,'Đá dịch chuyển · Bấm / E','#ffe1a3',10);
     if(world.province.isFarm){drawLbl(325,GROUND_Y+20,'Vườn Linh Thảo [E]','#86efac',12);drawLbl(530,GROUND_Y-25,'Rương đồ [E]','#d7d69e',12);drawLbl(1000,GROUND_Y-(62+(state.farm.devilTree?.level||1)*10)-12,'Cây Quỷ Lv.'+(state.farm.devilTree?.level||1)+' [E]','#d7d69e',12);drawLbl(700,GROUND_Y-30,'Pet giữ vườn [E]','#d7d69e',12);drawLbl(1300,GROUND_Y-58,'Chuồng thú cưỡi [E]','#d7d69e',12);}

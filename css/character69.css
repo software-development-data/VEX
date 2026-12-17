@@ -1,7 +1,7 @@
 /* Character and bag are one board. Mail and ranking are independent windows. */
 #game-modal[data-view] .modal-window{background:#24160e!important;background-image:none!important;border-image:url('../assets/painted/ui68-panel.png') 90 fill stretch!important}
 #game-modal .modal-body{background:#24170eee!important;background-image:none!important}
-#btn-open-inventory,#btn-open-stats,#btn-titles{display:none!important}
+#btn-open-stats,#btn-titles{display:none!important}
 .character69-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;grid-column:1/-1}
 #game-modal .character69-equipment{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}
 #game-modal .character69-equipment .equipment-layout{display:flex;flex-direction:column;gap:12px;margin:0;min-width:0}

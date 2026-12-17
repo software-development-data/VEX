@@ -1,3 +1,4 @@
+import{renderGameSettings90}from'./gameSettings90.js';
 import{renderTeleportMap88}from'./mapPanel88.js';
 import{companionSkillArtwork87}from'./companionArtwork87.js';
 import{renderCompanionShop87}from'./companionShopPanel87.js';
@@ -266,6 +267,8 @@ export class UIManager {
   }
 
   openModal(name, state, world) {
+    this.cb.onModalOpen?.();
+    if(name==='map'){this.selectedMap88=world.province.id;this.mapNotice88='';}
     if(name==='farm'&&!world.province.isFarm){window.dispatchEvent(new CustomEvent('travel-farm'));return;}
     if(name==='inventory')name='equipment';if(name==='community')name='mail';
     this.activeModal = name;
@@ -713,6 +716,7 @@ export class UIManager {
       bodyEl.querySelector('#equipment-forge').onclick=()=>this.openModal('forge',state,world);bodyEl.querySelector('#equipment-stats').onclick=()=>this.openModal('stats',state,world);
     }
 
+    else if(this.activeModal==='settings'){titleEl.textContent='Cài đặt cơ chế game';renderGameSettings90(this,bodyEl,state,world);}
     else if(this.activeModal==='shop'){titleEl.textContent='Cửa hàng vật phẩm';renderItemShop(this,bodyEl,state,world);}
     else if(['mail','rank','attendance','titles'].includes(this.activeModal)){titleEl.textContent=({mail:'Hòm thư',rank:'Bảng xếp hạng',attendance:'Điểm danh',titles:'Nhân vật · Danh hiệu'})[this.activeModal];renderCommunity(this,bodyEl,state,world);}
     else if(this.activeModal==='residence'){
@@ -723,6 +727,9 @@ export class UIManager {
     }
     else if(this.activeModal==='disciple'){titleEl.textContent='Đệ Tử · Hồ sơ cá nhân';renderCompanionPanel(this,bodyEl,state,world,companionCards,DISCIPLE_MODES);}
     else if(this.activeModal==='discipleShop'){titleEl.textContent='Đệ tử · Vé & huấn luyện';renderCompanionShop87(this,bodyEl,state,world);}
+    if(['equipment','disciple'].includes(this.activeModal)){
+      const owners=document.createElement('nav');owners.className='character69-nav owner90-nav';owners.setAttribute('aria-label','Chọn nhân vật xem hành trang');owners.innerHTML=[['equipment','Sư phụ'],['disciple','Đệ tử']].map(([id,label])=>`<button class="btn-sm ${this.activeModal===id?'primary':''}" aria-pressed="${this.activeModal===id}" data-owner90="${id}">${label}</button>`).join('');bodyEl.prepend(owners);owners.querySelectorAll('button').forEach(b=>b.onclick=()=>this.openModal(b.dataset.owner90,state,world));
+    }
     if(['equipment','stats','titles'].includes(this.activeModal)){const nav=document.createElement('nav');nav.className='character69-nav';nav.innerHTML=[['equipment','Nhân vật & Hành trang'],['stats','Tiềm năng'],['titles','Danh hiệu']].map(([id,name])=>`<button class="btn-sm ${this.activeModal===id?'primary':''}" data-character-tab="${id}">${name}</button>`).join('');bodyEl.prepend(nav);nav.querySelectorAll('button').forEach(b=>b.onclick=()=>this.openModal(b.dataset.characterTab,state,world));}
 
   }

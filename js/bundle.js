@@ -1,617 +1,24 @@
 (() => {
-  // js/quests.js
-  var STARTER_QUESTS = [
-    { id: "explore", name: "B\u01B0\u1EDBc ch\xE2n \u0111\u1EA7u ti\xEAn", goal: 2, metric: (s) => new Set(s.visitedProvinces || []).size, hint: "B\u1EA5m \u0111\xE1 d\u1ECBch chuy\u1EC3n, ch\u1ECDn m\u1ED9t map \u0111\u1EE7 c\u1EA5p r\u1ED3i d\u1ECBch chuy\u1EC3n \u0111\u1EC3 kh\xE1m ph\xE1.", gold: 300, xp: 100 },
-    { id: "hunt", name: "R\xE8n luy\u1EC7n linh l\u1EF1c", goal: 10, metric: (s) => s.kills || 0, hint: "R\u1EDDi map ch\xEDnh, \u0111\xE1nh b\u1EA1i 10 qu\xE1i v\u1EADt.", gold: 700, xp: 300 },
-    { id: "boss", name: "Th\u1EED th\xE1ch th\u1EE7 l\u0129nh", goal: 1, metric: (s) => s.bossKills || 0, hint: "T\xECm v\xE0 \u0111\xE1nh b\u1EA1i m\u1ED9t boss ngo\xE0i map ch\xEDnh.", gold: 1200, xp: 800 },
-    { id: "farm-harvest", name: "Qu\u1EA3 qu\u1EF7 \u0111\u1EA7u m\xF9a", goal: 1, metric: (s) => s.farm?.devilTree?.totalHarvests || 0, hint: "\u0110\u1EBFn Trang Tr\u1EA1i, thu ho\u1EA1ch c\xE2y qu\u1EF7 khi c\xF3 qu\u1EA3.", gold: 150, xp: 150 },
-    { id: "farm-fruit", name: "H\u1ED3i ph\u1EE5c linh l\u1EF1c", goal: 1, metric: (s) => s.devilFruitUsed || 0, hint: "M\u1EDF Trang b\u1ECB \u2192 H\xE0nh trang, d\xF9ng m\u1ED9t qu\u1EA3 qu\u1EF7 \u0111\u1EC3 h\u1ED3i HP/MP.", gold: 150, xp: 200 },
-    { id: "equipment", name: "Trang b\u1ECB chi\u1EBFn l\u1EE3i ph\u1EA9m", goal: 1, metric: (s) => Object.values(s.wornGear || {}).filter(Boolean).length, hint: "Nh\u1EB7t trang b\u1ECB t\u1EEB qu\xE1i v\xE0 m\u1EB7c trong H\xE0nh trang.", gold: 200, xp: 250 }
-  ];
-  function currentQuest(state2) {
-    state2.questClaims ??= [];
-    const q = STARTER_QUESTS.find((q2) => !state2.questClaims.includes(q2.id));
-    return q ? { ...q, progress: Math.min(q.goal, q.metric(state2)), ready: q.metric(state2) >= q.goal } : null;
-  }
-  function acceptQuest(state2) {
-    const q = currentQuest(state2);
-    if (!q) return null;
-    state2.acceptedQuestId = q.id;
-    return q;
-  }
-  function claimQuest(state2) {
-    const q = currentQuest(state2);
-    if (!q?.ready || state2.acceptedQuestId !== q.id) return null;
-    state2.acceptedQuestId = null;
-    state2.inventory.potionsHp = (state2.inventory.potionsHp || 0) + 2;
-    state2.inventory.potionsMp = (state2.inventory.potionsMp || 0) + 2;
-    state2.questClaims.push(q.id);
-    state2.gold += q.gold;
-    return q;
-  }
-
-  // js/data/provinceVisuals.js
-  var PROVINCE_VISUALS = {
-    hanoi: ["H\xE0 N\u1ED9i", "city", "Th\xE1p R\xF9a  -  H\u1ED3 Ho\xE0n Ki\u1EBFm", 21.03, 105.85],
-    haiphong: ["H\u1EA3i Ph\xF2ng", "coast", "H\u1EA3i c\u1EA3ng  -  \u0110\u1EA3o C\xE1t B\xE0", 20.86, 106.68],
-    bacninh: ["B\u1EAFc Ninh", "temple", "Ch\xF9a D\xE2u  -  Mi\u1EC1n Quan H\u1ECD", 21.18, 106.07],
-    hungyen: ["H\u01B0ng Y\xEAn", "village", "Ph\u1ED1 Hi\u1EBFn  -  \u0110\u1ED3ng l\xFAa", 20.65, 106.06],
-    quangninh: ["Qu\u1EA3ng Ninh", "bay", "V\u1ECBnh H\u1EA1 Long  -  N\xFAi \u0111\xE1 v\xF4i", 20.95, 107.08],
-    ninhbinh: ["Ninh B\xECnh", "karst", "Tr\xE0ng An  -  Tam C\u1ED1c", 20.25, 105.97],
-    phutho: ["Ph\xFA Th\u1ECD", "temple", "\u0110\u1EC1n H\xF9ng  -  \u0110\u1ED3i c\u1ECD", 21.32, 105.4],
-    thainguyen: ["Th\xE1i Nguy\xEAn", "hills", "\u0110\u1ED3i ch\xE8  -  H\u1ED3 Ba B\u1EC3", 21.59, 105.85],
-    tuyenquang: ["Tuy\xEAn Quang", "karst", "\u0110\u1ED3ng V\u0103n  -  C\u1ED5ng Tr\u1EDDi", 22.15, 105.22],
-    langson: ["L\u1EA1ng S\u01A1n", "gate", "\u1EA2i Chi L\u0103ng  -  Th\xE0nh c\u1ED5", 21.85, 106.76],
-    caobang: ["Cao B\u1EB1ng", "waterfall", "Th\xE1c B\u1EA3n Gi\u1ED1c", 22.67, 106.26],
-    laocai: ["L\xE0o Cai", "terraces", "Sa Pa  -  Ru\u1ED9ng b\u1EADc thang", 22.34, 104],
-    sonla: ["S\u01A1n La", "hills", "M\u1ED9c Ch\xE2u  -  \u0110\u1ED3i ch\xE8", 21.32, 103.91],
-    dienbien: ["\u0110i\u1EC7n Bi\xEAn", "terraces", "Thung l\u0169ng M\u01B0\u1EDDng Thanh", 21.38, 103.02],
-    laichau: ["Lai Ch\xE2u", "mountain", "\u0110\u1EC9nh Putaleng  -  M\xE2y n\xFAi", 22.39, 103.47],
-    thanhhoa: ["Thanh H\xF3a", "gate", "Th\xE0nh Nh\xE0 H\u1ED3", 19.81, 105.78],
-    nghean: ["Ngh\u1EC7 An", "village", "L\xE0ng Sen  -  D\xF2ng Lam", 18.68, 105.68],
-    hatinh: ["H\xE0 T\u0129nh", "mountain", "N\xFAi H\u1ED3ng  -  S\xF4ng La", 18.34, 105.9],
-    quangtri: ["Qu\u1EA3ng Tr\u1ECB", "cave", "Phong Nha  -  S\xF4ng B\u1EBFn H\u1EA3i", 16.75, 107.18],
-    hue: ["Hu\u1EBF", "citadel", "\u0110\u1EA1i N\u1ED9i  -  S\xF4ng H\u01B0\u01A1ng", 16.46, 107.59],
-    danang: ["\u0110\xE0 N\u1EB5ng", "bridge", "C\u1EA7u R\u1ED3ng  -  Ph\u1ED1 c\u1ED5 H\u1ED9i An", 16.05, 108.2],
-    quangngai: ["Qu\u1EA3ng Ng\xE3i", "coast", "\u0110\u1EA3o L\xFD S\u01A1n  -  N\xFAi Ng\u1ECDc Linh", 15.12, 108.8],
-    gialai: ["Gia Lai", "volcanic", "Ch\u01B0 \u0110\u0103ng Ya  -  Th\xE1p Ch\u0103m", 13.98, 108],
-    daklak: ["\u0110\u1EAFk L\u1EAFk", "waterfall", "Th\xE1c Dray Nur  -  Nh\xE0 d\xE0i", 12.67, 108.04],
-    khanhhoa: ["Kh\xE1nh H\xF2a", "cham", "Th\xE1p B\xE0  -  Bi\u1EC3n Nha Trang", 12.24, 109.19],
-    lamdong: ["L\xE2m \u0110\u1ED3ng", "pine", "\u0110\xE0 L\u1EA1t  -  R\u1EEBng th\xF4ng", 11.94, 108.44],
-    dongnai: ["\u0110\u1ED3ng Nai", "forest", "R\u1EEBng C\xE1t Ti\xEAn  -  S\xF4ng \u0110\u1ED3ng Nai", 10.95, 106.82],
-    tayninh: ["T\xE2y Ninh", "mountain", "N\xFAi B\xE0 \u0110en  -  Th\xE1nh th\u1EA5t", 11.31, 106.1],
-    hcm: ["Th\xE0nh ph\u1ED1 H\u1ED3 Ch\xED Minh", "city", "B\u1EBFn Nh\xE0 R\u1ED3ng  -  \u0110\xF4 th\u1ECB", 10.78, 106.7],
-    dongthap: ["\u0110\u1ED3ng Th\xE1p", "lotus", "Tr\xE0m Chim  -  \u0110\u1ED3ng sen", 10.46, 105.63],
-    vinhlong: ["V\u0129nh Long", "coconut", "C\xF9 lao  -  V\u01B0\u1EDDn d\u1EEBa", 10.25, 105.97],
-    cantho: ["C\u1EA7n Th\u01A1", "market", "Ch\u1EE3 n\u1ED5i C\xE1i R\u0103ng", 10.03, 105.78],
-    angiang: ["An Giang", "island", "Th\u1EA5t S\u01A1n  -  Ph\xFA Qu\u1ED1c", 10.39, 105.44],
-    camau: ["C\xE0 Mau", "mangrove", "\u0110\u1EA5t M\u0169i  -  R\u1EEBng U Minh", 9.18, 105.15]
-  };
-  var PALETTES = {
-    coast: ["#163b61", "#28759b", "#a0d7d9"],
-    bay: ["#123545", "#387886", "#8dc5b8"],
-    karst: ["#213c4a", "#4d737a", "#a6c4ad"],
-    city: ["#19213d", "#343954", "#7d6e69"],
-    village: ["#233d3a", "#52795b", "#c9c27a"],
-    temple: ["#29243d", "#5a4d65", "#b48a76"],
-    hills: ["#173b3d", "#407663", "#a6c79a"],
-    gate: ["#25313c", "#58696b", "#bcad8e"],
-    waterfall: ["#153a4d", "#427e86", "#9ed4ce"],
-    terraces: ["#234747", "#5d8c73", "#ccce88"],
-    mountain: ["#293f58", "#667f91", "#b5c9c8"],
-    cave: ["#121c30", "#263a50", "#5e938a"],
-    citadel: ["#362b44", "#765d73", "#d19d8a"],
-    bridge: ["#223855", "#4f7994", "#e4b28a"],
-    volcanic: ["#332539", "#794b4c", "#cd9b69"],
-    cham: ["#342b43", "#996d62", "#e7c493"],
-    pine: ["#183843", "#456d70", "#a2bbac"],
-    forest: ["#153b34", "#32614e", "#88b68d"],
-    lotus: ["#283d49", "#5e8b7a", "#b7b99b"],
-    coconut: ["#214440", "#4a8d7e", "#c2d1a2"],
-    market: ["#1d3f4c", "#4e818c", "#d7ba8c"],
-    island: ["#143951", "#388b9a", "#acdcca"],
-    mangrove: ["#182f35", "#3c6c5d", "#a1ad8b"]
-  };
-  function provinceVisual(id) {
-    const [name, biome, landmark, lat, lon] = PROVINCE_VISUALS[id] || PROVINCE_VISUALS.hanoi;
-    const sky = PALETTES[biome];
-    return { provinceId: id, name, biome, landmark, lat, lon, sky, night: ["temple", "cave", "lotus", "mangrove"].includes(biome), ground: [sky[0], sky[1], sky[2], sky[0]] };
-  }
-  function destinationPoint(id) {
-    const v = provinceVisual(id);
-    return { x: 12 + (v.lon - 102) * 10, y: 6 + (23.5 - v.lat) * 5.9 };
-  }
-
-  // js/data/provinces.js
-  var REGIONS = [
-    { id: 1, name: "1. B\u1EAFc B\u1ED9 T\u1ED5 \u0110\xECnh", levelRange: "Lv 1\u201320", color: "#4ade80", ground: ["#1f3a24", "#2b5230", "#3a6b3b", "#142618"], sky: ["#0c1026", "#161d40", "#222c5c"] },
-    { id: 2, name: "2. Vi\u1EC7t B\u1EAFc - T\xE2y B\u1EAFc", levelRange: "Lv 21\u201340", color: "#38bdf8", ground: ["#1e323b", "#284552", "#355d6e", "#122026"], sky: ["#0a1224", "#152542", "#203960"] },
-    { id: 3, name: "3. B\u1EAFc Trung B\u1ED9", levelRange: "Lv 41\u201355", color: "#fbbf24", ground: ["#382b24", "#4d3a2f", "#664d3e", "#221a16"], sky: ["#160e20", "#281938", "#3d2552"] },
-    { id: 4, name: "4. Duy\xEAn H\u1EA3i & T\xE2y Nguy\xEAn", levelRange: "Lv 56\u201375", color: "#fb7185", ground: ["#3d211f", "#542d29", "#703c36", "#241312"], sky: ["#1e0d18", "#361628", "#52213b"] },
-    { id: 5, name: "5. \u0110\xF4ng Nam B\u1ED9 Ma Ph\xE1p", levelRange: "Lv 76\u201395", color: "#c084fc", ground: ["#231d3b", "#312854", "#443873", "#151124"], sky: ["#0b091c", "#181338", "#261f54"] },
-    { id: 6, name: "6. T\xE2y Nam B\u1ED9 S\xF4ng N\u01B0\u1EDBc", levelRange: "Lv 96\u2013120", color: "#2dd4bf", ground: ["#173330", "#204742", "#2c615a", "#0d1f1d"], sky: ["#071821", "#0f2d3b", "#194557"] }
-  ];
-  var PROVINCES = [
-    // === 1. BẮC BỘ TỔ ĐÌNH (6) ===
-    {
-      id: "hanoi",
-      name: "H\xE0 N\u1ED9i (L\xE0ng Ph\xF9 Th\u1EE7y)",
-      regionId: 1,
-      minLevel: 1,
-      x: 46,
-      y: 20,
-      landmark: "L\xE0ng H\u01B0\u01A1ng T\xEDch  -  H\u1ED3 Ho\xE0n Ki\u1EBFm Linh M\u1EA1ch",
-      neighbors: ["bacninh", "haiphong", "hungyen", "phutho", "ninhbinh"],
-      monsters: [{ name: "S\xF3i X\xE1m R\u1EEBng L\xE0ng", fx: "wolf", hp: 70, atk: 7, exp: 28, gold: 18 }, { name: "\u1EBEch \u0110\u1EA7m Sen", fx: "frog", hp: 110, atk: 11, exp: 42, gold: 28 }],
-      boss: { name: "C\xF3c Tinh \u0110\u1EA7m Sen", fx: "slime", hp: 520, atk: 24, exp: 260, gold: 220, jewel: 0 }
-    },
-    {
-      id: "haiphong",
-      name: "H\u1EA3i Ph\xF2ng - H\u1EA3i D\u01B0\u01A1ng",
-      regionId: 1,
-      minLevel: 1,
-      x: 56,
-      y: 21,
-      landmark: "\u0110\u1EA1i C\u1EA3ng Ph\xE1p Thu\u1EADt  -  \u0110\u1EA3o C\xE1t B\xE0",
-      neighbors: ["hanoi", "bacninh", "hungyen", "quangninh"],
-      monsters: [{ name: "Th\u1EE7y Qu\u1EF7 C\u1EA3ng C\u1ED5", fx: "jellyfish", hp: 145, atk: 14, exp: 55, gold: 36 }, { name: "D\u01A1i \u0110\xEAm B\u1EBFn C\u1EA3ng", fx: "bat", hp: 130, atk: 16, exp: 50, gold: 34 }],
-      boss: { name: "Thuy\u1EC1n Tr\u01B0\u1EDFng H\u1ED3n Ma", fx: "flying-skull", hp: 850, atk: 34, exp: 420, gold: 340 }
-    },
-    {
-      id: "bacninh",
-      name: "B\u1EAFc Ninh - B\u1EAFc Giang",
-      regionId: 1,
-      minLevel: 8,
-      x: 51,
-      y: 17,
-      landmark: "Kinh B\u1EAFc C\u1ED5 T\u1EF1  -  R\u1EEBng Tr\xFAc B\xF9a Ch\xFA",
-      neighbors: ["hanoi", "haiphong", "quangninh", "thainguyen", "langson"],
-      monsters: [{ name: "Y\xEAu Nh\u1EC7n R\u1EEBng Tr\xFAc", fx: "eyeball", hp: 200, atk: 19, exp: 75, gold: 48 }, { name: "\u0110om \u0110\xF3m Ma Tr\u01A1i", fx: "wisp", hp: 180, atk: 21, exp: 70, gold: 45 }],
-      boss: { name: "H\u1ED3 Ly Kinh B\u1EAFc", fx: "ghost", hp: 1200, atk: 44, exp: 600, gold: 480 }
-    },
-    {
-      id: "hungyen",
-      name: "H\u01B0ng Y\xEAn - Th\xE1i B\xECnh",
-      regionId: 1,
-      minLevel: 12,
-      x: 53,
-      y: 24,
-      landmark: "Ph\u1ED1 Hi\u1EBFn \u0110\xE8n L\u1ED3ng  -  C\xE1nh \u0110\u1ED3ng Linh Th\u1EA3o",
-      neighbors: ["hanoi", "haiphong", "ninhbinh"],
-      monsters: [{ name: "B\u1ECD L\u1EEDa \u0110\u1ED3ng Chi\xEAm", fx: "wisp", hp: 260, atk: 24, exp: 105, gold: 65 }, { name: "Ma R\u01A1m Cu\u1ED3ng N\u1ED9", fx: "slime", hp: 290, atk: 26, exp: 115, gold: 70 }],
-      boss: { name: "Tr\xE2u S\u1EAFt Ph\u1ED1 Hi\u1EBFn", fx: "flying-skull", hp: 1750, atk: 55, exp: 900, gold: 650 }
-    },
-    {
-      id: "quangninh",
-      name: "Qu\u1EA3ng Ninh",
-      regionId: 1,
-      minLevel: 15,
-      x: 64,
-      y: 18,
-      landmark: "V\u1ECBnh H\u1EA1 Long Huy\u1EC1n \u1EA2o  -  \u0110\u1EC9nh Y\xEAn T\u1EED",
-      neighbors: ["haiphong", "bacninh", "langson"],
-      monsters: [{ name: "R\u1ED3ng \u0110\xE1 V\u1ECBnh C\u1ED5", fx: "flying-skull", hp: 360, atk: 32, exp: 145, gold: 88 }, { name: "H\u1ED3n Ma Th\u1EE7y Tri\u1EC1u", fx: "ghost", hp: 330, atk: 30, exp: 135, gold: 82 }],
-      boss: { name: "Giao Long H\u1EA1 Long", fx: "flying-skull", hp: 2400, atk: 68, exp: 1350, gold: 950, jewel: 1 }
-    },
-    {
-      id: "ninhbinh",
-      name: "Ninh B\xECnh - H\xE0 Nam - Nam \u0110\u1ECBnh",
-      regionId: 1,
-      minLevel: 18,
-      x: 47,
-      y: 27,
-      landmark: "Tr\xE0ng An Th\u1EA1ch \u0110\u1ED9ng  -  R\u1EEBng C\xFAc Ph\u01B0\u01A1ng",
-      neighbors: ["hanoi", "hungyen", "phutho", "thanhhoa"],
-      monsters: [{ name: "\u0110\u1ED9c N\u1EA5m Tinh", fx: "slime", hp: 450, atk: 38, exp: 190, gold: 110 }, { name: "D\u01A1i Hang \u0110\u1ED9ng", fx: "bat", hp: 410, atk: 40, exp: 180, gold: 105 }],
-      boss: { name: "Tr\u01B0\u1EDFng L\xE3o N\u1EA5m \u0110\u1ED9c", fx: "eyeball", hp: 3200, atk: 82, exp: 1800, gold: 1200 }
-    },
-    // === 2. VIỆT BẮC - TÂY BẮC (9) ===
-    {
-      id: "phutho",
-      name: "Ph\xFA Th\u1ECD - V\u0129nh Ph\xFAc - H\xF2a B\xECnh",
-      regionId: 2,
-      minLevel: 21,
-      x: 39,
-      y: 19,
-      landmark: "\u0110\u1EC1n H\xF9ng T\u1ED5 M\u1EA1ch  -  H\u1ED3 H\xF2a B\xECnh",
-      neighbors: ["hanoi", "ninhbinh", "thainguyen", "tuyenquang", "sonla", "thanhhoa"],
-      monsters: [{ name: "S\u01A1n Tinh H\u1EAFc \xC1m", fx: "ghost", hp: 580, atk: 46, exp: 250, gold: 140 }, { name: "R\u1EAFn \u0110\xE1 R\u1EEBng Gi\xE0", fx: "snake", hp: 540, atk: 48, exp: 240, gold: 135 }],
-      boss: { name: "Ch\u1EB1n Tinh \u0110\u1ED3i T\u1ED5", fx: "flying-skull", hp: 4400, atk: 98, exp: 2600, gold: 1650 }
-    },
-    {
-      id: "thainguyen",
-      name: "Th\xE1i Nguy\xEAn - B\u1EAFc K\u1EA1n",
-      regionId: 2,
-      minLevel: 24,
-      x: 48,
-      y: 12,
-      landmark: "H\u1ED3 Ba B\u1EC3 Linh Tuy\u1EC1n  -  R\u1EEBng Ch\xE8 C\u1ED5",
-      neighbors: ["bacninh", "phutho", "tuyenquang", "caobang", "langson"],
-      monsters: [{ name: "Linh H\u1ED3n H\u1ED3 Ba B\u1EC3", fx: "wisp", hp: 720, atk: 54, exp: 310, gold: 170 }, { name: "Ma Nh\xE3n R\u1EEBng S\xE2u", fx: "eyeball", hp: 690, atk: 56, exp: 300, gold: 165 }],
-      boss: { name: "Th\u1EE7y Qu\xE1i Ba B\u1EC3", fx: "jellyfish", hp: 5800, atk: 115, exp: 3400, gold: 2100 }
-    },
-    {
-      id: "tuyenquang",
-      name: "Tuy\xEAn Quang - H\xE0 Giang",
-      regionId: 2,
-      minLevel: 27,
-      x: 40,
-      y: 8,
-      landmark: "Cao Nguy\xEAn \u0110\xE1 \u0110\u1ED3ng V\u0103n  -  C\u1ED5ng Tr\u1EDDi",
-      neighbors: ["phutho", "thainguyen", "caobang", "laocai"],
-      monsters: [{ name: "Kh\u1EC9 \u0110\xE1 \u0110\u1EC9nh M\xE2y", fx: "flying-skull", hp: 880, atk: 64, exp: 390, gold: 210 }, { name: "B\u01B0\u1EDBm \u0110\u1ED9c Thung L\u0169ng", fx: "butterfly", hp: 820, atk: 62, exp: 365, gold: 195 }],
-      boss: { name: "Th\u1EA1ch Qu\u1EF7 \u0110\u1ED3ng V\u0103n", fx: "eyeball", hp: 7500, atk: 135, exp: 4500, gold: 2600 }
-    },
-    {
-      id: "langson",
-      name: "L\u1EA1ng S\u01A1n",
-      regionId: 2,
-      minLevel: 30,
-      x: 58,
-      y: 12,
-      landmark: "\u1EA2i Chi L\u0103ng  -  \u0110\u1ED9ng Tam Thanh",
-      neighbors: ["bacninh", "quangninh", "thainguyen", "caobang"],
-      monsters: [{ name: "Qu\u1EF7 Bi\xEAn \u1EA2i", fx: "ghost", hp: 1050, atk: 74, exp: 480, gold: 250 }, { name: "D\u01A1i Huy\u1EBFt \u0110\u1ED9ng", fx: "bat", hp: 980, atk: 76, exp: 460, gold: 240 }],
-      boss: { name: "Ma T\u01B0\u1EDBng Chi L\u0103ng", fx: "flying-skull", hp: 9400, atk: 155, exp: 5800, gold: 3200 }
-    },
-    {
-      id: "caobang",
-      name: "Cao B\u1EB1ng",
-      regionId: 2,
-      minLevel: 32,
-      x: 50,
-      y: 6,
-      landmark: "Th\xE1c B\u1EA3n Gi\u1ED1c  -  Hang P\xE1c B\xF3",
-      neighbors: ["thainguyen", "tuyenquang", "langson"],
-      monsters: [{ name: "Tinh Linh Th\xE1c B\u1EA1c", fx: "jellyfish", hp: 1250, atk: 84, exp: 570, gold: 290 }, { name: "Ng\u1EA1 Qu\u1EF7 V\xE1ch \u0110\xE1", fx: "flying-skull", hp: 1320, atk: 88, exp: 600, gold: 310 }],
-      boss: { name: "B\u1EA1ch Long B\u1EA3n Gi\u1ED1c", fx: "wisp", hp: 11500, atk: 175, exp: 7e3, gold: 3800, jewel: 2 }
-    },
-    {
-      id: "laocai",
-      name: "L\xE0o Cai - Y\xEAn B\xE1i",
-      regionId: 2,
-      minLevel: 34,
-      x: 31,
-      y: 9,
-      landmark: "\u0110\u1EC9nh Fansipan  -  Ru\u1ED9ng B\u1EADc Thang M\xF9 Cang Ch\u1EA3i",
-      neighbors: ["tuyenquang", "laichau", "sonla"],
-      monsters: [{ name: "B\u0103ng Tinh \u0110\u1EC9nh M\xE2y", fx: "wisp", hp: 1520, atk: 96, exp: 700, gold: 340 }, { name: "\xC1c Linh Tuy\u1EBFt S\u01A1n", fx: "ghost", hp: 1600, atk: 102, exp: 740, gold: 360 }],
-      boss: { name: "\u0110\u1EA1i Ma Th\u1EA7n Fansipan", fx: "flying-skull", hp: 14500, atk: 200, exp: 8800, gold: 4500 }
-    },
-    {
-      id: "sonla",
-      name: "S\u01A1n La",
-      regionId: 2,
-      minLevel: 36,
-      x: 28,
-      y: 18,
-      landmark: "Cao Nguy\xEAn M\u1ED9c Ch\xE2u  -  R\u1EEBng M\u01A1 Tuy\u1EBFt",
-      neighbors: ["phutho", "laocai", "dienbien", "thanhhoa"],
-      monsters: [{ name: "M\u1ED9c Tinh M\u1ED9c Ch\xE2u", fx: "slime", hp: 1800, atk: 112, exp: 840, gold: 400 }, { name: "D\u1EA1 Xoa S\u01B0\u01A1ng M\xF9", fx: "bat", hp: 1750, atk: 115, exp: 820, gold: 390 }],
-      boss: { name: "B\u1EA1ch H\u1ED5 Cao Nguy\xEAn", fx: "eyeball", hp: 17500, atk: 225, exp: 10500, gold: 5200 }
-    },
-    {
-      id: "dienbien",
-      name: "\u0110i\u1EC7n Bi\xEAn",
-      regionId: 2,
-      minLevel: 38,
-      x: 20,
-      y: 14,
-      landmark: "C\xE1nh \u0110\u1ED3ng M\u01B0\u1EDDng Thanh  -  \u0110\xE8o Pha \u0110in",
-      neighbors: ["sonla", "laichau"],
-      monsters: [{ name: "Chi\u1EBFn H\u1ED3n Pha \u0110in", fx: "ghost", hp: 2100, atk: 128, exp: 990, gold: 460 }, { name: "H\u1ECFa Di\u1EC7m Qu\xE1i", fx: "wisp", hp: 2050, atk: 132, exp: 970, gold: 450 }],
-      boss: { name: "T\u01B0\u1EDBng Qu\xE2n B\u1EA5t T\u1EED", fx: "flying-skull", hp: 21e3, atk: 255, exp: 12800, gold: 6e3 }
-    },
-    {
-      id: "laichau",
-      name: "Lai Ch\xE2u",
-      regionId: 2,
-      minLevel: 40,
-      x: 23,
-      y: 7,
-      landmark: "\u0110\u1EC9nh Pu Si Lung  -  \u0110\xE8o \xD4 Quy H\u1ED3",
-      neighbors: ["laocai", "dienbien"],
-      monsters: [{ name: "Phong Linh \xD4 Quy H\u1ED3", fx: "wisp", hp: 2450, atk: 145, exp: 1180, gold: 520 }, { name: "X\xE0 V\u01B0\u01A1ng \u0110\u1EC9nh N\xFAi", fx: "snake", hp: 2500, atk: 150, exp: 1220, gold: 540 }],
-      boss: { name: "Phong Ma V\u01B0\u01A1ng", fx: "eyeball", hp: 25e3, atk: 285, exp: 15500, gold: 7e3 }
-    },
-    // === 3. BẮC TRUNG BỘ (5) ===
-    {
-      id: "thanhhoa",
-      name: "Thanh H\xF3a",
-      regionId: 3,
-      minLevel: 41,
-      x: 43,
-      y: 31,
-      landmark: "Th\xE0nh Nh\xE0 H\u1ED3  -  Su\u1ED1i C\xE1 Th\u1EA7n C\u1EA9m L\u01B0\u01A1ng",
-      neighbors: ["ninhbinh", "phutho", "sonla", "nghean"],
-      monsters: [{ name: "Binh \u0110o\xE0n \u0110\u1EA5t Nung", fx: "slime", hp: 2800, atk: 160, exp: 1350, gold: 590 }, { name: "H\u1ED3n \u0110\xE1 Th\xE0nh C\u1ED5", fx: "eyeball", hp: 2950, atk: 165, exp: 1420, gold: 620 }],
-      boss: { name: "Th\u1EA1ch T\u01B0\u1EDBng Lam Kinh", fx: "flying-skull", hp: 29e3, atk: 315, exp: 18500, gold: 8e3 }
-    },
-    {
-      id: "nghean",
-      name: "Ngh\u1EC7 An",
-      regionId: 3,
-      minLevel: 44,
-      x: 40,
-      y: 38,
-      landmark: "\u0110\u1EC9nh P\xF9 M\xE1t  -  \u0110\u1ED3i Ch\xE8 Thanh Ch\u01B0\u01A1ng",
-      neighbors: ["thanhhoa", "hatinh"],
-      monsters: [{ name: "Y\xEAu Lang P\xF9 M\xE1t", fx: "bat", hp: 3400, atk: 188, exp: 1680, gold: 700 }, { name: "Ma Tr\u01A1i \u0110\u1ED3i Gi\xF3", fx: "wisp", hp: 3300, atk: 182, exp: 1620, gold: 680 }],
-      boss: { name: "H\u1EAFc B\xE1o \u0110\u1EA1i Ng\xE0n", fx: "ghost", hp: 35e3, atk: 360, exp: 23e3, gold: 9500 }
-    },
-    {
-      id: "hatinh",
-      name: "H\xE0 T\u0129nh",
-      regionId: 3,
-      minLevel: 47,
-      x: 46,
-      y: 43,
-      landmark: "N\xFAi H\u1ED3ng L\u0129nh  -  H\u1ED3 K\u1EBB G\u1ED7",
-      neighbors: ["nghean", "quangtri"],
-      monsters: [{ name: "H\u1ECFa H\u1ED3 H\u1ED3ng L\u0129nh", fx: "wisp", hp: 4100, atk: 215, exp: 2050, gold: 820 }, { name: "L\u1EC7 Qu\u1EF7 K\u1EBB G\u1ED7", fx: "ghost", hp: 4200, atk: 220, exp: 2100, gold: 850 }],
-      boss: { name: "Ph\u01B0\u1EE3ng Ho\xE0ng H\u1EAFc \xC1m", fx: "flying-skull", hp: 43e3, atk: 410, exp: 28500, gold: 11e3, jewel: 3 }
-    },
-    {
-      id: "quangtri",
-      name: "Qu\u1EA3ng Tr\u1ECB - Qu\u1EA3ng B\xECnh",
-      regionId: 3,
-      minLevel: 50,
-      x: 52,
-      y: 49,
-      landmark: "Hang S\u01A1n \u0110o\xF2ng  -  Th\xE0nh C\u1ED5 Qu\u1EA3ng Tr\u1ECB",
-      neighbors: ["hatinh", "hue"],
-      monsters: [{ name: "D\u01A1i Kh\u1ED5ng L\u1ED3 S\u01A1n \u0110o\xF2ng", fx: "bat", hp: 5e3, atk: 250, exp: 2550, gold: 980 }, { name: "Nh\u0169 Th\u1EA1ch Tinh", fx: "eyeball", hp: 5200, atk: 258, exp: 2650, gold: 1020 }],
-      boss: { name: "H\u1EAFc Long S\u01A1n \u0110o\xF2ng", fx: "flying-skull", hp: 54e3, atk: 470, exp: 36e3, gold: 13500 }
-    },
-    {
-      id: "hue",
-      name: "TP. Hu\u1EBF",
-      regionId: 3,
-      minLevel: 53,
-      x: 59,
-      y: 54,
-      landmark: "C\u1ED1 \u0110\xF4 Ho\xE0ng Th\xE0nh  -  S\xF4ng H\u01B0\u01A1ng Huy\u1EC1n B\xED",
-      neighbors: ["quangtri", "danang"],
-      monsters: [{ name: "Ma Tr\u01A1i Ho\xE0ng Th\xE0nh", fx: "wisp", hp: 6e3, atk: 290, exp: 3100, gold: 1150 }, { name: "C\u1EA5m V\u1EC7 H\u1ED3n Ma", fx: "ghost", hp: 6300, atk: 300, exp: 3250, gold: 1200 }],
-      boss: { name: "Ho\xE0ng \u0110\u1EBF B\xF3ng \u0110\xEAm", fx: "flying-skull", hp: 66e3, atk: 540, exp: 45e3, gold: 16500 }
-    },
-    // === 4. DUYÊN HẢI & TÂY NGUYÊN (6) ===
-    {
-      id: "danang",
-      name: "\u0110\xE0 N\u1EB5ng - Qu\u1EA3ng Nam",
-      regionId: 4,
-      minLevel: 56,
-      x: 66,
-      y: 59,
-      landmark: "Th\u01B0 Vi\u1EC7n Ng\u0169 H\xE0nh S\u01A1n  -  Ph\u1ED1 C\u1ED5 H\u1ED9i An",
-      neighbors: ["hue", "quangngai"],
-      monsters: [{ name: "Th\u1EA1ch H\u1EA7u Ng\u0169 H\xE0nh", fx: "slime", hp: 7400, atk: 340, exp: 3900, gold: 1400 }, { name: "\u0110\xE8n L\u1ED3ng Y\xEAu Qu\xE1i", fx: "wisp", hp: 7200, atk: 335, exp: 3800, gold: 1360 }],
-      boss: { name: "K\u1EF3 L\xE2n Ng\u0169 H\xE0nh", fx: "eyeball", hp: 82e3, atk: 620, exp: 56e3, gold: 2e4 }
-    },
-    {
-      id: "quangngai",
-      name: "Qu\u1EA3ng Ng\xE3i - Kon Tum",
-      regionId: 4,
-      minLevel: 60,
-      x: 64,
-      y: 65,
-      landmark: "\u0110\u1EC9nh Ng\u1ECDc Linh  -  \u0110\u1EA3o L\xFD S\u01A1n",
-      neighbors: ["danang", "gialai"],
-      monsters: [{ name: "S\xE2m Tinh Ng\u1ECDc Linh", fx: "slime", hp: 9200, atk: 400, exp: 4900, gold: 1700 }, { name: "H\u1EA3i Y\xEAu L\xFD S\u01A1n", fx: "jellyfish", hp: 9500, atk: 410, exp: 5100, gold: 1760 }],
-      boss: { name: "Th\u1EA7n R\u1EEBng Ng\u1ECDc Linh", fx: "ghost", hp: 105e3, atk: 730, exp: 72e3, gold: 25e3 }
-    },
-    {
-      id: "gialai",
-      name: "Gia Lai - B\xECnh \u0110\u1ECBnh",
-      regionId: 4,
-      minLevel: 64,
-      x: 67,
-      y: 71,
-      landmark: "N\xFAi L\u1EEDa Ch\u01B0 \u0110\u0103ng Ya  -  Th\xE1p Ch\u0103m \u0110\u1ED3 B\xE0n",
-      neighbors: ["quangngai", "daklak"],
-      monsters: [{ name: "Ng\u01B0\u1EDDi \u0110\xE1 Bazan", fx: "eyeball", hp: 11500, atk: 475, exp: 6200, gold: 2100 }, { name: "H\u1ECFa H\u1ED3 Ch\xEDn \u0110u\xF4i", fx: "wisp", hp: 12e3, atk: 495, exp: 6500, gold: 2200 }],
-      boss: { name: "Th\u1EA7n L\u1EEDa Ch\u01B0 \u0110\u0103ng Ya", fx: "flying-skull", hp: 135e3, atk: 860, exp: 92e3, gold: 32e3, jewel: 4 }
-    },
-    {
-      id: "daklak",
-      name: "\u0110\u1EAFk L\u1EAFk - Ph\xFA Y\xEAn",
-      regionId: 4,
-      minLevel: 68,
-      x: 62,
-      y: 76,
-      landmark: "Th\xE1c Dray Nur  -  G\xE0nh \u0110\xE1 \u0110\u0129a",
-      neighbors: ["gialai", "khanhhoa", "lamdong"],
-      monsters: [{ name: "Voi Ma Ph\xE1p B\u1EA3n \u0110\xF4n", fx: "slime", hp: 14500, atk: 570, exp: 7900, gold: 2600 }, { name: "H\u1EAFc \u0110i\u1EC7p Dray Nur", fx: "butterfly", hp: 14e3, atk: 560, exp: 7700, gold: 2500 }],
-      boss: { name: "T\xF9 Tr\u01B0\u1EDDng B\xF3ng T\u1ED1i", fx: "ghost", hp: 17e4, atk: 1020, exp: 118e3, gold: 4e4 }
-    },
-    {
-      id: "khanhhoa",
-      name: "Kh\xE1nh H\xF2a - Ninh Thu\u1EADn",
-      regionId: 4,
-      minLevel: 71,
-      x: 71,
-      y: 80,
-      landmark: "Th\xE1p P\xF4 Klong Garai  -  V\u1ECBnh Nha Trang",
-      neighbors: ["daklak", "lamdong"],
-      monsters: [{ name: "X\xE1c \u01AF\u1EDBp Th\xE1p Ch\xE0m", fx: "ghost", hp: 17500, atk: 670, exp: 9600, gold: 3100 }, { name: "Th\u1EE7y T\u1ED9c Nha Trang", fx: "jellyfish", hp: 18e3, atk: 690, exp: 9900, gold: 3200 }],
-      boss: { name: "Long V\u01B0\u01A1ng Bi\u1EC3n \u0110\xF4ng", fx: "flying-skull", hp: 21e4, atk: 1200, exp: 148e3, gold: 48e3 }
-    },
-    {
-      id: "lamdong",
-      name: "L\xE2m \u0110\u1ED3ng - \u0110\u1EAFk N\xF4ng - B\xECnh Thu\u1EADn",
-      regionId: 4,
-      minLevel: 74,
-      x: 61,
-      y: 83,
-      landmark: "\u0110\u1EC9nh Langbiang  -  \u0110\u1ED3i C\xE1t Bay M\u0169i N\xE9",
-      neighbors: ["daklak", "khanhhoa", "dongnai"],
-      monsters: [{ name: "Ma S\u01B0\u01A1ng Langbiang", fx: "ghost", hp: 21500, atk: 780, exp: 12e3, gold: 3700 }, { name: "Sa M\u1EA1c Th\u1EA7n Th\xFA", fx: "snake", hp: 22e3, atk: 800, exp: 12400, gold: 3850 }],
-      boss: { name: "N\u1EEF Ho\xE0ng S\u01B0\u01A1ng M\xF9", fx: "wisp", hp: 26e4, atk: 1420, exp: 185e3, gold: 58e3 }
-    },
-    // === 5. ĐÔNG NAM BỘ MA PHÁP (3) ===
-    {
-      id: "dongnai",
-      name: "\u0110\u1ED3ng Nai - B\xECnh Ph\u01B0\u1EDBc",
-      regionId: 5,
-      minLevel: 76,
-      x: 54,
-      y: 84,
-      landmark: "V\u01B0\u1EDDn Qu\u1ED1c Gia C\xE1t Ti\xEAn  -  N\xFAi Ch\u1EE9a Chan",
-      neighbors: ["lamdong", "tayninh", "hcm"],
-      monsters: [{ name: "C\u01A1 Gi\u1EDBi Ma Ph\xE1p", fx: "eyeball", hp: 26e3, atk: 910, exp: 14800, gold: 4500 }, { name: "Qu\u1EF7 R\u1EEBng C\xE1t Ti\xEAn", fx: "bat", hp: 25500, atk: 890, exp: 14400, gold: 4400 }],
-      boss: { name: "Golem Ma L\u1EF1c", fx: "flying-skull", hp: 32e4, atk: 1680, exp: 23e4, gold: 7e4 }
-    },
-    {
-      id: "tayninh",
-      name: "T\xE2y Ninh - Long An",
-      regionId: 5,
-      minLevel: 82,
-      x: 43,
-      y: 84,
-      landmark: "N\xFAi B\xE0 \u0110en  -  \u0110\u1ED3ng Th\xE1p M\u01B0\u1EDDi B\u1EAFc",
-      neighbors: ["dongnai", "hcm", "dongthap"],
-      monsters: [{ name: "Qu\u1EF7 H\xFAt H\u1ED3n", fx: "ghost", hp: 35e3, atk: 1180, exp: 20500, gold: 5800 }, { name: "H\u1EAFc Linh \u0110\u1EC9nh V\xE2n S\u01A1n", fx: "wisp", hp: 36e3, atk: 1220, exp: 21200, gold: 6e3 }],
-      boss: { name: "H\u1EAFc \u0110\u1EBF B\xE0 \u0110en", fx: "eyeball", hp: 44e4, atk: 2150, exp: 32e4, gold: 95e3, jewel: 5 }
-    },
-    {
-      id: "hcm",
-      name: "TP. HCM - B\xECnh D\u01B0\u01A1ng - BRVT",
-      regionId: 5,
-      minLevel: 88,
-      x: 50,
-      y: 88,
-      landmark: "\u0110\u1EA1i \u0110\xF4 Th\u1ECB Ph\xF9 Th\u1EE7y S\xE0i G\xF2n  -  B\u1EBFn B\u1EA1ch \u0110\u1EB1ng",
-      neighbors: ["dongnai", "tayninh", "dongthap", "vinhlong"],
-      monsters: [{ name: "Ph\xF9 Th\u1EE7y H\u1EAFc \xC1m \u0110\xF4 Th\u1ECB", fx: "ghost", hp: 48e3, atk: 1550, exp: 29e3, gold: 7800 }, { name: "H\u1ED3n M\xE1y H\u01A1i N\u01B0\u1EDBc", fx: "eyeball", hp: 5e4, atk: 1620, exp: 30500, gold: 8200 }],
-      boss: { name: "\u0110\u1EA1i Ph\xE1p S\u01B0 Ph\u1EA3n \u0110\u1ED3", fx: "flying-skull", hp: 62e4, atk: 2800, exp: 46e4, gold: 13e4 }
-    },
-    // === 6. TÂY NAM BỘ SÔNG NƯỚC (5) ===
-    {
-      id: "dongthap",
-      name: "\u0110\u1ED3ng Th\xE1p - Ti\u1EC1n Giang",
-      regionId: 6,
-      minLevel: 96,
-      x: 42,
-      y: 90,
-      landmark: "\u0110\u1EA7m L\u1EA7y Tr\xE0m Chim  -  V\u01B0\u1EDDn Sen H\u1ED3ng",
-      neighbors: ["tayninh", "hcm", "vinhlong", "cantho", "angiang"],
-      monsters: [{ name: "H\u1EA1c Tinh \u0110\u1EA7m L\u1EA7y", fx: "bat", hp: 68e3, atk: 2100, exp: 42e3, gold: 10500 }, { name: "\u0110\u1ED9c X\xE0 \u0110\u1ED3ng Th\xE1p", fx: "snake", hp: 71e3, atk: 2200, exp: 44e3, gold: 11e3 }],
-      boss: { name: "Ch\xFAa \u0110\u1EA7m Tr\xE0m Chim", fx: "jellyfish", hp: 9e5, atk: 3800, exp: 68e4, gold: 185e3 }
-    },
-    {
-      id: "vinhlong",
-      name: "V\u0129nh Long - B\u1EBFn Tre - Tr\xE0 Vinh",
-      regionId: 6,
-      minLevel: 102,
-      x: 49,
-      y: 93,
-      landmark: "X\u1EE9 D\u1EEBa C\u1ED5 T\u1EF1  -  C\xF9 Lao An B\xECnh",
-      neighbors: ["hcm", "dongthap", "cantho"],
-      monsters: [{ name: "M\u1ED9c Qu\u1EF7 D\u1EEBa Xanh", fx: "slime", hp: 88e3, atk: 2650, exp: 56e3, gold: 13500 }, { name: "Th\u1EE7y Linh C\u1EEDu Long", fx: "jellyfish", hp: 92e3, atk: 2780, exp: 59e3, gold: 14200 }],
-      boss: { name: "C\u1EEDu \u0110\u1EA7u X\xE0", fx: "snake", hp: 125e4, atk: 4900, exp: 92e4, gold: 24e4 }
-    },
-    {
-      id: "cantho",
-      name: "C\u1EA7n Th\u01A1 - S\xF3c Tr\u0103ng - H\u1EADu Giang",
-      regionId: 6,
-      minLevel: 108,
-      x: 41,
-      y: 94,
-      landmark: "Ch\u1EE3 N\u1ED5i \u0110\xE8n L\u1ED3ng C\xE1i R\u0103ng  -  Ch\xF9a D\u01A1i",
-      neighbors: ["dongthap", "vinhlong", "angiang", "camau"],
-      monsters: [{ name: "Ma \u0110\xE8n Ch\u1EE3 N\u1ED5i", fx: "wisp", hp: 115e3, atk: 3400, exp: 75e3, gold: 17500 }, { name: "Huy\u1EBFt B\u1EE9c Ch\xF9a D\u01A1i", fx: "bat", hp: 12e4, atk: 3550, exp: 78e3, gold: 18200 }],
-      boss: { name: "Thu\u1ED3ng Lu\u1ED3ng S\xF4ng H\u1EADu", fx: "jellyfish", hp: 17e5, atk: 6200, exp: 128e4, gold: 32e4, jewel: 6 }
-    },
-    {
-      id: "angiang",
-      name: "An Giang - Ki\xEAn Giang",
-      regionId: 6,
-      minLevel: 114,
-      x: 32,
-      y: 91,
-      landmark: "Th\u1EA5t S\u01A1n Huy\u1EC1n B\xED  -  \u0110\u1EA3o Ng\u1ECDc Ph\xFA Qu\u1ED1c",
-      neighbors: ["dongthap", "cantho", "camau"],
-      monsters: [{ name: "Th\u1EA5t S\u01A1n Y\xEAu T\u0103ng", fx: "ghost", hp: 15e4, atk: 4300, exp: 98e3, gold: 22500 }, { name: "H\u1EA3i Long Ph\xFA Qu\u1ED1c", fx: "flying-skull", hp: 158e3, atk: 4500, exp: 104e3, gold: 24e3 }],
-      boss: { name: "Thi\xEAn H\u1ED5 Th\u1EA5t S\u01A1n", fx: "eyeball", hp: 23e5, atk: 7800, exp: 175e4, gold: 42e4 }
-    },
-    {
-      id: "camau",
-      name: "C\xE0 Mau - B\u1EA1c Li\xEAu",
-      regionId: 6,
-      minLevel: 120,
-      x: 37,
-      y: 98,
-      landmark: "\u0110\u1EA5t M\u0169i T\u1EADn C\xF9ng  -  R\u1EEBng Tr\xE0m U Minh",
-      neighbors: ["cantho", "angiang"],
-      monsters: [{ name: "Thu\u1ED3ng Lu\u1ED3ng \u0110en", fx: "snake", hp: 2e5, atk: 5600, exp: 135e3, gold: 3e4 }, { name: "\xC1c Ma U Minh", fx: "flying-skull", hp: 215e3, atk: 5900, exp: 145e3, gold: 32e3 }],
-      boss: { name: "Ma V\u01B0\u01A1ng H\u1EAFc \xC1m Th\xF4n Thi\xEAn", fx: "flying-skull", hp: 35e5, atk: 10500, exp: 3e6, gold: 75e4 }
+  // js/heroProgression.js
+  var RACE_GROWTH = { dragon: { hp: 0.07, mp: 0.05, attack: 0.13, def: 0.08, crit: 0.02 }, slime: { hp: 0.05, mp: 0.08, attack: 0.1, def: 0.05, crit: 0.01 }, demon: { hp: 0.06, mp: 0.06, attack: 0.12, def: 0.07, crit: 0.04 } };
+  function migrateHeroPotential(s) {
+    if (s.potentialVersion === 62) return;
+    s.statPoints ??= 0;
+    if (s.potentialVersion === 55) {
+      for (const key2 of ["STR", "AGI", "VIT", "INT", "SPI"]) {
+        const old = Math.max(0, s.stats[key2] || 0);
+        s.stats[key2] = Math.min(99, old);
+        s.statPoints += old - s.stats[key2];
+      }
+    } else {
+      s.stats = { STR: 0, AGI: 0, VIT: 0, INT: 0, SPI: 0 };
+      s.statPoints = Math.max(0, (s.level - 1) * 3);
     }
-  ];
-  for (const province of PROVINCES) {
-    const visual = provinceVisual(province.id);
-    province.previousName = province.name;
-    province.name = visual.name;
-    province.landmark = visual.landmark;
-    Object.assign(province, destinationPoint(province.id));
+    s.potentialVersion = 62;
   }
-  var FARM_MAP = { id: "trangtrai", name: "Trang Tr\u1EA1i Linh Th\u1EA3o", regionId: 1, minLevel: 1, landmark: "V\u01B0\u1EDDn ri\xEAng \xB7 khu v\u1EF1c an to\xE0n", neighbors: ["hanoi"], isFarm: true, monsters: [], boss: {} };
-  var WORLD_MAPS = Object.freeze([...PROVINCES, FARM_MAP]);
-  function getProvince(id) {
-    if (id === FARM_MAP.id) return FARM_MAP;
-    return PROVINCES.find((p) => p.id === id) || PROVINCES[0];
-  }
-  function getRegion(regionId) {
-    return REGIONS.find((r) => r.id === regionId) || REGIONS[0];
-  }
-
-  // js/villageNPCs.js
-  var VILLAGERS = [{ name: "M\u1ED9c An", role: "Th\u01B0\u01A1ng nh\xE2n", menu: "shop" }, { name: "H\u1EA3i Du", role: "D\u1EABn \u0111\u01B0\u1EDDng", menu: "map" }, { name: "R\xEAu Nh\u1ECF", role: "L\xE0m v\u01B0\u1EDDn", menu: "farm" }, { name: "Minh Th\u01B0", role: "B\u1EA3n \u0111\u1ED3", menu: "map" }, { name: "B\xE0 Di\u1EC7p", role: "D\u01B0\u1EE3c s\u01B0", menu: "disciple" }, { name: "H\u1ED3ng Luy\u1EC7n", role: "Th\u1EE3 r\xE8n", menu: "forge" }, { name: "T\u1EED V\xE2n", role: "Th\u1EA7y luy\u1EC7n", menu: "disciple" }, { name: "Lam Chi", role: "Ng\u01B0\u1EDDi h\u01B0\u1EDBng d\u1EABn", menu: "stats" }];
-  var HUB_MAPS = Object.freeze(["hanoi", "danang", "hcm", "quangtri"]);
-  var NPC_PLACEMENTS = { hanoi: [0, 1, 2], danang: [5, 7], hcm: [0, 4, 6], quangtri: [3, 5, 6], trangtrai: [2] };
-  function villagersFor(world2) {
-    const id = world2.province?.id, ids = NPC_PLACEMENTS[id] || [], list = ids.map((index, i) => ({ ...VILLAGERS[index], index, x: 445 + i * 180, y: 232 }));
-    if (HUB_MAPS.includes(id)) list.push({ name: { hanoi: "An B\xECnh", danang: "H\u1EA3i An", hcm: "Gia An", quangtri: "Th\xE0nh An" }[id], role: "Tr\u01B0\u1EDFng l\xE0ng \xB7 Nhi\u1EC7m v\u1EE5 & h\u1ED3i sinh", menu: "residence", index: 7, x: 220, y: 232 });
-    return list;
-  }
-
-  // js/questNavigation89.js
-  function questRoute89(s, province) {
-    const q = currentQuest(s);
-    if (!q) return null;
-    const base = { questId: q.id };
-    if (s.acceptedQuestId !== q.id) return { ...base, kind: "accept", map: HUB_MAPS.includes(province.id) ? province.id : "hanoi", x: 220 };
-    if (q.ready) return { ...base, kind: "reward" };
-    if (q.id === "farm-fruit") return { ...base, kind: "inventory", filter: "recovery" };
-    if (q.id === "equipment" && s.gearBag?.length) return { ...base, kind: "inventory", filter: "gear" };
-    if (q.id === "farm-harvest") return { ...base, kind: "harvest", map: "trangtrai", x: 1e3 };
-    if (q.id === "explore") {
-      const target2 = [FARM_MAP, ...PROVINCES].find((p) => p.minLevel <= s.level && !s.visitedProvinces.includes(p.id));
-      return target2 ? { ...base, kind: "travel", map: target2.id, x: 840 } : null;
-    }
-    const candidates = PROVINCES.filter((p) => !HUB_MAPS.includes(p.id) && p.minLevel <= s.level && (q.id !== "boss" || s.level <= p.minLevel + 5));
-    const target = candidates.find((p) => p.id === province.id) || candidates.sort((a, b) => Math.abs(a.minLevel - s.level) - Math.abs(b.minLevel - s.level))[0];
-    return target ? { ...base, kind: q.id === "boss" ? "boss" : "hunt", map: target.id, x: q.id === "boss" ? 1560 : 520 } : { ...base, kind: "blocked" };
-  }
-
-  // js/teleport88.js
-  var teleportStoneX88 = (province) => province?.isFarm || province?.id === "trangtrai" ? 840 : 960;
-  function teleportDestination88(s, id) {
-    const p = [...PROVINCES, FARM_MAP].find((p2) => p2.id === id);
-    return p && s.level >= p.minLevel ? p : null;
-  }
-  function stoneScreenRect88(view, camX, province) {
-    const scale = Math.max(view.width / 640, view.height / 360), ox = (view.width - 640 * scale) / 2, oy = (view.height - 360 * scale) / 2;
-    return { x: view.left + ox + (teleportStoneX88(province) - camX - 21) * scale, y: view.top + oy + (308 - 52 * 372 / 384) * scale, width: 42 * scale, height: 52 * scale };
-  }
-  var disposeStone88;
-  function installTeleportStone88(s, world2, ui2, renderer2) {
-    disposeStone88?.();
-    const canvas = document.getElementById("game-canvas"), hit = document.createElement("button");
-    let view = canvas.getBoundingClientRect();
-    const observer = new ResizeObserver(() => view = canvas.getBoundingClientRect());
-    observer.observe(canvas);
-    hit.id = "teleport-stone-hit";
-    hit.type = "button";
-    hit.setAttribute("aria-label", "\u0110\xE1 d\u1ECBch chuy\u1EC3n: ch\u1ECDn v\xE0 l\u01B0u b\u1EA3n \u0111\u1ED3");
-    hit.title = "\u0110\xE1 d\u1ECBch chuy\u1EC3n \xB7 Ch\u1ECDn map & l\u01B0u \u0111i\u1EC3m h\u1ED3i sinh";
-    hit.onclick = () => {
-      ui2.selectedMap88 = world2.province.id;
-      ui2.openModal("map", s, world2);
-    };
-    document.getElementById("viewport-stage").append(hit);
-    function update() {
-      const r = stoneScreenRect88(view, renderer2.camX || 0, world2.province);
-      hit.hidden = !!ui2.activeModal || r.x + r.width < view.left || r.x > view.right || r.y > view.bottom;
-      hit.style.transform = `translate3d(${r.x}px,${r.y}px,0)`;
-      hit.style.width = r.width + "px";
-      hit.style.height = r.height + "px";
-    }
-    disposeStone88 = () => {
-      observer.disconnect();
-      hit.remove();
-    };
-    update();
-    return { update };
+  function racialBase(s) {
+    const r = RACE_GROWTH[s.heroRace] || RACE_GROWTH.dragon, n = Math.max(0, s.level - 1);
+    return { hp: 50 * (1 + r.hp) ** n, mp: 50 * (1 + r.mp) ** n, attack: (1 + r.attack) ** n, def: (s.heroRace === "slime" ? 0.3 : s.heroRace === "demon" ? 0.7 : 1) * (1 + r.def) ** n, crit: r.crit };
   }
 
   // js/petProgression.js
@@ -790,28 +197,6 @@
       if (!buyTreeBlueprint(s, t.unlockedLevel + 1)) return false;
     } else advanceTree(t);
     return t.level > before;
-  }
-
-  // js/heroProgression.js
-  var RACE_GROWTH = { dragon: { hp: 0.07, mp: 0.05, attack: 0.13, def: 0.08, crit: 0.02 }, slime: { hp: 0.05, mp: 0.08, attack: 0.1, def: 0.05, crit: 0.01 }, demon: { hp: 0.06, mp: 0.06, attack: 0.12, def: 0.07, crit: 0.04 } };
-  function migrateHeroPotential(s) {
-    if (s.potentialVersion === 62) return;
-    s.statPoints ??= 0;
-    if (s.potentialVersion === 55) {
-      for (const key2 of ["STR", "AGI", "VIT", "INT", "SPI"]) {
-        const old = Math.max(0, s.stats[key2] || 0);
-        s.stats[key2] = Math.min(99, old);
-        s.statPoints += old - s.stats[key2];
-      }
-    } else {
-      s.stats = { STR: 0, AGI: 0, VIT: 0, INT: 0, SPI: 0 };
-      s.statPoints = Math.max(0, (s.level - 1) * 3);
-    }
-    s.potentialVersion = 62;
-  }
-  function racialBase(s) {
-    const r = RACE_GROWTH[s.heroRace] || RACE_GROWTH.dragon, n = Math.max(0, s.level - 1);
-    return { hp: 50 * (1 + r.hp) ** n, mp: 50 * (1 + r.mp) ** n, attack: (1 + r.attack) ** n, def: (s.heroRace === "slime" ? 0.3 : s.heroRace === "demon" ? 0.7 : 1) * (1 + r.def) ** n, crit: r.crit };
   }
 
   // js/equipmentSystem.js
@@ -1595,6 +980,530 @@
 
   // assets/painted/terrain-geometry.js
   var terrain_geometry_default = { "cave": { "width": 433, "height": 343, "padding": 16, "surface": 0.65 }, "wood": { "width": 433, "height": 231, "padding": 16, "surface": 0.41 }, "karst": { "width": 433, "height": 323, "padding": 16, "surface": 0.58 }, "citadel": { "width": 437, "height": 213, "padding": 16, "surface": 0.46 }, "volcano": { "width": 433, "height": 249, "padding": 16, "surface": 0.34 }, "roof": { "width": 434, "height": 275, "padding": 16, "surface": 0.55 }, "dock": { "width": 432, "height": 289, "padding": 16, "surface": 0.56 }, "coast": { "width": 436, "height": 313, "padding": 16, "surface": 0.54 }, "stone": { "width": 2061, "height": 281, "padding": 16, "surface": 0.12 }, "bridge": { "width": 2133, "height": 344, "padding": 16, "surface": 0.62, "profile": [68, 44, 40.5, 37, 37, 45, 45, 43.5, 40.5, 36, 29, 22, 16.5, 14, 14, 15, 15, 13, 9, 5, 25, 23.5, 19.5, 13, 41.5, 36.5, 28.5, 25, 25, 200, 195, 160.5, 159, 162, 145, 130.5, 120, 130.5, 117.5, 107, 99.5, 95.5, 103.5, 96, 91, 87, 85, 96.5, 93.5, 92, 91, 91, 106, 106, 108, 111, 130, 133.5, 138.5, 145.5, 165, 172.5, 178, 161, 159, 208, 209, 208, 205.5, 164, 159, 179.5, 171.5, 154, 134.5, 117.5, 104, 111, 103, 88.5, 74.5, 63, 53.5, 49, 59.5, 49.5, 39.5, 32.5, 26.5, 22, 18, 33.5, 29, 24, 21, 18, 16, 16, 30.5, 29, 28, 28, 28.5, 30, 48, 49, 51, 53, 57, 78, 81, 85.5, 90.5, 106, 119, 125, 132, 156, 163, 170.5, 184.5, 161.5, 159.5, 210, 211, 211, 209, 164, 159, 185, 176.5, 160.5, 144.5, 132.5, 138.5, 128.5, 117, 108.5, 101.5, 110, 103.5, 96.5, 91, 87, 86, 98.5, 95, 93, 93, 94, 108, 109, 111, 115, 135, 139, 145, 152.5, 173.5, 181.5, 176.5, 160, 160, 209, 207.5, 202.5, 193.5, 180.5, 162, 144, 132.5, 126.5, 131.5, 121.5, 116, 114, 114, 112, 108, 102], "worldX": 1080, "worldWidth": 720 } };
+
+  // js/villageNPCs.js
+  var VILLAGERS = [{ name: "M\u1ED9c An", role: "Th\u01B0\u01A1ng nh\xE2n", menu: "shop" }, { name: "H\u1EA3i Du", role: "D\u1EABn \u0111\u01B0\u1EDDng", menu: "map" }, { name: "R\xEAu Nh\u1ECF", role: "L\xE0m v\u01B0\u1EDDn", menu: "farm" }, { name: "Minh Th\u01B0", role: "B\u1EA3n \u0111\u1ED3", menu: "map" }, { name: "B\xE0 Di\u1EC7p", role: "D\u01B0\u1EE3c s\u01B0", menu: "disciple" }, { name: "H\u1ED3ng Luy\u1EC7n", role: "Th\u1EE3 r\xE8n", menu: "forge" }, { name: "T\u1EED V\xE2n", role: "Th\u1EA7y luy\u1EC7n", menu: "disciple" }, { name: "Lam Chi", role: "Ng\u01B0\u1EDDi h\u01B0\u1EDBng d\u1EABn", menu: "stats" }];
+  var HUB_MAPS = Object.freeze(["hanoi", "danang", "hcm", "quangtri"]);
+  var NPC_PLACEMENTS = { hanoi: [0, 1, 2], danang: [5, 7], hcm: [0, 4, 6], quangtri: [3, 5, 6], trangtrai: [2] };
+  function villagersFor(world2) {
+    const id = world2.province?.id, ids = NPC_PLACEMENTS[id] || [], list = ids.map((index, i) => ({ ...VILLAGERS[index], index, x: 445 + i * 180, y: 232 }));
+    if (HUB_MAPS.includes(id)) list.push({ name: { hanoi: "An B\xECnh", danang: "H\u1EA3i An", hcm: "Gia An", quangtri: "Th\xE0nh An" }[id], role: "Tr\u01B0\u1EDFng l\xE0ng \xB7 Nhi\u1EC7m v\u1EE5 & h\u1ED3i sinh", menu: "residence", index: 7, x: 220, y: 232 });
+    return list;
+  }
+
+  // js/data/provinceVisuals.js
+  var PROVINCE_VISUALS = {
+    hanoi: ["H\xE0 N\u1ED9i", "city", "Th\xE1p R\xF9a  -  H\u1ED3 Ho\xE0n Ki\u1EBFm", 21.03, 105.85],
+    haiphong: ["H\u1EA3i Ph\xF2ng", "coast", "H\u1EA3i c\u1EA3ng  -  \u0110\u1EA3o C\xE1t B\xE0", 20.86, 106.68],
+    bacninh: ["B\u1EAFc Ninh", "temple", "Ch\xF9a D\xE2u  -  Mi\u1EC1n Quan H\u1ECD", 21.18, 106.07],
+    hungyen: ["H\u01B0ng Y\xEAn", "village", "Ph\u1ED1 Hi\u1EBFn  -  \u0110\u1ED3ng l\xFAa", 20.65, 106.06],
+    quangninh: ["Qu\u1EA3ng Ninh", "bay", "V\u1ECBnh H\u1EA1 Long  -  N\xFAi \u0111\xE1 v\xF4i", 20.95, 107.08],
+    ninhbinh: ["Ninh B\xECnh", "karst", "Tr\xE0ng An  -  Tam C\u1ED1c", 20.25, 105.97],
+    phutho: ["Ph\xFA Th\u1ECD", "temple", "\u0110\u1EC1n H\xF9ng  -  \u0110\u1ED3i c\u1ECD", 21.32, 105.4],
+    thainguyen: ["Th\xE1i Nguy\xEAn", "hills", "\u0110\u1ED3i ch\xE8  -  H\u1ED3 Ba B\u1EC3", 21.59, 105.85],
+    tuyenquang: ["Tuy\xEAn Quang", "karst", "\u0110\u1ED3ng V\u0103n  -  C\u1ED5ng Tr\u1EDDi", 22.15, 105.22],
+    langson: ["L\u1EA1ng S\u01A1n", "gate", "\u1EA2i Chi L\u0103ng  -  Th\xE0nh c\u1ED5", 21.85, 106.76],
+    caobang: ["Cao B\u1EB1ng", "waterfall", "Th\xE1c B\u1EA3n Gi\u1ED1c", 22.67, 106.26],
+    laocai: ["L\xE0o Cai", "terraces", "Sa Pa  -  Ru\u1ED9ng b\u1EADc thang", 22.34, 104],
+    sonla: ["S\u01A1n La", "hills", "M\u1ED9c Ch\xE2u  -  \u0110\u1ED3i ch\xE8", 21.32, 103.91],
+    dienbien: ["\u0110i\u1EC7n Bi\xEAn", "terraces", "Thung l\u0169ng M\u01B0\u1EDDng Thanh", 21.38, 103.02],
+    laichau: ["Lai Ch\xE2u", "mountain", "\u0110\u1EC9nh Putaleng  -  M\xE2y n\xFAi", 22.39, 103.47],
+    thanhhoa: ["Thanh H\xF3a", "gate", "Th\xE0nh Nh\xE0 H\u1ED3", 19.81, 105.78],
+    nghean: ["Ngh\u1EC7 An", "village", "L\xE0ng Sen  -  D\xF2ng Lam", 18.68, 105.68],
+    hatinh: ["H\xE0 T\u0129nh", "mountain", "N\xFAi H\u1ED3ng  -  S\xF4ng La", 18.34, 105.9],
+    quangtri: ["Qu\u1EA3ng Tr\u1ECB", "cave", "Phong Nha  -  S\xF4ng B\u1EBFn H\u1EA3i", 16.75, 107.18],
+    hue: ["Hu\u1EBF", "citadel", "\u0110\u1EA1i N\u1ED9i  -  S\xF4ng H\u01B0\u01A1ng", 16.46, 107.59],
+    danang: ["\u0110\xE0 N\u1EB5ng", "bridge", "C\u1EA7u R\u1ED3ng  -  Ph\u1ED1 c\u1ED5 H\u1ED9i An", 16.05, 108.2],
+    quangngai: ["Qu\u1EA3ng Ng\xE3i", "coast", "\u0110\u1EA3o L\xFD S\u01A1n  -  N\xFAi Ng\u1ECDc Linh", 15.12, 108.8],
+    gialai: ["Gia Lai", "volcanic", "Ch\u01B0 \u0110\u0103ng Ya  -  Th\xE1p Ch\u0103m", 13.98, 108],
+    daklak: ["\u0110\u1EAFk L\u1EAFk", "waterfall", "Th\xE1c Dray Nur  -  Nh\xE0 d\xE0i", 12.67, 108.04],
+    khanhhoa: ["Kh\xE1nh H\xF2a", "cham", "Th\xE1p B\xE0  -  Bi\u1EC3n Nha Trang", 12.24, 109.19],
+    lamdong: ["L\xE2m \u0110\u1ED3ng", "pine", "\u0110\xE0 L\u1EA1t  -  R\u1EEBng th\xF4ng", 11.94, 108.44],
+    dongnai: ["\u0110\u1ED3ng Nai", "forest", "R\u1EEBng C\xE1t Ti\xEAn  -  S\xF4ng \u0110\u1ED3ng Nai", 10.95, 106.82],
+    tayninh: ["T\xE2y Ninh", "mountain", "N\xFAi B\xE0 \u0110en  -  Th\xE1nh th\u1EA5t", 11.31, 106.1],
+    hcm: ["Th\xE0nh ph\u1ED1 H\u1ED3 Ch\xED Minh", "city", "B\u1EBFn Nh\xE0 R\u1ED3ng  -  \u0110\xF4 th\u1ECB", 10.78, 106.7],
+    dongthap: ["\u0110\u1ED3ng Th\xE1p", "lotus", "Tr\xE0m Chim  -  \u0110\u1ED3ng sen", 10.46, 105.63],
+    vinhlong: ["V\u0129nh Long", "coconut", "C\xF9 lao  -  V\u01B0\u1EDDn d\u1EEBa", 10.25, 105.97],
+    cantho: ["C\u1EA7n Th\u01A1", "market", "Ch\u1EE3 n\u1ED5i C\xE1i R\u0103ng", 10.03, 105.78],
+    angiang: ["An Giang", "island", "Th\u1EA5t S\u01A1n  -  Ph\xFA Qu\u1ED1c", 10.39, 105.44],
+    camau: ["C\xE0 Mau", "mangrove", "\u0110\u1EA5t M\u0169i  -  R\u1EEBng U Minh", 9.18, 105.15]
+  };
+  var PALETTES = {
+    coast: ["#163b61", "#28759b", "#a0d7d9"],
+    bay: ["#123545", "#387886", "#8dc5b8"],
+    karst: ["#213c4a", "#4d737a", "#a6c4ad"],
+    city: ["#19213d", "#343954", "#7d6e69"],
+    village: ["#233d3a", "#52795b", "#c9c27a"],
+    temple: ["#29243d", "#5a4d65", "#b48a76"],
+    hills: ["#173b3d", "#407663", "#a6c79a"],
+    gate: ["#25313c", "#58696b", "#bcad8e"],
+    waterfall: ["#153a4d", "#427e86", "#9ed4ce"],
+    terraces: ["#234747", "#5d8c73", "#ccce88"],
+    mountain: ["#293f58", "#667f91", "#b5c9c8"],
+    cave: ["#121c30", "#263a50", "#5e938a"],
+    citadel: ["#362b44", "#765d73", "#d19d8a"],
+    bridge: ["#223855", "#4f7994", "#e4b28a"],
+    volcanic: ["#332539", "#794b4c", "#cd9b69"],
+    cham: ["#342b43", "#996d62", "#e7c493"],
+    pine: ["#183843", "#456d70", "#a2bbac"],
+    forest: ["#153b34", "#32614e", "#88b68d"],
+    lotus: ["#283d49", "#5e8b7a", "#b7b99b"],
+    coconut: ["#214440", "#4a8d7e", "#c2d1a2"],
+    market: ["#1d3f4c", "#4e818c", "#d7ba8c"],
+    island: ["#143951", "#388b9a", "#acdcca"],
+    mangrove: ["#182f35", "#3c6c5d", "#a1ad8b"]
+  };
+  function provinceVisual(id) {
+    const [name, biome, landmark, lat, lon] = PROVINCE_VISUALS[id] || PROVINCE_VISUALS.hanoi;
+    const sky = PALETTES[biome];
+    return { provinceId: id, name, biome, landmark, lat, lon, sky, night: ["temple", "cave", "lotus", "mangrove"].includes(biome), ground: [sky[0], sky[1], sky[2], sky[0]] };
+  }
+  function destinationPoint(id) {
+    const v = provinceVisual(id);
+    return { x: 12 + (v.lon - 102) * 10, y: 6 + (23.5 - v.lat) * 5.9 };
+  }
+
+  // js/data/provinces.js
+  var REGIONS = [
+    { id: 1, name: "1. B\u1EAFc B\u1ED9 T\u1ED5 \u0110\xECnh", levelRange: "Lv 1\u201320", color: "#4ade80", ground: ["#1f3a24", "#2b5230", "#3a6b3b", "#142618"], sky: ["#0c1026", "#161d40", "#222c5c"] },
+    { id: 2, name: "2. Vi\u1EC7t B\u1EAFc - T\xE2y B\u1EAFc", levelRange: "Lv 21\u201340", color: "#38bdf8", ground: ["#1e323b", "#284552", "#355d6e", "#122026"], sky: ["#0a1224", "#152542", "#203960"] },
+    { id: 3, name: "3. B\u1EAFc Trung B\u1ED9", levelRange: "Lv 41\u201355", color: "#fbbf24", ground: ["#382b24", "#4d3a2f", "#664d3e", "#221a16"], sky: ["#160e20", "#281938", "#3d2552"] },
+    { id: 4, name: "4. Duy\xEAn H\u1EA3i & T\xE2y Nguy\xEAn", levelRange: "Lv 56\u201375", color: "#fb7185", ground: ["#3d211f", "#542d29", "#703c36", "#241312"], sky: ["#1e0d18", "#361628", "#52213b"] },
+    { id: 5, name: "5. \u0110\xF4ng Nam B\u1ED9 Ma Ph\xE1p", levelRange: "Lv 76\u201395", color: "#c084fc", ground: ["#231d3b", "#312854", "#443873", "#151124"], sky: ["#0b091c", "#181338", "#261f54"] },
+    { id: 6, name: "6. T\xE2y Nam B\u1ED9 S\xF4ng N\u01B0\u1EDBc", levelRange: "Lv 96\u2013120", color: "#2dd4bf", ground: ["#173330", "#204742", "#2c615a", "#0d1f1d"], sky: ["#071821", "#0f2d3b", "#194557"] }
+  ];
+  var PROVINCES = [
+    // === 1. BẮC BỘ TỔ ĐÌNH (6) ===
+    {
+      id: "hanoi",
+      name: "H\xE0 N\u1ED9i (L\xE0ng Ph\xF9 Th\u1EE7y)",
+      regionId: 1,
+      minLevel: 1,
+      x: 46,
+      y: 20,
+      landmark: "L\xE0ng H\u01B0\u01A1ng T\xEDch  -  H\u1ED3 Ho\xE0n Ki\u1EBFm Linh M\u1EA1ch",
+      neighbors: ["bacninh", "haiphong", "hungyen", "phutho", "ninhbinh"],
+      monsters: [{ name: "S\xF3i X\xE1m R\u1EEBng L\xE0ng", fx: "wolf", hp: 70, atk: 7, exp: 28, gold: 18 }, { name: "\u1EBEch \u0110\u1EA7m Sen", fx: "frog", hp: 110, atk: 11, exp: 42, gold: 28 }],
+      boss: { name: "C\xF3c Tinh \u0110\u1EA7m Sen", fx: "slime", hp: 520, atk: 24, exp: 260, gold: 220, jewel: 0 }
+    },
+    {
+      id: "haiphong",
+      name: "H\u1EA3i Ph\xF2ng - H\u1EA3i D\u01B0\u01A1ng",
+      regionId: 1,
+      minLevel: 1,
+      x: 56,
+      y: 21,
+      landmark: "\u0110\u1EA1i C\u1EA3ng Ph\xE1p Thu\u1EADt  -  \u0110\u1EA3o C\xE1t B\xE0",
+      neighbors: ["hanoi", "bacninh", "hungyen", "quangninh"],
+      monsters: [{ name: "Th\u1EE7y Qu\u1EF7 C\u1EA3ng C\u1ED5", fx: "jellyfish", hp: 145, atk: 14, exp: 55, gold: 36 }, { name: "D\u01A1i \u0110\xEAm B\u1EBFn C\u1EA3ng", fx: "bat", hp: 130, atk: 16, exp: 50, gold: 34 }],
+      boss: { name: "Thuy\u1EC1n Tr\u01B0\u1EDFng H\u1ED3n Ma", fx: "flying-skull", hp: 850, atk: 34, exp: 420, gold: 340 }
+    },
+    {
+      id: "bacninh",
+      name: "B\u1EAFc Ninh - B\u1EAFc Giang",
+      regionId: 1,
+      minLevel: 8,
+      x: 51,
+      y: 17,
+      landmark: "Kinh B\u1EAFc C\u1ED5 T\u1EF1  -  R\u1EEBng Tr\xFAc B\xF9a Ch\xFA",
+      neighbors: ["hanoi", "haiphong", "quangninh", "thainguyen", "langson"],
+      monsters: [{ name: "Y\xEAu Nh\u1EC7n R\u1EEBng Tr\xFAc", fx: "eyeball", hp: 200, atk: 19, exp: 75, gold: 48 }, { name: "\u0110om \u0110\xF3m Ma Tr\u01A1i", fx: "wisp", hp: 180, atk: 21, exp: 70, gold: 45 }],
+      boss: { name: "H\u1ED3 Ly Kinh B\u1EAFc", fx: "ghost", hp: 1200, atk: 44, exp: 600, gold: 480 }
+    },
+    {
+      id: "hungyen",
+      name: "H\u01B0ng Y\xEAn - Th\xE1i B\xECnh",
+      regionId: 1,
+      minLevel: 12,
+      x: 53,
+      y: 24,
+      landmark: "Ph\u1ED1 Hi\u1EBFn \u0110\xE8n L\u1ED3ng  -  C\xE1nh \u0110\u1ED3ng Linh Th\u1EA3o",
+      neighbors: ["hanoi", "haiphong", "ninhbinh"],
+      monsters: [{ name: "B\u1ECD L\u1EEDa \u0110\u1ED3ng Chi\xEAm", fx: "wisp", hp: 260, atk: 24, exp: 105, gold: 65 }, { name: "Ma R\u01A1m Cu\u1ED3ng N\u1ED9", fx: "slime", hp: 290, atk: 26, exp: 115, gold: 70 }],
+      boss: { name: "Tr\xE2u S\u1EAFt Ph\u1ED1 Hi\u1EBFn", fx: "flying-skull", hp: 1750, atk: 55, exp: 900, gold: 650 }
+    },
+    {
+      id: "quangninh",
+      name: "Qu\u1EA3ng Ninh",
+      regionId: 1,
+      minLevel: 15,
+      x: 64,
+      y: 18,
+      landmark: "V\u1ECBnh H\u1EA1 Long Huy\u1EC1n \u1EA2o  -  \u0110\u1EC9nh Y\xEAn T\u1EED",
+      neighbors: ["haiphong", "bacninh", "langson"],
+      monsters: [{ name: "R\u1ED3ng \u0110\xE1 V\u1ECBnh C\u1ED5", fx: "flying-skull", hp: 360, atk: 32, exp: 145, gold: 88 }, { name: "H\u1ED3n Ma Th\u1EE7y Tri\u1EC1u", fx: "ghost", hp: 330, atk: 30, exp: 135, gold: 82 }],
+      boss: { name: "Giao Long H\u1EA1 Long", fx: "flying-skull", hp: 2400, atk: 68, exp: 1350, gold: 950, jewel: 1 }
+    },
+    {
+      id: "ninhbinh",
+      name: "Ninh B\xECnh - H\xE0 Nam - Nam \u0110\u1ECBnh",
+      regionId: 1,
+      minLevel: 18,
+      x: 47,
+      y: 27,
+      landmark: "Tr\xE0ng An Th\u1EA1ch \u0110\u1ED9ng  -  R\u1EEBng C\xFAc Ph\u01B0\u01A1ng",
+      neighbors: ["hanoi", "hungyen", "phutho", "thanhhoa"],
+      monsters: [{ name: "\u0110\u1ED9c N\u1EA5m Tinh", fx: "slime", hp: 450, atk: 38, exp: 190, gold: 110 }, { name: "D\u01A1i Hang \u0110\u1ED9ng", fx: "bat", hp: 410, atk: 40, exp: 180, gold: 105 }],
+      boss: { name: "Tr\u01B0\u1EDFng L\xE3o N\u1EA5m \u0110\u1ED9c", fx: "eyeball", hp: 3200, atk: 82, exp: 1800, gold: 1200 }
+    },
+    // === 2. VIỆT BẮC - TÂY BẮC (9) ===
+    {
+      id: "phutho",
+      name: "Ph\xFA Th\u1ECD - V\u0129nh Ph\xFAc - H\xF2a B\xECnh",
+      regionId: 2,
+      minLevel: 21,
+      x: 39,
+      y: 19,
+      landmark: "\u0110\u1EC1n H\xF9ng T\u1ED5 M\u1EA1ch  -  H\u1ED3 H\xF2a B\xECnh",
+      neighbors: ["hanoi", "ninhbinh", "thainguyen", "tuyenquang", "sonla", "thanhhoa"],
+      monsters: [{ name: "S\u01A1n Tinh H\u1EAFc \xC1m", fx: "ghost", hp: 580, atk: 46, exp: 250, gold: 140 }, { name: "R\u1EAFn \u0110\xE1 R\u1EEBng Gi\xE0", fx: "snake", hp: 540, atk: 48, exp: 240, gold: 135 }],
+      boss: { name: "Ch\u1EB1n Tinh \u0110\u1ED3i T\u1ED5", fx: "flying-skull", hp: 4400, atk: 98, exp: 2600, gold: 1650 }
+    },
+    {
+      id: "thainguyen",
+      name: "Th\xE1i Nguy\xEAn - B\u1EAFc K\u1EA1n",
+      regionId: 2,
+      minLevel: 24,
+      x: 48,
+      y: 12,
+      landmark: "H\u1ED3 Ba B\u1EC3 Linh Tuy\u1EC1n  -  R\u1EEBng Ch\xE8 C\u1ED5",
+      neighbors: ["bacninh", "phutho", "tuyenquang", "caobang", "langson"],
+      monsters: [{ name: "Linh H\u1ED3n H\u1ED3 Ba B\u1EC3", fx: "wisp", hp: 720, atk: 54, exp: 310, gold: 170 }, { name: "Ma Nh\xE3n R\u1EEBng S\xE2u", fx: "eyeball", hp: 690, atk: 56, exp: 300, gold: 165 }],
+      boss: { name: "Th\u1EE7y Qu\xE1i Ba B\u1EC3", fx: "jellyfish", hp: 5800, atk: 115, exp: 3400, gold: 2100 }
+    },
+    {
+      id: "tuyenquang",
+      name: "Tuy\xEAn Quang - H\xE0 Giang",
+      regionId: 2,
+      minLevel: 27,
+      x: 40,
+      y: 8,
+      landmark: "Cao Nguy\xEAn \u0110\xE1 \u0110\u1ED3ng V\u0103n  -  C\u1ED5ng Tr\u1EDDi",
+      neighbors: ["phutho", "thainguyen", "caobang", "laocai"],
+      monsters: [{ name: "Kh\u1EC9 \u0110\xE1 \u0110\u1EC9nh M\xE2y", fx: "flying-skull", hp: 880, atk: 64, exp: 390, gold: 210 }, { name: "B\u01B0\u1EDBm \u0110\u1ED9c Thung L\u0169ng", fx: "butterfly", hp: 820, atk: 62, exp: 365, gold: 195 }],
+      boss: { name: "Th\u1EA1ch Qu\u1EF7 \u0110\u1ED3ng V\u0103n", fx: "eyeball", hp: 7500, atk: 135, exp: 4500, gold: 2600 }
+    },
+    {
+      id: "langson",
+      name: "L\u1EA1ng S\u01A1n",
+      regionId: 2,
+      minLevel: 30,
+      x: 58,
+      y: 12,
+      landmark: "\u1EA2i Chi L\u0103ng  -  \u0110\u1ED9ng Tam Thanh",
+      neighbors: ["bacninh", "quangninh", "thainguyen", "caobang"],
+      monsters: [{ name: "Qu\u1EF7 Bi\xEAn \u1EA2i", fx: "ghost", hp: 1050, atk: 74, exp: 480, gold: 250 }, { name: "D\u01A1i Huy\u1EBFt \u0110\u1ED9ng", fx: "bat", hp: 980, atk: 76, exp: 460, gold: 240 }],
+      boss: { name: "Ma T\u01B0\u1EDBng Chi L\u0103ng", fx: "flying-skull", hp: 9400, atk: 155, exp: 5800, gold: 3200 }
+    },
+    {
+      id: "caobang",
+      name: "Cao B\u1EB1ng",
+      regionId: 2,
+      minLevel: 32,
+      x: 50,
+      y: 6,
+      landmark: "Th\xE1c B\u1EA3n Gi\u1ED1c  -  Hang P\xE1c B\xF3",
+      neighbors: ["thainguyen", "tuyenquang", "langson"],
+      monsters: [{ name: "Tinh Linh Th\xE1c B\u1EA1c", fx: "jellyfish", hp: 1250, atk: 84, exp: 570, gold: 290 }, { name: "Ng\u1EA1 Qu\u1EF7 V\xE1ch \u0110\xE1", fx: "flying-skull", hp: 1320, atk: 88, exp: 600, gold: 310 }],
+      boss: { name: "B\u1EA1ch Long B\u1EA3n Gi\u1ED1c", fx: "wisp", hp: 11500, atk: 175, exp: 7e3, gold: 3800, jewel: 2 }
+    },
+    {
+      id: "laocai",
+      name: "L\xE0o Cai - Y\xEAn B\xE1i",
+      regionId: 2,
+      minLevel: 34,
+      x: 31,
+      y: 9,
+      landmark: "\u0110\u1EC9nh Fansipan  -  Ru\u1ED9ng B\u1EADc Thang M\xF9 Cang Ch\u1EA3i",
+      neighbors: ["tuyenquang", "laichau", "sonla"],
+      monsters: [{ name: "B\u0103ng Tinh \u0110\u1EC9nh M\xE2y", fx: "wisp", hp: 1520, atk: 96, exp: 700, gold: 340 }, { name: "\xC1c Linh Tuy\u1EBFt S\u01A1n", fx: "ghost", hp: 1600, atk: 102, exp: 740, gold: 360 }],
+      boss: { name: "\u0110\u1EA1i Ma Th\u1EA7n Fansipan", fx: "flying-skull", hp: 14500, atk: 200, exp: 8800, gold: 4500 }
+    },
+    {
+      id: "sonla",
+      name: "S\u01A1n La",
+      regionId: 2,
+      minLevel: 36,
+      x: 28,
+      y: 18,
+      landmark: "Cao Nguy\xEAn M\u1ED9c Ch\xE2u  -  R\u1EEBng M\u01A1 Tuy\u1EBFt",
+      neighbors: ["phutho", "laocai", "dienbien", "thanhhoa"],
+      monsters: [{ name: "M\u1ED9c Tinh M\u1ED9c Ch\xE2u", fx: "slime", hp: 1800, atk: 112, exp: 840, gold: 400 }, { name: "D\u1EA1 Xoa S\u01B0\u01A1ng M\xF9", fx: "bat", hp: 1750, atk: 115, exp: 820, gold: 390 }],
+      boss: { name: "B\u1EA1ch H\u1ED5 Cao Nguy\xEAn", fx: "eyeball", hp: 17500, atk: 225, exp: 10500, gold: 5200 }
+    },
+    {
+      id: "dienbien",
+      name: "\u0110i\u1EC7n Bi\xEAn",
+      regionId: 2,
+      minLevel: 38,
+      x: 20,
+      y: 14,
+      landmark: "C\xE1nh \u0110\u1ED3ng M\u01B0\u1EDDng Thanh  -  \u0110\xE8o Pha \u0110in",
+      neighbors: ["sonla", "laichau"],
+      monsters: [{ name: "Chi\u1EBFn H\u1ED3n Pha \u0110in", fx: "ghost", hp: 2100, atk: 128, exp: 990, gold: 460 }, { name: "H\u1ECFa Di\u1EC7m Qu\xE1i", fx: "wisp", hp: 2050, atk: 132, exp: 970, gold: 450 }],
+      boss: { name: "T\u01B0\u1EDBng Qu\xE2n B\u1EA5t T\u1EED", fx: "flying-skull", hp: 21e3, atk: 255, exp: 12800, gold: 6e3 }
+    },
+    {
+      id: "laichau",
+      name: "Lai Ch\xE2u",
+      regionId: 2,
+      minLevel: 40,
+      x: 23,
+      y: 7,
+      landmark: "\u0110\u1EC9nh Pu Si Lung  -  \u0110\xE8o \xD4 Quy H\u1ED3",
+      neighbors: ["laocai", "dienbien"],
+      monsters: [{ name: "Phong Linh \xD4 Quy H\u1ED3", fx: "wisp", hp: 2450, atk: 145, exp: 1180, gold: 520 }, { name: "X\xE0 V\u01B0\u01A1ng \u0110\u1EC9nh N\xFAi", fx: "snake", hp: 2500, atk: 150, exp: 1220, gold: 540 }],
+      boss: { name: "Phong Ma V\u01B0\u01A1ng", fx: "eyeball", hp: 25e3, atk: 285, exp: 15500, gold: 7e3 }
+    },
+    // === 3. BẮC TRUNG BỘ (5) ===
+    {
+      id: "thanhhoa",
+      name: "Thanh H\xF3a",
+      regionId: 3,
+      minLevel: 41,
+      x: 43,
+      y: 31,
+      landmark: "Th\xE0nh Nh\xE0 H\u1ED3  -  Su\u1ED1i C\xE1 Th\u1EA7n C\u1EA9m L\u01B0\u01A1ng",
+      neighbors: ["ninhbinh", "phutho", "sonla", "nghean"],
+      monsters: [{ name: "Binh \u0110o\xE0n \u0110\u1EA5t Nung", fx: "slime", hp: 2800, atk: 160, exp: 1350, gold: 590 }, { name: "H\u1ED3n \u0110\xE1 Th\xE0nh C\u1ED5", fx: "eyeball", hp: 2950, atk: 165, exp: 1420, gold: 620 }],
+      boss: { name: "Th\u1EA1ch T\u01B0\u1EDBng Lam Kinh", fx: "flying-skull", hp: 29e3, atk: 315, exp: 18500, gold: 8e3 }
+    },
+    {
+      id: "nghean",
+      name: "Ngh\u1EC7 An",
+      regionId: 3,
+      minLevel: 44,
+      x: 40,
+      y: 38,
+      landmark: "\u0110\u1EC9nh P\xF9 M\xE1t  -  \u0110\u1ED3i Ch\xE8 Thanh Ch\u01B0\u01A1ng",
+      neighbors: ["thanhhoa", "hatinh"],
+      monsters: [{ name: "Y\xEAu Lang P\xF9 M\xE1t", fx: "bat", hp: 3400, atk: 188, exp: 1680, gold: 700 }, { name: "Ma Tr\u01A1i \u0110\u1ED3i Gi\xF3", fx: "wisp", hp: 3300, atk: 182, exp: 1620, gold: 680 }],
+      boss: { name: "H\u1EAFc B\xE1o \u0110\u1EA1i Ng\xE0n", fx: "ghost", hp: 35e3, atk: 360, exp: 23e3, gold: 9500 }
+    },
+    {
+      id: "hatinh",
+      name: "H\xE0 T\u0129nh",
+      regionId: 3,
+      minLevel: 47,
+      x: 46,
+      y: 43,
+      landmark: "N\xFAi H\u1ED3ng L\u0129nh  -  H\u1ED3 K\u1EBB G\u1ED7",
+      neighbors: ["nghean", "quangtri"],
+      monsters: [{ name: "H\u1ECFa H\u1ED3 H\u1ED3ng L\u0129nh", fx: "wisp", hp: 4100, atk: 215, exp: 2050, gold: 820 }, { name: "L\u1EC7 Qu\u1EF7 K\u1EBB G\u1ED7", fx: "ghost", hp: 4200, atk: 220, exp: 2100, gold: 850 }],
+      boss: { name: "Ph\u01B0\u1EE3ng Ho\xE0ng H\u1EAFc \xC1m", fx: "flying-skull", hp: 43e3, atk: 410, exp: 28500, gold: 11e3, jewel: 3 }
+    },
+    {
+      id: "quangtri",
+      name: "Qu\u1EA3ng Tr\u1ECB - Qu\u1EA3ng B\xECnh",
+      regionId: 3,
+      minLevel: 50,
+      x: 52,
+      y: 49,
+      landmark: "Hang S\u01A1n \u0110o\xF2ng  -  Th\xE0nh C\u1ED5 Qu\u1EA3ng Tr\u1ECB",
+      neighbors: ["hatinh", "hue"],
+      monsters: [{ name: "D\u01A1i Kh\u1ED5ng L\u1ED3 S\u01A1n \u0110o\xF2ng", fx: "bat", hp: 5e3, atk: 250, exp: 2550, gold: 980 }, { name: "Nh\u0169 Th\u1EA1ch Tinh", fx: "eyeball", hp: 5200, atk: 258, exp: 2650, gold: 1020 }],
+      boss: { name: "H\u1EAFc Long S\u01A1n \u0110o\xF2ng", fx: "flying-skull", hp: 54e3, atk: 470, exp: 36e3, gold: 13500 }
+    },
+    {
+      id: "hue",
+      name: "TP. Hu\u1EBF",
+      regionId: 3,
+      minLevel: 53,
+      x: 59,
+      y: 54,
+      landmark: "C\u1ED1 \u0110\xF4 Ho\xE0ng Th\xE0nh  -  S\xF4ng H\u01B0\u01A1ng Huy\u1EC1n B\xED",
+      neighbors: ["quangtri", "danang"],
+      monsters: [{ name: "Ma Tr\u01A1i Ho\xE0ng Th\xE0nh", fx: "wisp", hp: 6e3, atk: 290, exp: 3100, gold: 1150 }, { name: "C\u1EA5m V\u1EC7 H\u1ED3n Ma", fx: "ghost", hp: 6300, atk: 300, exp: 3250, gold: 1200 }],
+      boss: { name: "Ho\xE0ng \u0110\u1EBF B\xF3ng \u0110\xEAm", fx: "flying-skull", hp: 66e3, atk: 540, exp: 45e3, gold: 16500 }
+    },
+    // === 4. DUYÊN HẢI & TÂY NGUYÊN (6) ===
+    {
+      id: "danang",
+      name: "\u0110\xE0 N\u1EB5ng - Qu\u1EA3ng Nam",
+      regionId: 4,
+      minLevel: 56,
+      x: 66,
+      y: 59,
+      landmark: "Th\u01B0 Vi\u1EC7n Ng\u0169 H\xE0nh S\u01A1n  -  Ph\u1ED1 C\u1ED5 H\u1ED9i An",
+      neighbors: ["hue", "quangngai"],
+      monsters: [{ name: "Th\u1EA1ch H\u1EA7u Ng\u0169 H\xE0nh", fx: "slime", hp: 7400, atk: 340, exp: 3900, gold: 1400 }, { name: "\u0110\xE8n L\u1ED3ng Y\xEAu Qu\xE1i", fx: "wisp", hp: 7200, atk: 335, exp: 3800, gold: 1360 }],
+      boss: { name: "K\u1EF3 L\xE2n Ng\u0169 H\xE0nh", fx: "eyeball", hp: 82e3, atk: 620, exp: 56e3, gold: 2e4 }
+    },
+    {
+      id: "quangngai",
+      name: "Qu\u1EA3ng Ng\xE3i - Kon Tum",
+      regionId: 4,
+      minLevel: 60,
+      x: 64,
+      y: 65,
+      landmark: "\u0110\u1EC9nh Ng\u1ECDc Linh  -  \u0110\u1EA3o L\xFD S\u01A1n",
+      neighbors: ["danang", "gialai"],
+      monsters: [{ name: "S\xE2m Tinh Ng\u1ECDc Linh", fx: "slime", hp: 9200, atk: 400, exp: 4900, gold: 1700 }, { name: "H\u1EA3i Y\xEAu L\xFD S\u01A1n", fx: "jellyfish", hp: 9500, atk: 410, exp: 5100, gold: 1760 }],
+      boss: { name: "Th\u1EA7n R\u1EEBng Ng\u1ECDc Linh", fx: "ghost", hp: 105e3, atk: 730, exp: 72e3, gold: 25e3 }
+    },
+    {
+      id: "gialai",
+      name: "Gia Lai - B\xECnh \u0110\u1ECBnh",
+      regionId: 4,
+      minLevel: 64,
+      x: 67,
+      y: 71,
+      landmark: "N\xFAi L\u1EEDa Ch\u01B0 \u0110\u0103ng Ya  -  Th\xE1p Ch\u0103m \u0110\u1ED3 B\xE0n",
+      neighbors: ["quangngai", "daklak"],
+      monsters: [{ name: "Ng\u01B0\u1EDDi \u0110\xE1 Bazan", fx: "eyeball", hp: 11500, atk: 475, exp: 6200, gold: 2100 }, { name: "H\u1ECFa H\u1ED3 Ch\xEDn \u0110u\xF4i", fx: "wisp", hp: 12e3, atk: 495, exp: 6500, gold: 2200 }],
+      boss: { name: "Th\u1EA7n L\u1EEDa Ch\u01B0 \u0110\u0103ng Ya", fx: "flying-skull", hp: 135e3, atk: 860, exp: 92e3, gold: 32e3, jewel: 4 }
+    },
+    {
+      id: "daklak",
+      name: "\u0110\u1EAFk L\u1EAFk - Ph\xFA Y\xEAn",
+      regionId: 4,
+      minLevel: 68,
+      x: 62,
+      y: 76,
+      landmark: "Th\xE1c Dray Nur  -  G\xE0nh \u0110\xE1 \u0110\u0129a",
+      neighbors: ["gialai", "khanhhoa", "lamdong"],
+      monsters: [{ name: "Voi Ma Ph\xE1p B\u1EA3n \u0110\xF4n", fx: "slime", hp: 14500, atk: 570, exp: 7900, gold: 2600 }, { name: "H\u1EAFc \u0110i\u1EC7p Dray Nur", fx: "butterfly", hp: 14e3, atk: 560, exp: 7700, gold: 2500 }],
+      boss: { name: "T\xF9 Tr\u01B0\u1EDDng B\xF3ng T\u1ED1i", fx: "ghost", hp: 17e4, atk: 1020, exp: 118e3, gold: 4e4 }
+    },
+    {
+      id: "khanhhoa",
+      name: "Kh\xE1nh H\xF2a - Ninh Thu\u1EADn",
+      regionId: 4,
+      minLevel: 71,
+      x: 71,
+      y: 80,
+      landmark: "Th\xE1p P\xF4 Klong Garai  -  V\u1ECBnh Nha Trang",
+      neighbors: ["daklak", "lamdong"],
+      monsters: [{ name: "X\xE1c \u01AF\u1EDBp Th\xE1p Ch\xE0m", fx: "ghost", hp: 17500, atk: 670, exp: 9600, gold: 3100 }, { name: "Th\u1EE7y T\u1ED9c Nha Trang", fx: "jellyfish", hp: 18e3, atk: 690, exp: 9900, gold: 3200 }],
+      boss: { name: "Long V\u01B0\u01A1ng Bi\u1EC3n \u0110\xF4ng", fx: "flying-skull", hp: 21e4, atk: 1200, exp: 148e3, gold: 48e3 }
+    },
+    {
+      id: "lamdong",
+      name: "L\xE2m \u0110\u1ED3ng - \u0110\u1EAFk N\xF4ng - B\xECnh Thu\u1EADn",
+      regionId: 4,
+      minLevel: 74,
+      x: 61,
+      y: 83,
+      landmark: "\u0110\u1EC9nh Langbiang  -  \u0110\u1ED3i C\xE1t Bay M\u0169i N\xE9",
+      neighbors: ["daklak", "khanhhoa", "dongnai"],
+      monsters: [{ name: "Ma S\u01B0\u01A1ng Langbiang", fx: "ghost", hp: 21500, atk: 780, exp: 12e3, gold: 3700 }, { name: "Sa M\u1EA1c Th\u1EA7n Th\xFA", fx: "snake", hp: 22e3, atk: 800, exp: 12400, gold: 3850 }],
+      boss: { name: "N\u1EEF Ho\xE0ng S\u01B0\u01A1ng M\xF9", fx: "wisp", hp: 26e4, atk: 1420, exp: 185e3, gold: 58e3 }
+    },
+    // === 5. ĐÔNG NAM BỘ MA PHÁP (3) ===
+    {
+      id: "dongnai",
+      name: "\u0110\u1ED3ng Nai - B\xECnh Ph\u01B0\u1EDBc",
+      regionId: 5,
+      minLevel: 76,
+      x: 54,
+      y: 84,
+      landmark: "V\u01B0\u1EDDn Qu\u1ED1c Gia C\xE1t Ti\xEAn  -  N\xFAi Ch\u1EE9a Chan",
+      neighbors: ["lamdong", "tayninh", "hcm"],
+      monsters: [{ name: "C\u01A1 Gi\u1EDBi Ma Ph\xE1p", fx: "eyeball", hp: 26e3, atk: 910, exp: 14800, gold: 4500 }, { name: "Qu\u1EF7 R\u1EEBng C\xE1t Ti\xEAn", fx: "bat", hp: 25500, atk: 890, exp: 14400, gold: 4400 }],
+      boss: { name: "Golem Ma L\u1EF1c", fx: "flying-skull", hp: 32e4, atk: 1680, exp: 23e4, gold: 7e4 }
+    },
+    {
+      id: "tayninh",
+      name: "T\xE2y Ninh - Long An",
+      regionId: 5,
+      minLevel: 82,
+      x: 43,
+      y: 84,
+      landmark: "N\xFAi B\xE0 \u0110en  -  \u0110\u1ED3ng Th\xE1p M\u01B0\u1EDDi B\u1EAFc",
+      neighbors: ["dongnai", "hcm", "dongthap"],
+      monsters: [{ name: "Qu\u1EF7 H\xFAt H\u1ED3n", fx: "ghost", hp: 35e3, atk: 1180, exp: 20500, gold: 5800 }, { name: "H\u1EAFc Linh \u0110\u1EC9nh V\xE2n S\u01A1n", fx: "wisp", hp: 36e3, atk: 1220, exp: 21200, gold: 6e3 }],
+      boss: { name: "H\u1EAFc \u0110\u1EBF B\xE0 \u0110en", fx: "eyeball", hp: 44e4, atk: 2150, exp: 32e4, gold: 95e3, jewel: 5 }
+    },
+    {
+      id: "hcm",
+      name: "TP. HCM - B\xECnh D\u01B0\u01A1ng - BRVT",
+      regionId: 5,
+      minLevel: 88,
+      x: 50,
+      y: 88,
+      landmark: "\u0110\u1EA1i \u0110\xF4 Th\u1ECB Ph\xF9 Th\u1EE7y S\xE0i G\xF2n  -  B\u1EBFn B\u1EA1ch \u0110\u1EB1ng",
+      neighbors: ["dongnai", "tayninh", "dongthap", "vinhlong"],
+      monsters: [{ name: "Ph\xF9 Th\u1EE7y H\u1EAFc \xC1m \u0110\xF4 Th\u1ECB", fx: "ghost", hp: 48e3, atk: 1550, exp: 29e3, gold: 7800 }, { name: "H\u1ED3n M\xE1y H\u01A1i N\u01B0\u1EDBc", fx: "eyeball", hp: 5e4, atk: 1620, exp: 30500, gold: 8200 }],
+      boss: { name: "\u0110\u1EA1i Ph\xE1p S\u01B0 Ph\u1EA3n \u0110\u1ED3", fx: "flying-skull", hp: 62e4, atk: 2800, exp: 46e4, gold: 13e4 }
+    },
+    // === 6. TÂY NAM BỘ SÔNG NƯỚC (5) ===
+    {
+      id: "dongthap",
+      name: "\u0110\u1ED3ng Th\xE1p - Ti\u1EC1n Giang",
+      regionId: 6,
+      minLevel: 96,
+      x: 42,
+      y: 90,
+      landmark: "\u0110\u1EA7m L\u1EA7y Tr\xE0m Chim  -  V\u01B0\u1EDDn Sen H\u1ED3ng",
+      neighbors: ["tayninh", "hcm", "vinhlong", "cantho", "angiang"],
+      monsters: [{ name: "H\u1EA1c Tinh \u0110\u1EA7m L\u1EA7y", fx: "bat", hp: 68e3, atk: 2100, exp: 42e3, gold: 10500 }, { name: "\u0110\u1ED9c X\xE0 \u0110\u1ED3ng Th\xE1p", fx: "snake", hp: 71e3, atk: 2200, exp: 44e3, gold: 11e3 }],
+      boss: { name: "Ch\xFAa \u0110\u1EA7m Tr\xE0m Chim", fx: "jellyfish", hp: 9e5, atk: 3800, exp: 68e4, gold: 185e3 }
+    },
+    {
+      id: "vinhlong",
+      name: "V\u0129nh Long - B\u1EBFn Tre - Tr\xE0 Vinh",
+      regionId: 6,
+      minLevel: 102,
+      x: 49,
+      y: 93,
+      landmark: "X\u1EE9 D\u1EEBa C\u1ED5 T\u1EF1  -  C\xF9 Lao An B\xECnh",
+      neighbors: ["hcm", "dongthap", "cantho"],
+      monsters: [{ name: "M\u1ED9c Qu\u1EF7 D\u1EEBa Xanh", fx: "slime", hp: 88e3, atk: 2650, exp: 56e3, gold: 13500 }, { name: "Th\u1EE7y Linh C\u1EEDu Long", fx: "jellyfish", hp: 92e3, atk: 2780, exp: 59e3, gold: 14200 }],
+      boss: { name: "C\u1EEDu \u0110\u1EA7u X\xE0", fx: "snake", hp: 125e4, atk: 4900, exp: 92e4, gold: 24e4 }
+    },
+    {
+      id: "cantho",
+      name: "C\u1EA7n Th\u01A1 - S\xF3c Tr\u0103ng - H\u1EADu Giang",
+      regionId: 6,
+      minLevel: 108,
+      x: 41,
+      y: 94,
+      landmark: "Ch\u1EE3 N\u1ED5i \u0110\xE8n L\u1ED3ng C\xE1i R\u0103ng  -  Ch\xF9a D\u01A1i",
+      neighbors: ["dongthap", "vinhlong", "angiang", "camau"],
+      monsters: [{ name: "Ma \u0110\xE8n Ch\u1EE3 N\u1ED5i", fx: "wisp", hp: 115e3, atk: 3400, exp: 75e3, gold: 17500 }, { name: "Huy\u1EBFt B\u1EE9c Ch\xF9a D\u01A1i", fx: "bat", hp: 12e4, atk: 3550, exp: 78e3, gold: 18200 }],
+      boss: { name: "Thu\u1ED3ng Lu\u1ED3ng S\xF4ng H\u1EADu", fx: "jellyfish", hp: 17e5, atk: 6200, exp: 128e4, gold: 32e4, jewel: 6 }
+    },
+    {
+      id: "angiang",
+      name: "An Giang - Ki\xEAn Giang",
+      regionId: 6,
+      minLevel: 114,
+      x: 32,
+      y: 91,
+      landmark: "Th\u1EA5t S\u01A1n Huy\u1EC1n B\xED  -  \u0110\u1EA3o Ng\u1ECDc Ph\xFA Qu\u1ED1c",
+      neighbors: ["dongthap", "cantho", "camau"],
+      monsters: [{ name: "Th\u1EA5t S\u01A1n Y\xEAu T\u0103ng", fx: "ghost", hp: 15e4, atk: 4300, exp: 98e3, gold: 22500 }, { name: "H\u1EA3i Long Ph\xFA Qu\u1ED1c", fx: "flying-skull", hp: 158e3, atk: 4500, exp: 104e3, gold: 24e3 }],
+      boss: { name: "Thi\xEAn H\u1ED5 Th\u1EA5t S\u01A1n", fx: "eyeball", hp: 23e5, atk: 7800, exp: 175e4, gold: 42e4 }
+    },
+    {
+      id: "camau",
+      name: "C\xE0 Mau - B\u1EA1c Li\xEAu",
+      regionId: 6,
+      minLevel: 120,
+      x: 37,
+      y: 98,
+      landmark: "\u0110\u1EA5t M\u0169i T\u1EADn C\xF9ng  -  R\u1EEBng Tr\xE0m U Minh",
+      neighbors: ["cantho", "angiang"],
+      monsters: [{ name: "Thu\u1ED3ng Lu\u1ED3ng \u0110en", fx: "snake", hp: 2e5, atk: 5600, exp: 135e3, gold: 3e4 }, { name: "\xC1c Ma U Minh", fx: "flying-skull", hp: 215e3, atk: 5900, exp: 145e3, gold: 32e3 }],
+      boss: { name: "Ma V\u01B0\u01A1ng H\u1EAFc \xC1m Th\xF4n Thi\xEAn", fx: "flying-skull", hp: 35e5, atk: 10500, exp: 3e6, gold: 75e4 }
+    }
+  ];
+  for (const province of PROVINCES) {
+    const visual = provinceVisual(province.id);
+    province.previousName = province.name;
+    province.name = visual.name;
+    province.landmark = visual.landmark;
+    Object.assign(province, destinationPoint(province.id));
+  }
+  var FARM_MAP = { id: "trangtrai", name: "Trang Tr\u1EA1i Linh Th\u1EA3o", regionId: 1, minLevel: 1, landmark: "V\u01B0\u1EDDn ri\xEAng \xB7 khu v\u1EF1c an to\xE0n", neighbors: ["hanoi"], isFarm: true, monsters: [], boss: {} };
+  var WORLD_MAPS = Object.freeze([...PROVINCES, FARM_MAP]);
+  function getProvince(id) {
+    if (id === FARM_MAP.id) return FARM_MAP;
+    return PROVINCES.find((p) => p.id === id) || PROVINCES[0];
+  }
+  function getRegion(regionId) {
+    return REGIONS.find((r) => r.id === regionId) || REGIONS[0];
+  }
 
   // js/vexWorld.js
   var VEX_RULES = Object.freeze({ initialCount: 3, respawnMs: 15 * 60 * 1e3, normalHp: 12e3, superHp: 36e3 });
@@ -2576,6 +2485,124 @@
     localStorage.removeItem(SAVE_KEY);
   }
 
+  // js/gameSettings90.js
+  var options = [["companionLoot", "\u0110\u1EC7 t\u1EED t\u1EF1 nh\u1EB7t v\u1EADt ph\u1EA9m", "\u0110\u1EC7 t\u1EED \u0111ang ho\u1EA1t \u0111\u1ED9ng s\u1EBD h\xFAt v\u1EADt ph\u1EA9m g\u1EA7n \u0111\u01B0\u1EDDng \u0111i."], ["edgeTravel", "T\u1EF1 sang map khi \u0111i s\xE1t m\xE9p", "T\u1EAFt \u0111\u1EC3 \u1EDF l\u1EA1i map hi\u1EC7n t\u1EA1i. \u0110\xE1 d\u1ECBch chuy\u1EC3n v\u1EABn s\u1EED d\u1EE5ng b\xECnh th\u01B0\u1EDDng."], ["damageNumbers", "Hi\u1EC7n s\u1ED1 s\xE1t th\u01B0\u01A1ng", "Ch\u1EC9 thay \u0111\u1ED5i c\xE1ch hi\u1EC3n th\u1ECB, kh\xF4ng thay \u0111\u1ED5i s\xE1t th\u01B0\u01A1ng."], ["supportHp", "\u0110\u1EC7 t\u1EED t\u1EF1 d\xF9ng b\xECnh HP cho s\u01B0 ph\u1EE5", "C\u1EA7n \u0111\u1EC7 t\u1EED \u0111ang ho\u1EA1t \u0111\u1ED9ng v\xE0 c\xF3 b\xECnh trong h\xE0nh trang."], ["supportMp", "\u0110\u1EC7 t\u1EED t\u1EF1 d\xF9ng b\xECnh MP cho s\u01B0 ph\u1EE5", "Kh\xF4ng d\xF9ng b\xECnh khi \u0111\u1EC7 t\u1EED \u0111ang ngh\u1EC9, h\u1EE3p th\u1EC3 ho\u1EB7c ch\u1EDD h\u1ED3i sinh."]];
+  function gameOption90(s, key2) {
+    return s.gameSettings?.[key2] !== false;
+  }
+  function supportReady90(s) {
+    const d = s.disciple;
+    return !!d?.unlocked && d.mode !== "rest" && !(d.deadUntil > Date.now()) && !(d.fusionTimer > 0);
+  }
+  function renderGameSettings90(ui2, body, s, world2) {
+    body.innerHTML = `<section class="settings90"><h3>\u0110i\u1EC1u khi\u1EC3n & hi\u1EC3n th\u1ECB</h3>${options.map(([id, label, hint]) => `<label class="settings90-row"><input type="checkbox" data-option90="${id}" ${gameOption90(s, id) ? "checked" : ""}><span><b>${label}</b><small>${hint}</small></span></label>`).join("")}<h3>Ng\u01B0\u1EE1ng d\xF9ng b\xECnh t\u1EF1 \u0111\u1ED9ng</h3>${[["autoHealHpPct", "HP", 45], ["autoHealMpPct", "MP", 35]].map(([key2, label, base]) => `<label class="settings90-row"><span>${label} d\u01B0\u1EDBi (%)</span><input data-threshold90="${key2}" type="number" min="10" max="90" step="5" value="${s.disciple[key2] ?? base}"></label>`).join("")}<p role="status" id="settings90-saved">Thay \u0111\u1ED5i \u0111\u01B0\u1EE3c l\u01B0u t\u1EF1 \u0111\u1ED9ng.</p><button class="btn-sm" id="settings90-keys">K\u1EF9 n\u0103ng & ph\xEDm t\u1EAFt</button></section>`;
+    body.querySelectorAll("[data-option90]").forEach((el) => el.onchange = () => {
+      s.gameSettings ??= {};
+      s.gameSettings[el.dataset.option90] = el.checked;
+      saveState(s);
+      body.querySelector("#settings90-saved").textContent = "\u0110\xE3 l\u01B0u c\xE0i \u0111\u1EB7t.";
+    });
+    body.querySelectorAll("[data-threshold90]").forEach((el) => el.onchange = () => {
+      const value = Math.round(Math.max(10, Math.min(90, Number(el.value) || 35)));
+      s.disciple[el.dataset.threshold90] = value;
+      el.value = value;
+      saveState(s);
+      body.querySelector("#settings90-saved").textContent = "\u0110\xE3 l\u01B0u ng\u01B0\u1EE1ng d\xF9ng b\xECnh.";
+    });
+    body.querySelector("#settings90-keys").onclick = () => ui2.openModal("skills", s, world2);
+  }
+
+  // js/quests.js
+  var STARTER_QUESTS = [
+    { id: "explore", name: "B\u01B0\u1EDBc ch\xE2n \u0111\u1EA7u ti\xEAn", goal: 2, metric: (s) => new Set(s.visitedProvinces || []).size, hint: "B\u1EA5m \u0111\xE1 d\u1ECBch chuy\u1EC3n, ch\u1ECDn m\u1ED9t map \u0111\u1EE7 c\u1EA5p r\u1ED3i d\u1ECBch chuy\u1EC3n \u0111\u1EC3 kh\xE1m ph\xE1.", gold: 300, xp: 100 },
+    { id: "hunt", name: "R\xE8n luy\u1EC7n linh l\u1EF1c", goal: 10, metric: (s) => s.kills || 0, hint: "R\u1EDDi map ch\xEDnh, \u0111\xE1nh b\u1EA1i 10 qu\xE1i v\u1EADt.", gold: 700, xp: 300 },
+    { id: "boss", name: "Th\u1EED th\xE1ch th\u1EE7 l\u0129nh", goal: 1, metric: (s) => s.bossKills || 0, hint: "T\xECm v\xE0 \u0111\xE1nh b\u1EA1i m\u1ED9t boss ngo\xE0i map ch\xEDnh.", gold: 1200, xp: 800 },
+    { id: "farm-harvest", name: "Qu\u1EA3 qu\u1EF7 \u0111\u1EA7u m\xF9a", goal: 1, metric: (s) => s.farm?.devilTree?.totalHarvests || 0, hint: "\u0110\u1EBFn Trang Tr\u1EA1i, thu ho\u1EA1ch c\xE2y qu\u1EF7 khi c\xF3 qu\u1EA3.", gold: 150, xp: 150 },
+    { id: "farm-fruit", name: "H\u1ED3i ph\u1EE5c linh l\u1EF1c", goal: 1, metric: (s) => s.devilFruitUsed || 0, hint: "M\u1EDF Trang b\u1ECB \u2192 H\xE0nh trang, d\xF9ng m\u1ED9t qu\u1EA3 qu\u1EF7 \u0111\u1EC3 h\u1ED3i HP/MP.", gold: 150, xp: 200 },
+    { id: "equipment", name: "Trang b\u1ECB chi\u1EBFn l\u1EE3i ph\u1EA9m", goal: 1, metric: (s) => Object.values(s.wornGear || {}).filter(Boolean).length, hint: "Nh\u1EB7t trang b\u1ECB t\u1EEB qu\xE1i v\xE0 m\u1EB7c trong H\xE0nh trang.", gold: 200, xp: 250 }
+  ];
+  function currentQuest(state2) {
+    state2.questClaims ??= [];
+    const q = STARTER_QUESTS.find((q2) => !state2.questClaims.includes(q2.id));
+    return q ? { ...q, progress: Math.min(q.goal, q.metric(state2)), ready: q.metric(state2) >= q.goal } : null;
+  }
+  function acceptQuest(state2) {
+    const q = currentQuest(state2);
+    if (!q) return null;
+    state2.acceptedQuestId = q.id;
+    return q;
+  }
+  function claimQuest(state2) {
+    const q = currentQuest(state2);
+    if (!q?.ready || state2.acceptedQuestId !== q.id) return null;
+    state2.acceptedQuestId = null;
+    state2.inventory.potionsHp = (state2.inventory.potionsHp || 0) + 2;
+    state2.inventory.potionsMp = (state2.inventory.potionsMp || 0) + 2;
+    state2.questClaims.push(q.id);
+    state2.gold += q.gold;
+    return q;
+  }
+
+  // js/questNavigation89.js
+  function questRoute89(s, province) {
+    const q = currentQuest(s);
+    if (!q) return null;
+    const base = { questId: q.id };
+    if (s.acceptedQuestId !== q.id) return { ...base, kind: "accept", map: HUB_MAPS.includes(province.id) ? province.id : "hanoi", x: 220 };
+    if (q.ready) return { ...base, kind: "reward" };
+    if (q.id === "farm-fruit") return { ...base, kind: "inventory", filter: "recovery" };
+    if (q.id === "equipment" && s.gearBag?.length) return { ...base, kind: "inventory", filter: "gear" };
+    if (q.id === "farm-harvest") return { ...base, kind: "harvest", map: "trangtrai", x: 1e3 };
+    if (q.id === "explore") {
+      const target2 = [FARM_MAP, ...PROVINCES].find((p) => p.minLevel <= s.level && !s.visitedProvinces.includes(p.id));
+      return target2 ? { ...base, kind: "travel", map: target2.id, x: 840 } : null;
+    }
+    const candidates = PROVINCES.filter((p) => !HUB_MAPS.includes(p.id) && p.minLevel <= s.level && (q.id !== "boss" || s.level <= p.minLevel + 5));
+    const target = candidates.find((p) => p.id === province.id) || candidates.sort((a, b) => Math.abs(a.minLevel - s.level) - Math.abs(b.minLevel - s.level))[0];
+    return target ? { ...base, kind: q.id === "boss" ? "boss" : "hunt", map: target.id, x: q.id === "boss" ? 1560 : 520 } : { ...base, kind: "blocked" };
+  }
+
+  // js/teleport88.js
+  var teleportStoneX88 = (province) => province?.isFarm || province?.id === "trangtrai" ? 840 : 960;
+  function teleportDestination88(s, id) {
+    const p = [...PROVINCES, FARM_MAP].find((p2) => p2.id === id);
+    return p && s.level >= p.minLevel ? p : null;
+  }
+  function stoneScreenRect88(view, camX, province) {
+    const scale = Math.max(view.width / 640, view.height / 360), ox = (view.width - 640 * scale) / 2, oy = (view.height - 360 * scale) / 2;
+    return { x: view.left + ox + (teleportStoneX88(province) - camX - 21) * scale, y: view.top + oy + (308 - 52 * 372 / 384) * scale, width: 42 * scale, height: 52 * scale };
+  }
+  var disposeStone88;
+  function installTeleportStone88(s, world2, ui2, renderer2) {
+    disposeStone88?.();
+    const canvas = document.getElementById("game-canvas"), hit = document.createElement("button");
+    let view = canvas.getBoundingClientRect();
+    const observer = new ResizeObserver(() => view = canvas.getBoundingClientRect());
+    observer.observe(canvas);
+    hit.id = "teleport-stone-hit";
+    hit.type = "button";
+    hit.setAttribute("aria-label", "\u0110\xE1 d\u1ECBch chuy\u1EC3n: ch\u1ECDn v\xE0 l\u01B0u b\u1EA3n \u0111\u1ED3");
+    hit.title = "\u0110\xE1 d\u1ECBch chuy\u1EC3n \xB7 Ch\u1ECDn map & l\u01B0u \u0111i\u1EC3m h\u1ED3i sinh";
+    hit.onclick = () => {
+      ui2.selectedMap88 = world2.province.id;
+      ui2.openModal("map", s, world2);
+    };
+    document.getElementById("viewport-stage").append(hit);
+    function update() {
+      const r = stoneScreenRect88(view, renderer2.camX || 0, world2.province);
+      hit.hidden = !!ui2.activeModal || r.x + r.width < view.left || r.x > view.right || r.y > view.bottom;
+      hit.style.transform = `translate3d(${r.x}px,${r.y}px,0)`;
+      hit.style.width = r.width + "px";
+      hit.style.height = r.height + "px";
+    }
+    disposeStone88 = () => {
+      observer.disconnect();
+      hit.remove();
+    };
+    update();
+    return { update };
+  }
+
   // assets/painted/devil-tree-levels.js
   var devil_tree_levels_default = { "1": { "floor": 0.868421052631579, "top": 0.15550239234449761, "height": 72, "source": "dffab97a-35e1-4fef-807b-8e31be5151a3", "ripe": { "floor": 0.8755980861244019, "top": 0.13875598086124402, "source": "exec-54cb7469-ed0f-4134-acfd-27b4d611b393.png" } }, "2": { "floor": 0.8851674641148325, "top": 0.1339712918660287, "height": 82, "source": "b7b2ebae-2991-420c-b9ff-c2749bbf2677", "ripe": { "floor": 0.8923444976076556, "top": 0.11881977671451356, "source": "exec-c54f0154-c617-4c7c-a7bc-a55605605e09.png" } }, "3": { "floor": 0.9003189792663477, "top": 0.15629984051036683, "height": 92, "source": "89e39aa7-f6a6-451c-bc64-43c665b0e5ff", "ripe": { "floor": 0.9082934609250398, "top": 0.10925039872408293, "source": "exec-22862467-e9ef-4977-9d96-8e907bc8cba4.png" } }, "4": { "floor": 0.9043062200956937, "top": 0.10207336523125997, "height": 102, "source": "f0c5ac33-84a6-4672-ae54-fc8320dd62a2", "ripe": { "floor": 0.9090909090909091, "top": 0.09888357256778309, "source": "exec-b554f36a-54b5-4eae-b761-829013fb99b1.png" } }, "5": { "floor": 0.9130781499202552, "top": 0.10366826156299841, "height": 112, "source": "fcdb10c7-94ef-4754-bec9-22fd83627301", "ripe": { "floor": 0.9170653907496013, "top": 0.09888357256778309, "source": "exec-49df5e1b-25cc-4d6a-9efc-81e2408b9b86.png" } }, "6": { "floor": 0.9019138755980861, "top": 0.10685805422647528, "height": 122, "source": "3af26091-2674-4e69-ad75-80ebb857d4c2", "ripe": { "floor": 0.9066985645933014, "top": 0.10366826156299841, "source": "exec-f2c11b13-5316-4455-814e-203ad56ec1eb.png" } }, "7": { "floor": 0.905103668261563, "top": 0.094896331738437, "height": 132, "source": "d4f80665-294a-4cc3-8ac2-fee66fceabd3", "ripe": { "floor": 0.9090909090909091, "top": 0.07894736842105263, "source": "exec-1802f6e6-6972-443a-b2c0-6aaa11aea747.png" } }, "8": { "floor": 0.9066985645933014, "top": 0.10685805422647528, "height": 142, "source": "c9121c88-42ef-4b49-bf5e-e6d0f5b0f000", "ripe": { "floor": 0.9122807017543859, "top": 0.10366826156299841, "source": "exec-5bdeab0b-2770-403e-8b79-5da01979418a.png" } }, "9": { "floor": 0.9106858054226475, "top": 0.10446570972886762, "height": 152, "source": "bba8046f-3ccc-4828-ad8c-d114fee8e939", "ripe": { "floor": 0.9138755980861244, "top": 0.09888357256778309, "source": "exec-265c96bd-0732-4dea-bb52-848b1e11971f.png" } } };
 
@@ -3323,18 +3350,6 @@
     });
   }
 
-  // js/mapProgression.js
-  function recordMapBossVictory(s, provinceId, enemy) {
-    if (!enemy.isBoss || (enemy.vexStage || enemy.isRecruitBoss)) return false;
-    s.clearedBossMaps ??= [];
-    if (!s.clearedBossMaps.includes(provinceId)) s.clearedBossMaps.push(provinceId);
-    return true;
-  }
-  function mapTravelBlock(s, from, to) {
-    if (s.level > (PROVINCES.find((p) => p.id === from)?.minLevel || 1) + 5 || from === to || HUB_MAPS.includes(to) || to === "trangtrai" || HUB_MAPS.includes(from) || from === "trangtrai" || (s.visitedProvinces || []).includes(to) || (s.clearedBossMaps || []).includes(from)) return "";
-    return "\u0110\xE1nh b\u1EA1i boss c\u1EE7a map hi\u1EC7n t\u1EA1i \u0111\u1EC3 m\u1EDF \u0111\u01B0\u1EDDng sang map m\u1EDBi.";
-  }
-
   // js/accountUI.js
   var controls = document.querySelector("#account-controls");
   var user = null;
@@ -3540,6 +3555,19 @@
     if (!map || state2.provinceId !== id) return false;
     state2.respawnPoint = { provinceId: id, kind: "stone" };
     return true;
+  }
+
+  // js/mapTraversal.js
+  function edgeDestination(provinceId, direction) {
+    if (provinceId === "trangtrai") return PROVINCES.find((p) => p.id === "hanoi");
+    const index = PROVINCES.findIndex((p) => p.id === provinceId);
+    if (index < 0 || !direction) return null;
+    return PROVINCES[(index + (direction > 0 ? 1 : -1) + PROVINCES.length) % PROVINCES.length];
+  }
+  function crossedMapExit(x, movement, left, right) {
+    if (movement > 0 && x >= right - 16) return 1;
+    if (movement < 0 && x <= left + 16) return -1;
+    return 0;
   }
 
   // js/mountedFlight.js
@@ -4533,6 +4561,14 @@
     installSkillArtwork();
   }
 
+  // js/mapProgression.js
+  function recordMapBossVictory(s, provinceId, enemy) {
+    if (!enemy.isBoss || (enemy.vexStage || enemy.isRecruitBoss)) return false;
+    s.clearedBossMaps ??= [];
+    if (!s.clearedBossMaps.includes(provinceId)) s.clearedBossMaps.push(provinceId);
+    return true;
+  }
+
   // js/racialAura.js
   var AURA_RULES = { dragon: { name: "Long Uy", radius: 130, mp: 5, tick: 0.75 }, demon: { name: "Huy\u1EBFt V\u1EF1c", radius: 125, mp: 7, tick: 0.75 }, slime: { name: "D\u1ECBch \u0102n M\xF2n", radius: 135, mp: 6, tick: 0.75 } };
   function stopRacialAura(combat2, actor) {
@@ -4655,10 +4691,10 @@
   }
 
   // js/combat.js
-  function createFx(mod, options) {
+  function createFx(mod, options2) {
     let age = 0;
     const duration = mod.meta?.duration || 1;
-    return { options, update(dt) {
+    return { options: options2, update(dt) {
       age += dt;
     }, done() {
       return age >= duration;
@@ -5748,6 +5784,7 @@
       for (const fx of combat2.fxList) {
         const age = fx.age || 0;
         if (fx.text) {
+          if (!gameOption90(state2, "damageNumbers")) continue;
           ctx.save();
           ctx.globalAlpha = Math.max(0, 1 - age / 1.2);
           ctx.font = fx.crit ? "bold 8px sans-serif" : "bold 7px sans-serif";
@@ -5912,6 +5949,13 @@
         ctx.fillStyle = color;
         ctx.fillText(text, sx, sy);
       };
+      for (const direction of [-1, 1]) {
+        const destination = edgeDestination(world2.province.id, direction);
+        if (!destination) continue;
+        const x = direction < 0 ? 112 : WORLD_W - 112, allowed = state2.level >= destination.minLevel;
+        drawLbl(x, GROUND_Y - 24, `${direction < 0 ? "\u2190 " : ""}${destination.name}${direction > 0 ? " \u2192" : ""}`, allowed ? "#ffe1a3" : "#f0aaa0", 10);
+        drawLbl(x, GROUND_Y - 12, allowed ? "\u0110i s\xE1t m\xE9p \u0111\u1EC3 sang map" : `C\u1EA7n Lv.${destination.minLevel}`, allowed ? "#fff3db" : "#f0aaa0", 9);
+      }
       const st = getWaypointStatus(state2, world2.province);
       drawLbl(teleportStoneX88(world2.province), MONOLITH_Y - 56, "\u0110\xE1 d\u1ECBch chuy\u1EC3n \xB7 B\u1EA5m / E", "#ffe1a3", 10);
       if (world2.province.isFarm) {
@@ -6472,15 +6516,8 @@
       content.innerHTML = `<h3>Ti\u1EC1m n\u0103ng t\u1EF1 c\u1ED9ng</h3><p>M\u1ED7i l\u1EA7n l\xEAn c\u1EA5p t\u1EF1 ph\xE2n b\u1ED5 5 \u0111i\u1EC3m \xB7 \u0110\xE3 c\u1ED9ng ${(d.level - 1) * 5} \u0111i\u1EC3m.</p><div class="companion-stat-grid">${Object.entries(auto).map(([k, v]) => `<article><span>${{ STR: "S\u1EE9c m\u1EA1nh", AGI: "Nhanh nh\u1EB9n", VIT: "Th\u1EC3 l\u1EF1c", INT: "Tr\xED l\u1EF1c", SPI: "Tinh th\u1EA7n" }[k]}</span><b>${v + gear[k]}</b><small>Ti\u1EC1m n\u0103ng ${v} + trang b\u1ECB ${gear[k]}</small></article>`).join("")}</div><div class="auto-potential"><small id="companion-vitals">HP ${Math.ceil(d.hp ?? d.maxHp ?? 50)}/${Math.ceil(d.maxHp ?? 50)} \xB7 MP ${Math.ceil(d.mp ?? d.maxMp ?? 50)}/${Math.ceil(d.maxMp ?? 50)} ${d.deadUntil > Date.now() ? "\xB7 H\u1ED3i sinh sau " + Math.ceil((d.deadUntil - Date.now()) / 1e3) + "s" : ""}</small><b>S\u1EE9c \u0111\xE1nh ${Math.round(companionPower(state2, kind))}</b><small>Ch\u1EC9 s\u1ED1 trang b\u1ECB \u0111\u01B0\u1EE3c c\u1ED9ng tr\u1EF1c ti\u1EBFp v\xE0o s\u1EE9c \u0111\xE1nh, t\u1ED1c \u0111\u1ED9 di chuy\u1EC3n v\xE0 h\u1ED3i chi\xEAu.</small></div>`;
     }
     if (tab === "stats" && kind === "ifrit") {
-      content.insertAdjacentHTML("beforeend", `<fieldset class="companion-support"><legend>H\u1ED7 tr\u1EE3 s\u01B0 ph\u1EE5</legend><label><input type="checkbox" id="companion-auto-loot" ${d.autoLoot ? "checked" : ""}> T\u1EF1 nh\u1EB7t v\u1EADt ph\u1EA9m khi chi\u1EBFn \u0111\u1EA5u</label><label>Ng\u01B0\u1EE1ng d\xF9ng b\xECnh HP (%) <input id="companion-heal-hp" type="number" min="10" max="90" value="${d.autoHealHpPct || 45}"></label><label>Ng\u01B0\u1EE1ng d\xF9ng b\xECnh MP (%) <input id="companion-heal-mp" type="number" min="10" max="90" value="${d.autoHealMpPct || 35}"></label></fieldset>`);
-      content.querySelector("#companion-auto-loot").onchange = (e) => {
-        d.autoLoot = e.target.checked;
-        persist();
-      };
-      for (const [id, key2] of [["companion-heal-hp", "autoHealHpPct"], ["companion-heal-mp", "autoHealMpPct"]]) content.querySelector("#" + id).onchange = (e) => {
-        d[key2] = Math.max(10, Math.min(90, Number(e.target.value) || 35));
-        persist();
-      };
+      content.insertAdjacentHTML("beforeend", '<button class="btn-sm" id="companion-settings90">C\xE0i \u0111\u1EB7t h\u1ED7 tr\u1EE3 & d\xF9ng b\xECnh</button>');
+      content.querySelector("#companion-settings90").onclick = () => ui2.openModal("settings", state2, world2);
     }
     if (tab === "equipment") {
       content.innerHTML = `<h3>Trang b\u1ECB \u0111ang m\u1EB7c</h3><div class="companion-gear-grid">${Object.values(COMPANION_GEAR).map((spec) => {
@@ -6928,6 +6965,11 @@
       addLog(state2, ` \u0110\u1EC7 t\u1EED chuy\u1EC3n sang ch\u1EBF \u0111\u1ED9: ${next.label}`);
     }
     openModal(name, state2, world2) {
+      this.cb.onModalOpen?.();
+      if (name === "map") {
+        this.selectedMap88 = world2.province.id;
+        this.mapNotice88 = "";
+      }
       if (name === "farm" && !world2.province.isFarm) {
         window.dispatchEvent(new CustomEvent("travel-farm"));
         return;
@@ -7418,6 +7460,9 @@
         appendHeroBag(this, bodyEl, state2, world2);
         bodyEl.querySelector("#equipment-forge").onclick = () => this.openModal("forge", state2, world2);
         bodyEl.querySelector("#equipment-stats").onclick = () => this.openModal("stats", state2, world2);
+      } else if (this.activeModal === "settings") {
+        titleEl.textContent = "C\xE0i \u0111\u1EB7t c\u01A1 ch\u1EBF game";
+        renderGameSettings90(this, bodyEl, state2, world2);
       } else if (this.activeModal === "shop") {
         titleEl.textContent = "C\u1EEDa h\xE0ng v\u1EADt ph\u1EA9m";
         renderItemShop(this, bodyEl, state2, world2);
@@ -7464,6 +7509,14 @@
       } else if (this.activeModal === "discipleShop") {
         titleEl.textContent = "\u0110\u1EC7 t\u1EED \xB7 V\xE9 & hu\u1EA5n luy\u1EC7n";
         renderCompanionShop87(this, bodyEl, state2, world2);
+      }
+      if (["equipment", "disciple"].includes(this.activeModal)) {
+        const owners = document.createElement("nav");
+        owners.className = "character69-nav owner90-nav";
+        owners.setAttribute("aria-label", "Ch\u1ECDn nh\xE2n v\u1EADt xem h\xE0nh trang");
+        owners.innerHTML = [["equipment", "S\u01B0 ph\u1EE5"], ["disciple", "\u0110\u1EC7 t\u1EED"]].map(([id, label]) => `<button class="btn-sm ${this.activeModal === id ? "primary" : ""}" aria-pressed="${this.activeModal === id}" data-owner90="${id}">${label}</button>`).join("");
+        bodyEl.prepend(owners);
+        owners.querySelectorAll("button").forEach((b) => b.onclick = () => this.openModal(b.dataset.owner90, state2, world2));
       }
       if (["equipment", "stats", "titles"].includes(this.activeModal)) {
         const nav = document.createElement("nav");
@@ -7520,6 +7573,15 @@
   var saveAcc = 0;
   var petAtkAcc = 0;
   var runningGame = false;
+  function cancelNavigation90() {
+    state.questNavigation = null;
+    for (const key2 of Object.keys(keys)) keys[key2] = false;
+    joy.active = false;
+    joy.dx = joy.dy = 0;
+    const base = document.getElementById("joystick-base"), thumb = document.getElementById("joystick-thumb");
+    base?.classList.remove("moving");
+    if (thumb) thumb.style.transform = "translate(0px, 0px)";
+  }
   var vexPolling = false;
   var vexClockAcc = 0;
   function applyVexReward(outcome) {
@@ -7556,6 +7618,7 @@
     state = suspendRiding(ensureZegion(ensureTransformations(loadedState)));
     state.autoFightMode = 0;
     autoFight = false;
+    cancelNavigation90();
     if (!heroSkillUnlocked(state, "awaken")) {
       state.awakenedTimer = 0;
       state.heroTransformFlash = 0;
@@ -7613,7 +7676,7 @@
   function travelToProvince(provinceId, viaPortal, entrySide = 1) {
     state.lastAttacker = null;
     const prov = getProvince(provinceId);
-    const blocked = player.pendingRespawn ? "" : state.level < prov.minLevel ? `C\u1EA7n Lv.${prov.minLevel} \u0111\u1EC3 v\xE0o ${prov.name}.` : viaPortal ? teleportDestination88(state, provinceId) ? "" : "\u0110i\u1EC3m \u0111\u1EBFn kh\xF4ng h\u1EE3p l\u1EC7." : mapTravelBlock(state, world.province.id, prov.id);
+    const blocked = player.pendingRespawn ? "" : state.level < prov.minLevel ? `C\u1EA7n Lv.${prov.minLevel} \u0111\u1EC3 v\xE0o ${prov.name}.` : viaPortal ? teleportDestination88(state, provinceId) ? "" : "\u0110i\u1EC3m \u0111\u1EBFn kh\xF4ng h\u1EE3p l\u1EC7." : "";
     if (blocked) {
       if (!state.travelHintAt || Date.now() - state.travelHintAt > 3e3) {
         addLog(state, blocked);
@@ -7629,6 +7692,8 @@
     player.x = viaPortal ? teleportStoneX88(prov) : entrySide < 0 ? WORLD_W - 110 : 110;
     player.y = viaPortal ? MONOLITH_Y : GROUND_Y;
     player.vy = 0;
+    player.vx = 0;
+    player.isGrounded = true;
     player.isFlying = false;
     player.flightExhausted = false;
     player.flightNeedsRelease = false;
@@ -7730,6 +7795,8 @@
       document.querySelector(".hud-right-col")?.classList.remove("menu-open");
       document.getElementById("btn-menu-tray")?.setAttribute("aria-expanded", "false");
       ui.closeModal();
+      cancelNavigation90();
+      state.autoReturn = null;
       travelToProvince("trangtrai", false);
     });
     setInterval(pullVexWorld, 5e3);
@@ -7824,9 +7891,7 @@
       }
     });
     const resetInput = () => {
-      for (const key2 of Object.keys(keys)) keys[key2] = false;
-      joy.active = false;
-      joy.dx = joy.dy = 0;
+      cancelNavigation90();
       lastFrameMs = performance.now();
     };
     window.addEventListener("blur", resetInput);
@@ -7853,6 +7918,7 @@
         joy.dy = dy / maxR;
       };
       jBase.addEventListener("pointerdown", (e) => {
+        cancelNavigation90();
         joy.active = true;
         jBase.classList.add("moving");
         jBase.setPointerCapture(e.pointerId);
@@ -7872,9 +7938,21 @@
       jBase.addEventListener("pointercancel", endJoy);
     }
     document.getElementById("btn-modal-close").onclick = () => ui.closeModal();
+    const portrait = document.querySelector(".portrait-medallion");
+    portrait.setAttribute("role", "button");
+    portrait.tabIndex = 0;
+    portrait.setAttribute("aria-label", "M\u1EDF b\u1EA3ng nh\xE2n v\u1EADt v\xE0 h\xE0nh trang");
+    portrait.onclick = () => ui.openModal("equipment", state, world);
+    portrait.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        portrait.click();
+      }
+    };
     document.getElementById("btn-open-stats").onclick = () => ui.openModal("stats", state, world);
     document.getElementById("btn-open-farm").onclick = () => ui.openModal("farm", state, world);
     document.getElementById("btn-open-map").onclick = () => ui.openModal("map", state, world);
+    document.getElementById("btn-map-radar90").onclick = () => ui.openModal("map", state, world);
     document.getElementById("btn-open-pets").onclick = () => ui.openModal("pets", state, world);
     document.getElementById("btn-open-market").onclick = () => ui.openModal("market", state, world);
     document.getElementById("btn-open-forge").onclick = () => ui.openModal("forge", state, world);
@@ -7883,7 +7961,7 @@
     document.getElementById("btn-vex-board").onclick = () => ui.openModal("vexWorld", state, world);
     document.getElementById("btn-open-disciple-shop").onclick = () => ui.openModal("discipleShop", state, world);
     document.getElementById("btn-open-inventory").onclick = () => ui.openModal("inventory", state, world);
-    document.getElementById("btn-open-equipment").onclick = () => ui.openModal("equipment", state, world);
+    document.getElementById("btn-open-settings90").onclick = () => ui.openModal("settings", state, world);
     document.getElementById("btn-open-disciple").onclick = () => ui.openModal("disciple", state, world);
     document.getElementById("btn-disciple-rage").onclick = () => {
       if (activateDiscipleRage(state)) {
@@ -8121,6 +8199,11 @@
       player.flightArtTime = (player.flightArtTime || 0) + dt;
     }
     player.x = Math.max(20, Math.min(WORLD_W - 20, player.x));
+    if (gameOption90(state, "edgeTravel") && !autoFight && !state.questNavigation && !ui.activeModal && !player.pendingRespawn) {
+      const direction = crossedMapExit(player.x, mx, 20, WORLD_W - 20);
+      const destination = direction && edgeDestination(world.province.id, direction);
+      if (destination) travelToProvince(destination.id, false, direction);
+    }
     if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
     if (player.hitFlash > 0) player.hitFlash = Math.max(0, player.hitFlash - dt);
     player.ghosts.forEach((g) => {
@@ -8169,19 +8252,19 @@
     if (disc.fusionCooldown > 0) disc.fusionCooldown = Math.max(0, disc.fusionCooldown - dt);
     if (disciple.attackCd > 0) disciple.attackCd = Math.max(0, disciple.attackCd - dt);
     const d = state.derived;
-    if (disc.unlocked && state.hp / d.maxHp * 100 < disc.autoHealHpPct && state.inventory.potionsHp > 0) {
+    if (supportReady90(state) && gameOption90(state, "supportHp") && state.hp / d.maxHp * 100 < disc.autoHealHpPct && state.inventory.potionsHp > 0) {
       state.inventory.potionsHp -= 1;
       state.hp = Math.min(d.maxHp, state.hp + Math.floor(d.maxHp * 0.45));
       combat.triggerHealFx(player.x, player.y);
       addLog(state, " \u0110\u1EC7 t\u1EED t\u1EF1 \u0111\u1ED9ng b\u01A1m b\xECnh HP cho s\u01B0 ph\u1EE5!");
     }
-    if (disc.unlocked && state.mp / d.maxMp * 100 < disc.autoHealMpPct && state.inventory.potionsMp > 0) {
+    if (supportReady90(state) && gameOption90(state, "supportMp") && state.mp / d.maxMp * 100 < disc.autoHealMpPct && state.inventory.potionsMp > 0) {
       state.inventory.potionsMp -= 1;
       state.mp = Math.min(d.maxMp, state.mp + Math.floor(d.maxMp * 0.5));
       addLog(state, " \u0110\u1EC7 t\u1EED t\u1EF1 \u0111\u1ED9ng b\u01A1m b\xECnh MP cho s\u01B0 ph\u1EE5!");
     }
     updateAbilityCompanion(dt, disciple, "ifrit", player, state, world, combat);
-    magnetLoot(dt, state, world, player, [{ ...disciple, enabled: disc.unlocked && !(disc.deadUntil > Date.now()) && disc.autoLoot && disc.mode !== "rest" }, { ...zegion, enabled: state.secondDisciple.unlocked && !(state.secondDisciple.deadUntil > Date.now()) && state.secondDisciple.mode !== "rest" }], (drop) => combat.collectDrop(drop, state, world));
+    magnetLoot(dt, state, world, player, [{ ...disciple, enabled: disc.unlocked && !(disc.deadUntil > Date.now()) && gameOption90(state, "companionLoot") && disc.mode !== "rest" }, { ...zegion, enabled: state.secondDisciple.unlocked && !(state.secondDisciple.deadUntil > Date.now()) && gameOption90(state, "companionLoot") && state.secondDisciple.mode !== "rest" }], (drop) => combat.collectDrop(drop, state, world));
     const pet = getActivePet(state);
     if (pet) {
       petAtkAcc += dt;
@@ -8280,6 +8363,7 @@
     updateZegion(dt, zegion, player, state, world, combat);
     world.update(dt, player, onEnemyAttackPlayer);
     if (player.pendingRespawn) {
+      cancelNavigation90();
       const home = respawnPoint(state);
       travelToProvince(home.provinceId, false);
       player.x = home.x;
@@ -8357,7 +8441,11 @@
     const canvas = document.getElementById("game-canvas");
     const textCanvas = document.getElementById("ui-text-canvas");
     renderer = new PixelRenderer(canvas, textCanvas);
-    ui = new UIManager({ travelToProvince });
+    ui = new UIManager({ onModalOpen: cancelNavigation90, travelToProvince: (...args) => {
+      cancelNavigation90();
+      state.autoReturn = null;
+      return travelToProvince(...args);
+    } });
     const loaded = loadState();
     if (loaded?.tampered) {
       alert(" Ph\xE1t hi\u1EC7n d\u1EEF li\u1EC7u l\u01B0u tr\u1EEF b\u1ECB ch\u1EC9nh s\u1EEDa tr\xE1i ph\xE9p! H\u1EC7 th\u1ED1ng Anti-Cheat \u0111\xE3 kh\u1EDFi t\u1EA1o l\u1EA1i nh\xE2n v\u1EADt an to\xE0n.");
