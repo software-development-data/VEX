@@ -1,0 +1,10 @@
+{
+  "hud-status-frame": "/workspace/generated_images/exec-8656bc41-5502-4cfc-a593-648e7fac40b1.png",
+  "hud-map-frame": "/workspace/generated_images/exec-01a0d73d-1267-4e0d-830a-3b22fe8d39f9.png",
+  "hud-banner-frame": "/workspace/generated_images/exec-004dcec7-706b-411c-bbba-9f9f072ef7ac.png",
+  "hud-quest-frame": "/workspace/generated_images/exec-97a8fd29-c5b2-40db-8e97-1d62246d4cf4.png",
+  "hud-button-frame": "/workspace/generated_images/exec-7118c968-843e-4f66-933a-72dfeaeddc15.png",
+  "hud-button-active-frame": "/workspace/generated_images/exec-6a3e63ee-f59d-4476-a9fb-4a6afd2166af.png",
+  "ui-modal-frame": "/workspace/generated_images/exec-31746cdc-ff30-4847-a0b8-ef893bfb8c3e.png",
+  "ui-slot-frame": "/workspace/generated_images/exec-753d45d4-13b2-4b8e-9b46-ff38de4e04bf.png"
+}

@@ -1,0 +1,4 @@
+export const VILLAGERS=[{name:'Mộc An',role:'Thương nhân',menu:'shop'},{name:'Hải Du',role:'Dẫn đường',menu:'map'},{name:'Rêu Nhỏ',role:'Làm vườn',menu:'farm'},{name:'Minh Thư',role:'Bản đồ',menu:'map'},{name:'Bà Diệp',role:'Dược sư',menu:'disciple'},{name:'Hồng Luyện',role:'Thợ rèn',menu:'forge'},{name:'Tử Vân',role:'Thầy luyện',menu:'disciple'},{name:'Lam Chi',role:'Người hướng dẫn',menu:'stats'}];
+export const HUB_MAPS=Object.freeze(['hanoi','danang','hcm','quangtri']);
+const NPC_PLACEMENTS={hanoi:[0,1,2],danang:[5,7],hcm:[0,4,6],quangtri:[3,5,6],trangtrai:[2]};
+export function villagersFor(world){const id=world.province?.id,ids=NPC_PLACEMENTS[id]||[],list=ids.map((index,i)=>({...VILLAGERS[index],index,x:445+i*180,y:232}));if(HUB_MAPS.includes(id))list.push({name:({hanoi:'An Bình',danang:'Hải An',hcm:'Gia An',quangtri:'Thành An'})[id],role:'Trưởng làng · Nhiệm vụ & hồi sinh',menu:'residence',index:7,x:220,y:232});return list;}

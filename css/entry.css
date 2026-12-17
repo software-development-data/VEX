@@ -1,0 +1,52 @@
+/* Entry layout is isolated from the in-game painted panels. */
+#screen-title{padding:28px;overflow:auto;align-items:center;background:linear-gradient(100deg,#071820e8,#102d39ae),url('../assets/painted/vietnam-hanoi.jpg') center/cover}
+#screen-title .title-stars{display:none}
+#screen-title .title-card{width:min(1000px,100%);max-height:none;overflow:visible;padding:26px 32px 30px;margin:auto;background:linear-gradient(135deg,#172f39f5,#10242ef7)!important;border:1px solid #a9956559!important;border-radius:20px;box-shadow:0 24px 80px #0007;color:#e7e9e4!important}
+#screen-title .title-header{display:grid;grid-template-columns:125px 1fr auto;grid-template-rows:auto auto;gap:6px 20px;align-items:center;margin:0 0 24px;padding:0 0 20px;border-bottom:1px solid #b7ad8830;text-align:left}
+#screen-title .title-header h1{grid-column:1;grid-row:1/3;margin:0;background:none;-webkit-text-fill-color:initial;line-height:0}
+#screen-title .vex-logo{width:125px;height:90px;object-fit:contain}
+#screen-title .badge-top{grid-column:2;grid-row:1;align-self:end;font:600 10px/1.5 system-ui;letter-spacing:1.5px;color:#c8b77e;padding:0;background:none;border:0}
+#screen-title .subtitle{grid-column:2;grid-row:2;align-self:start;font:400 12px/1.6 system-ui;max-width:280px;color:#a8bfc4;margin:0}
+#screen-title #account-controls{grid-column:3;grid-row:1/3;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;max-width:300px;font-size:11px}
+#screen-title #account-controls button{margin:0;padding:9px 10px;border:1px solid #a1b8b83d;background:#193943;color:#d3dfdf;border-radius:7px;font-size:11px;cursor:pointer}
+#screen-title #account-controls button:first-child{border-color:#cfb47288;color:#e8d299}
+#screen-title .create-layout{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(320px,1fr);gap:38px;align-items:center}
+#screen-title .preview-pane{padding:16px 18px;gap:10px;border:1px solid #92b4b52b;border-radius:14px;background:radial-gradient(ellipse at 50% 65%,#39616466,#1b384042 65%);overflow:hidden}
+#screen-title #preview-mage-canvas{display:block;width:100%;height:280px;aspect-ratio:auto;object-fit:contain;max-width:100%;background:none;border:0;image-rendering:auto}
+#screen-title .preview-caption{font-size:11px;line-height:1.6;color:#9eb6bc;max-width:100%}
+#screen-title .appearance-options{width:100%;border-top:1px solid #799c9d33;padding-top:10px}
+#screen-title .appearance-options summary{font-size:11px;color:#c7d4cc;cursor:pointer;text-align:center;padding:3px}
+#screen-title .evolution-preview{margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#screen-title .hat-selector{margin:0;gap:5px}
+#screen-title .evolution-preview button,#screen-title .hat-btn{padding:7px;background:#1a343d;border:1px solid #98b0a83d;border-radius:6px;font-size:10px}
+#screen-title .config-pane{padding:0;gap:16px;min-width:0;justify-content:center}
+#screen-title .creation-intro span{font-size:9px;letter-spacing:1.5px;color:#c7b779}
+#screen-title .creation-intro h2{font-size:27px;font-weight:650;letter-spacing:-.6px;color:#f3ecda;margin:5px 0}
+#screen-title .creation-intro p{font-size:12px;color:#9db7bf;line-height:1.6}
+#screen-title .form-row{gap:7px}
+#screen-title .form-row label{font-size:12px;color:#c8d7d6}
+#screen-title .form-row input{width:100%;padding:12px 14px;background:#0b222c;border:1px solid #88a5a64d;border-radius:8px;color:#f4efe3;font:500 14px system-ui;outline:none}
+#screen-title .form-row input:focus{border-color:#d1ba7b;box-shadow:0 0 0 3px #bba76a18}
+#screen-title .acad-grid{display:grid;grid-template-columns:1fr;gap:8px}
+#screen-title .acad-card{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:12px;row-gap:3px;align-items:center;text-align:left;min-height:65px;padding:10px 12px;background:#193640;border:1px solid #7c9b9d3d;border-radius:9px;cursor:pointer}
+#screen-title .acad-card img{grid-column:1;grid-row:1/3;width:38px;height:38px;object-fit:contain;border-radius:5px}
+#screen-title .acad-card b{font-size:13px;color:#dce7e2}
+#screen-title .acad-card small{font-size:10px;line-height:1.5;color:#9db5b9}
+#screen-title .acad-card.active{border-color:#d8c184;background:linear-gradient(100deg,#39524b,#23414a);box-shadow:none}
+#screen-title .title-actions{margin:0;display:grid;gap:8px}
+#screen-title .btn-primary-big,#screen-title .has-character #btn-continue-game{width:100%;padding:14px;background:linear-gradient(100deg,#dcc68e,#c6a568);color:#1c3034;border:1px solid #e2cf9a;border-radius:9px;box-shadow:0 5px 20px #0002;font:700 14px system-ui;cursor:pointer}
+#screen-title.has-character .creation-intro,#screen-title.has-character .appearance-options{display:none}
+#screen-title.has-character #saved-character{padding:0}
+#screen-title.has-character .create-layout{align-items:center}
+#screen-title button:focus-visible,.vex-auth button:focus-visible{outline:2px solid #e6d298;outline-offset:3px}
+.vex-auth{padding:20px;overflow:auto}.vex-auth form{width:min(400px,100%);padding:28px;background:linear-gradient(135deg,#203f48,#132c37);border:1px solid #bba66c88;border-radius:16px;box-shadow:0 25px 80px #0009}.vex-auth h2{font:650 23px system-ui;margin-bottom:20px}.vex-auth label{font-size:12px;color:#c9d7d6}.vex-auth input{margin-top:7px}.vex-auth form>button{margin:10px 6px 0 0;padding:10px 18px}.vex-auth small{font-size:11px;color:#a8bfc3}
+@media(max-width:740px){#screen-title{padding:14px;align-items:flex-start}#screen-title .title-card{padding:18px;max-width:480px;border-radius:15px}#screen-title .title-header{grid-template-columns:90px 1fr;gap:4px 14px;margin-bottom:18px;padding-bottom:14px}#screen-title .vex-logo{width:90px;height:72px}#screen-title .badge-top{font-size:8px;letter-spacing:.7px}#screen-title .subtitle{font-size:10px}#screen-title #account-controls{grid-column:1/3;grid-row:3;max-width:none;justify-content:center;margin-top:8px}#screen-title #account-controls button{padding:8px 10px;font-size:10px}#screen-title .create-layout{grid-template-columns:1fr;gap:20px}#screen-title .preview-pane{padding:8px 12px;gap:5px}#screen-title #preview-mage-canvas{height:190px;width:100%}#screen-title .appearance-options{padding-top:6px}#screen-title .creation-intro h2{font-size:23px}#screen-title .config-pane{gap:13px}#screen-title .acad-card{min-height:62px}#screen-title .preview-caption{font-size:10px}}
+@media(min-width:741px) and (max-height:680px){#screen-title{padding:16px;align-items:flex-start}#screen-title .title-card{padding:16px 24px}#screen-title .title-header{margin-bottom:14px;padding-bottom:10px}#screen-title .vex-logo{height:65px}#screen-title #preview-mage-canvas{height:240px}#screen-title .config-pane{gap:11px}#screen-title .acad-card{min-height:57px;padding:8px 12px}}
+#screen-title #preview-mage-canvas{filter:brightness(1.4) saturate(1.05);position:relative;z-index:1}
+/* The authored skill image already provides its own frame. */
+#hud-overlay .skills-dock .sk-btn{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;overflow:visible!important}
+#hud-overlay .skills-dock .sk-btn .sk-ico,#hud-overlay .skills-dock #skill-btn-basic .sk-ico{width:58px;height:58px;padding:0;border:0!important;border-radius:0!important;background:transparent;box-shadow:none;filter:none!important}
+#hud-overlay .skills-dock .sk-btn:before{display:none!important}.party-skill img{background:transparent}
+.farm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.nursery-intro{padding:12px 0 20px;line-height:1.7}.nursery-intro p,.nursery-intro small{font-size:12px}.nursery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.nursery-card{display:grid;gap:10px;justify-items:center;padding:18px;background:#18383f;border:1px solid #9aaf8a55;border-radius:12px;text-align:center}.nursery-card>img{width:100%;height:120px;object-fit:contain}.nursery-card progress{width:100%;accent-color:#d4bd7c}.nursery-card small,.nursery-card p{font-size:11px}.nursery-pet-sprite{width:110px;height:110px;background-image:url('../assets/painted/pets-atlas.png');background-size:440px 440px;background-position:0 0}.nursery-pet-sprite[data-pet-id=linh_cau]{background-position:-220px -110px}.nursery-pet-sprite[data-pet-id=coc_vang]{background-position:-220px 0}.nursery-pet-sprite[data-pet-id=doi_tinh]{background-position:0 -110px}.nursery-pet-sprite[data-pet-id=tieu_long]{background-position:0 -220px}.nursery-pet-sprite[data-pet-id=ho_ly_tinh]{background-position:-220px -220px}.nursery-pet-sprite[data-pet-id=phuong_hoang]{background-position:0 -330px}.nursery-pet-sprite[data-pet-id=co_long]{background-position:-220px -330px}@media(max-width:600px){#hud-overlay .skills-dock .sk-btn .sk-ico,#hud-overlay .skills-dock #skill-btn-basic .sk-ico{width:53px;height:53px}.nursery-grid{grid-template-columns:1fr 1fr}.nursery-card{padding:12px}}
+#hud-overlay .dock-top-actions .act-btn{background:transparent!important;border:0!important;box-shadow:none!important;padding:2px!important}#hud-overlay .dock-top-actions .painted-ui-icon{width:30px;height:30px;object-fit:contain;border-radius:0}
+.race-selection{display:grid;gap:7px}.race-selection>label{font-size:12px;color:#c8d7d6}#hero-race-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.race-choice{display:flex;align-items:center;gap:7px;padding:7px;background:#183540;border:1px solid #78999d66;border-radius:8px;color:#cbdedb;font-size:11px;cursor:pointer;text-align:left}.race-choice img{width:32px;height:36px;object-fit:contain}.race-choice.active{border-color:#d6bb7b;background:#344e4c;color:#f0dfb2}#hero-race-description{font-size:10px;line-height:1.5;color:#9fb8bf}#screen-title.has-character .race-selection{display:none}#screen-title .config-pane{gap:12px}@media(max-width:740px){.race-choice{padding:6px;font-size:10px;gap:3px}.race-choice img{width:25px;height:30px}}

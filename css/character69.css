@@ -1,0 +1,24 @@
+/* Character and bag are one board. Mail and ranking are independent windows. */
+#game-modal[data-view] .modal-window{background:#24160e!important;background-image:none!important;border-image:url('../assets/painted/ui68-panel.png') 90 fill stretch!important}
+#game-modal .modal-body{background:#24170eee!important;background-image:none!important}
+#btn-open-inventory,#btn-open-stats,#btn-titles{display:none!important}
+.character69-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;grid-column:1/-1}
+#game-modal .character69-equipment{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}
+#game-modal .character69-equipment .equipment-layout{display:flex;flex-direction:column;gap:12px;margin:0;min-width:0}
+#game-modal .character69-equipment .equipment-surface{height:285px!important;min-height:285px!important}
+#game-modal .character69-equipment .equipment-details{padding:12px!important}#game-modal .character69-equipment .equipment-details h3{font-size:16px;margin:0 0 10px}#game-modal .character69-equipment .equipment-details p{font-size:12px;margin:7px 0}
+#game-modal .character69-equipment .inventory68{margin:0;padding:0;border:0;min-width:0}
+#game-modal .character69-equipment .inventory68-head{margin:0 0 12px}.character69-equipment .inventory68-layout{grid-template-columns:1fr}.character69-equipment .inventory68-detail{position:static;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px}.character69-equipment .inventory68-detail img{width:42px;height:42px;margin:0}.character69-equipment .inventory68-detail p{margin:0;flex:1}.character69-equipment .inventory68-detail small{margin:0;border:0;padding:0}.character69-equipment .inventory68-grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}.character69-equipment .inventory68-head h3{font-size:19px}
+.title69{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:16px;background:#392617;border:1px solid #97713a;border-radius:9px;padding:14px;margin:10px 0}.title69 img{width:60px;height:60px;object-fit:contain}.title69 p{font-size:12px;color:#d4bc93}.title69.gold{border-color:#ffcb54}.title69.silver{border-color:#c4d3e1}.title69.bronze{border-color:#c18c63}
+#game-modal .rank69 article{display:grid;grid-template-columns:48px 42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #8c663c66;background:#2c1d12}.rank69 img{width:44px;height:44px;object-fit:contain}.rank69 .gold{background:linear-gradient(90deg,#82572266,#2c1d12)!important}.rank69 .silver{background:linear-gradient(90deg,#56647366,#2c1d12)!important}.rank69 .bronze{background:linear-gradient(90deg,#80523466,#2c1d12)!important}.rank69[data-kind="gold"] strong{color:#ffd15d!important}.rank69[data-kind="level"] strong{color:#ce9bff!important}.rank69[data-kind="disciple"] strong{color:#78dfda!important}
+#hud-overlay .skills-dock :is(#skill-btn-meteor,#skill-btn-blackhole,#skill-btn-awaken){width:40px!important;height:40px!important;top:158px!important}#hud-overlay #skill-btn-meteor{left:56px!important}#hud-overlay #skill-btn-blackhole{left:104px!important}#hud-overlay #skill-btn-awaken{left:152px!important}
+#hud-overlay .player-box{cursor:pointer}
+@media(max-width:700px){#game-modal .character69-equipment{grid-template-columns:1fr}.character69-nav{gap:5px}.character69-nav button{flex:1;font-size:11px}#game-modal .character69-equipment .equipment-layout{display:grid;grid-template-columns:1fr}#game-modal .rank69 article{grid-template-columns:36px 28px minmax(0,1fr);gap:7px}.rank69 strong{grid-column:3}.title69{grid-template-columns:45px minmax(0,1fr);gap:10px}.title69>button{grid-column:2}.title69 img{width:42px;height:42px}}
+#game-modal .character69-equipment .inventory68-grid{grid-template-columns:repeat(auto-fill,minmax(95px,1fr))}
+#game-modal .equipment-slot b{display:block!important;max-width:100%;width:100%;height:13px!important;max-height:13px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:13px!important}
+#game-modal .inventory68-item span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:26px}
+#game-modal .inventory68-item{min-height:120px;padding-bottom:23px}
+#hud-overlay .skills-dock :is(#skill-btn-meteor,#skill-btn-blackhole,#skill-btn-awaken){width:44px!important;height:44px!important;top:104px!important}
+#hud-overlay #skill-btn-meteor{left:82px!important}#hud-overlay #skill-btn-blackhole{left:128px!important}#hud-overlay #skill-btn-awaken{left:174px!important}
+#hud-overlay .skills-dock .dock-top-actions,#hud-overlay .skills-dock #btn-auto-fight,#hud-overlay .skills-dock #btn-change-target{top:40px!important}
+@media(max-width:700px){#game-modal .character69-equipment .inventory68-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

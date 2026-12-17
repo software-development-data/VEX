@@ -1,0 +1,92 @@
+{
+  "ripeTrees": [
+    {
+      "level": 1,
+      "path": "/workspace/generated_images/exec-54cb7469-ed0f-4134-acfd-27b4d611b393.png"
+    },
+    {
+      "level": 2,
+      "path": "/workspace/generated_images/exec-c54f0154-c617-4c7c-a7bc-a55605605e09.png"
+    },
+    {
+      "level": 3,
+      "path": "/workspace/generated_images/exec-22862467-e9ef-4977-9d96-8e907bc8cba4.png"
+    },
+    {
+      "level": 4,
+      "path": "/workspace/generated_images/exec-b554f36a-54b5-4eae-b761-829013fb99b1.png"
+    },
+    {
+      "level": 5,
+      "path": "/workspace/generated_images/exec-49df5e1b-25cc-4d6a-9efc-81e2408b9b86.png"
+    },
+    {
+      "level": 6,
+      "path": "/workspace/generated_images/exec-f2c11b13-5316-4455-814e-203ad56ec1eb.png"
+    },
+    {
+      "level": 7,
+      "path": "/workspace/generated_images/exec-1802f6e6-6972-443a-b2c0-6aaa11aea747.png"
+    },
+    {
+      "level": 8,
+      "path": "/workspace/generated_images/exec-5bdeab0b-2770-403e-8b79-5da01979418a.png"
+    },
+    {
+      "level": 9,
+      "path": "/workspace/generated_images/exec-265c96bd-0732-4dea-bb52-848b1e11971f.png"
+    }
+  ],
+  "skills": [
+    {
+      "key": "dragon-lightning",
+      "kind": "icon",
+      "path": "/workspace/generated_images/exec-1d64a00f-0b9d-41f1-99d4-5691786778fb.png"
+    },
+    {
+      "key": "dragon-lightning",
+      "kind": "vfx",
+      "path": "/workspace/generated_images/exec-5d38d4cb-950c-4000-9429-105480bbf3ef.png"
+    },
+    {
+      "key": "demon-lightning",
+      "kind": "icon",
+      "path": "/workspace/generated_images/exec-aa2dd964-2857-45a8-a9db-61dc3bdb5398.png"
+    },
+    {
+      "key": "demon-lightning",
+      "kind": "vfx",
+      "path": "/workspace/generated_images/exec-2961e3f5-a495-4047-a7cb-aea257b8fed9.png"
+    },
+    {
+      "key": "slime-lightning",
+      "kind": "icon",
+      "path": "/workspace/generated_images/exec-f9a6ff6f-4733-4885-aa08-94060cb120dc.png"
+    },
+    {
+      "key": "slime-lightning",
+      "kind": "vfx",
+      "path": "/workspace/generated_images/exec-57a2c2e0-d50f-49da-86cc-0a1318d0d7c6.png"
+    },
+    {
+      "key": "dragon-clones",
+      "kind": "icon",
+      "path": "/workspace/generated_images/exec-805844d3-e0e5-4350-b1e2-bbd3eee046cc.png"
+    },
+    {
+      "key": "dragon-clones",
+      "kind": "vfx",
+      "path": "/workspace/generated_images/exec-9cd8e1e3-f4f0-4b77-b714-71c7c7c037a0.png"
+    },
+    {
+      "key": "demon-clones",
+      "kind": "icon",
+      "path": "/workspace/generated_images/exec-250dff45-5ee1-48c8-8f1a-5b2ba34d6a47.png"
+    },
+    {
+      "key": "demon-clones",
+      "kind": "vfx",
+      "path": "/workspace/generated_images/exec-c447e366-310c-49d1-ba57-dec7680b4c20.png"
+    }
+  ]
+}

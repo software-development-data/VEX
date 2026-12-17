@@ -1,0 +1,29 @@
+{
+  "source": "/workspace/generated_images/exec-ff5e2d51-0b6f-48d6-9f71-96910d0cc96e.png",
+  "assets": {
+    "map82": {
+      "source": [
+        1249,
+        358
+      ],
+      "window": [
+        89,
+        74,
+        1071,
+        207
+      ]
+    },
+    "quest82": {
+      "source": [
+        1249,
+        360
+      ],
+      "safe": [
+        0.22,
+        0.22,
+        0.71,
+        0.59
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "source": "/workspace/generated_images/exec-7906ef46-ea92-471f-9e28-fc3a70321cce.png",
+  "layout": "5 columns by 3 rows; dragon, demon, slime; fireball,dash,icelance,lightning,clones",
+  "outputs": [
+    "assets/painted/hud66-dragon-fireball.png",
+    "assets/painted/hud66-dragon-dash.png",
+    "assets/painted/hud66-dragon-icelance.png",
+    "assets/painted/hud66-dragon-lightning.png",
+    "assets/painted/hud66-dragon-clones.png",
+    "assets/painted/hud66-demon-fireball.png",
+    "assets/painted/hud66-demon-dash.png",
+    "assets/painted/hud66-demon-icelance.png",
+    "assets/painted/hud66-demon-lightning.png",
+    "assets/painted/hud66-demon-clones.png",
+    "assets/painted/hud66-slime-fireball.png",
+    "assets/painted/hud66-slime-dash.png",
+    "assets/painted/hud66-slime-icelance.png",
+    "assets/painted/hud66-slime-lightning.png",
+    "assets/painted/hud66-slime-clones.png"
+  ]
+}

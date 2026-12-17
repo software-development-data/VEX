@@ -1,0 +1,30 @@
+{
+  "lionrun-1": {
+    "reusedFrom": "lionrun-5",
+    "reason": "Image generation usage limit reached; reuse an already drawn pose of the same animal."
+  },
+  "lionrun-2": {
+    "reusedFrom": "lionrun-6",
+    "reason": "Image generation usage limit reached; reuse an already drawn pose of the same animal."
+  },
+  "lionrun-7": {
+    "reusedFrom": "lionrun-3",
+    "reason": "Image generation usage limit reached; reuse an already drawn pose of the same animal."
+  },
+  "mount-su_tu-0": {
+    "reusedFrom": "lionrun-5",
+    "reason": "Image generation usage limit reached; reuse an already drawn pose of the same animal."
+  },
+  "mount-dai_bang-0": {
+    "reusedFrom": "mountflight-5",
+    "reason": "Image generation usage limit reached; reuse an already drawn pose of the same animal."
+  },
+  "mount-ca_map-0": {
+    "reusedFrom": "mountflight-8",
+    "reason": "Image generation usage limit reached; reuse an already drawn pose of the same animal."
+  },
+  "mount-ca_voi-0": {
+    "reusedFrom": "mountflight-12",
+    "reason": "Image generation usage limit reached; reuse an already drawn pose of the same animal."
+  }
+}

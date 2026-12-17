@@ -1,0 +1,78 @@
+{
+  "worldfx-11": {
+    "source": "/workspace/generated_images/exec-38aedd1f-0325-4333-9303-d1b24cb943cd.png",
+    "score": 0.2425602793202188
+  },
+  "worldfx-12": {
+    "source": "/workspace/generated_images/exec-d16c4030-9bde-4e58-8e81-642e8abbd6aa.png",
+    "score": 0.04413618290887658
+  },
+  "worldfx-15": {
+    "source": "/workspace/generated_images/exec-ce177d75-8d9c-49c2-9219-55fc8a08cfb6.png",
+    "score": 0.016445736388083904
+  },
+  "waterfall-0": {
+    "source": "/workspace/generated_images/exec-dbddb9f2-2393-4690-8f7d-de1d55dc31dc.png",
+    "score": 0.038731604339621015
+  },
+  "waterfall-2": {
+    "source": "/workspace/generated_images/exec-3798b8b1-50d8-4362-a4e0-53a2edcdac25.png",
+    "score": 0.03300200993220343
+  },
+  "waterfall-3": {
+    "source": "/workspace/generated_images/exec-339ee11a-d61d-402d-9c09-47fc49c1e4c2.png",
+    "score": 0.0309349458615465
+  },
+  "waterfall-4": {
+    "source": "/workspace/generated_images/exec-69fed075-6dfc-460f-bf89-38ec9d5cbd2d.png",
+    "score": 0.02905163385006594
+  },
+  "waterfall-5": {
+    "source": "/workspace/generated_images/exec-ed3edd5d-55d5-46d6-85da-13cc6c53b65f.png",
+    "score": 0.07131734827040682
+  },
+  "waterfall-6": {
+    "source": "/workspace/generated_images/exec-13804fa7-1ebe-40cf-9b2f-d22f14fe04a8.png",
+    "score": 0.05918043210257776
+  },
+  "waterfall-7": {
+    "source": "/workspace/generated_images/exec-1fdcf983-fa28-40a0-a795-4ffd3994ffda.png",
+    "score": 0.0432357179813473
+  },
+  "creature-3": {
+    "source": "/workspace/generated_images/exec-84513a03-3860-43e6-8dc8-4f627fcdfda7.png",
+    "score": 0.018596901635740307
+  },
+  "creature-5": {
+    "source": "/workspace/generated_images/exec-f72ba85f-4577-4100-a4f6-716c573a51f4.png",
+    "score": 0.037377013625057194
+  },
+  "creature-7": {
+    "source": "/workspace/generated_images/exec-47b57c63-17e2-4e75-97cb-b6c9e3598e6d.png",
+    "score": 0.026759145303122605
+  },
+  "mountflight-14": {
+    "source": "/workspace/generated_images/exec-96d0dbcd-8fb9-4755-ae4e-72d39c850845.png",
+    "score": 0.013888117451388099
+  },
+  "mountflight-16": {
+    "source": "/workspace/generated_images/exec-980dceb1-031d-4c04-94a0-8de7e9bddc74.png",
+    "score": 0.03411962770934376
+  },
+  "mountflight-17": {
+    "source": "/workspace/generated_images/exec-30ae929a-57e4-4d8e-8f60-0c7405f4aa17.png",
+    "score": 0.02104806726229215
+  },
+  "mountflight-18": {
+    "source": "/workspace/generated_images/exec-bbec5500-bdb3-4be8-8dcf-d4f75bd99d19.png",
+    "score": 0.033048631292654354
+  },
+  "lionrun-0": {
+    "source": "/workspace/generated_images/exec-d53da3bd-81ff-425e-a77c-67f2d03b039a.png",
+    "score": 0.013419192920608737
+  },
+  "lionrun-5": {
+    "source": "/workspace/generated_images/exec-68c7ff41-7398-4a70-8ebc-8ae01c147931.png",
+    "score": 0.009235998425540766
+  }
+}

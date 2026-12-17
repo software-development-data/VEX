@@ -1,0 +1,842 @@
+[
+  {
+    "kind": "pet",
+    "id": "meo_den",
+    "frame": 0,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 0,
+    "source": "/workspace/style-references/pet-meo_den-0.png",
+    "bounds": [
+      17,
+      39,
+      239,
+      239
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "meo_den",
+    "frame": 1,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 1,
+    "source": "/workspace/style-references/pet-meo_den-1.png",
+    "bounds": [
+      17,
+      55,
+      239,
+      239
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "coc_vang",
+    "frame": 0,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 2,
+    "source": "/workspace/style-references/pet-coc_vang-0.png",
+    "bounds": [
+      17,
+      66,
+      240,
+      240
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "coc_vang",
+    "frame": 1,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 3,
+    "source": "/workspace/style-references/pet-coc_vang-1.png",
+    "bounds": [
+      17,
+      64,
+      240,
+      239
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "doi_tinh",
+    "frame": 0,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 4,
+    "source": "/workspace/style-references/pet-doi_tinh-0.png",
+    "bounds": [
+      16,
+      94,
+      240,
+      240
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "doi_tinh",
+    "frame": 1,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 5,
+    "source": "/workspace/style-references/pet-doi_tinh-1.png",
+    "bounds": [
+      17,
+      87,
+      239,
+      239
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "linh_cau",
+    "frame": 0,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 6,
+    "source": "/workspace/style-references/pet-linh_cau-0.png",
+    "bounds": [
+      17,
+      56,
+      239,
+      239
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "linh_cau",
+    "frame": 1,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 7,
+    "source": "/workspace/style-references/pet-linh_cau-1.png",
+    "bounds": [
+      16,
+      61,
+      239,
+      239
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "tieu_long",
+    "frame": 0,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 8,
+    "source": "/workspace/style-references/pet-tieu_long-0.png",
+    "bounds": [
+      17,
+      56,
+      240,
+      239
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "tieu_long",
+    "frame": 1,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 9,
+    "source": "/workspace/style-references/pet-tieu_long-1.png",
+    "bounds": [
+      17,
+      50,
+      240,
+      239
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "ho_ly_tinh",
+    "frame": 0,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 10,
+    "source": "/workspace/style-references/pet-ho_ly_tinh-0.png",
+    "bounds": [
+      17,
+      67,
+      239,
+      239
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "ho_ly_tinh",
+    "frame": 1,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 11,
+    "source": "/workspace/style-references/pet-ho_ly_tinh-1.png",
+    "bounds": [
+      17,
+      74,
+      239,
+      239
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "phuong_hoang",
+    "frame": 0,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 12,
+    "source": "/workspace/style-references/pet-phuong_hoang-0.png",
+    "bounds": [
+      16,
+      46,
+      239,
+      239
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "phuong_hoang",
+    "frame": 1,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 13,
+    "source": "/workspace/style-references/pet-phuong_hoang-1.png",
+    "bounds": [
+      17,
+      65,
+      239,
+      240
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "co_long",
+    "frame": 0,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 14,
+    "source": "/workspace/style-references/pet-co_long-0.png",
+    "bounds": [
+      17,
+      31,
+      239,
+      239
+    ]
+  },
+  {
+    "kind": "pet",
+    "id": "co_long",
+    "frame": 1,
+    "atlas": "pets-atlas",
+    "cell": 256,
+    "index": 15,
+    "source": "/workspace/style-references/pet-co_long-1.png",
+    "bounds": [
+      17,
+      32,
+      239,
+      239
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "slime",
+    "frame": 0,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 0,
+    "source": "/workspace/style-references/monster-slime-0.png",
+    "bounds": [
+      78,
+      193,
+      307,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "slime",
+    "frame": 1,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 1,
+    "source": "/workspace/style-references/monster-slime-1.png",
+    "bounds": [
+      74,
+      200,
+      310,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "flying-skull",
+    "frame": 0,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 2,
+    "source": "/workspace/style-references/monster-flying-skull-0.png",
+    "bounds": [
+      82,
+      168,
+      302,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "flying-skull",
+    "frame": 1,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 3,
+    "source": "/workspace/style-references/monster-flying-skull-1.png",
+    "bounds": [
+      79,
+      172,
+      305,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "ghost",
+    "frame": 0,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 4,
+    "source": "/workspace/style-references/monster-ghost-0.png",
+    "bounds": [
+      83,
+      168,
+      301,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "ghost",
+    "frame": 1,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 5,
+    "source": "/workspace/style-references/monster-ghost-1.png",
+    "bounds": [
+      75,
+      179,
+      310,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "wisp",
+    "frame": 0,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 6,
+    "source": "/workspace/style-references/monster-wisp-0.png",
+    "bounds": [
+      82,
+      170,
+      303,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "wisp",
+    "frame": 1,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 7,
+    "source": "/workspace/style-references/monster-wisp-1.png",
+    "bounds": [
+      86,
+      180,
+      299,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "bat",
+    "frame": 0,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 8,
+    "source": "/workspace/style-references/monster-bat-0.png",
+    "bounds": [
+      72,
+      166,
+      312,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "bat",
+    "frame": 1,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 9,
+    "source": "/workspace/style-references/monster-bat-1.png",
+    "bounds": [
+      75,
+      195,
+      310,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "eyeball",
+    "frame": 0,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 10,
+    "source": "/workspace/style-references/monster-eyeball-0.png",
+    "bounds": [
+      79,
+      197,
+      306,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "eyeball",
+    "frame": 1,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 11,
+    "source": "/workspace/style-references/monster-eyeball-1.png",
+    "bounds": [
+      78,
+      200,
+      307,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "jellyfish",
+    "frame": 0,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 12,
+    "source": "/workspace/style-references/monster-jellyfish-0.png",
+    "bounds": [
+      86,
+      137,
+      298,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "jellyfish",
+    "frame": 1,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 13,
+    "source": "/workspace/style-references/monster-jellyfish-1.png",
+    "bounds": [
+      81,
+      170,
+      304,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "snake",
+    "frame": 0,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 14,
+    "source": "/workspace/style-references/monster-snake-0.png",
+    "bounds": [
+      76,
+      147,
+      309,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "snake",
+    "frame": 1,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 15,
+    "source": "/workspace/style-references/monster-snake-1.png",
+    "bounds": [
+      72,
+      152,
+      312,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "butterfly",
+    "frame": 0,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 16,
+    "source": "/workspace/style-references/monster-butterfly-0.png",
+    "bounds": [
+      82,
+      144,
+      303,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "butterfly",
+    "frame": 1,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 17,
+    "source": "/workspace/style-references/monster-butterfly-1.png",
+    "bounds": [
+      74,
+      151,
+      310,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "spirit-flame",
+    "frame": 0,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 18,
+    "source": "/workspace/style-references/monster-spirit-flame-0.png",
+    "bounds": [
+      76,
+      172,
+      308,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "spirit-flame",
+    "frame": 1,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 19,
+    "source": "/workspace/style-references/monster-spirit-flame-1.png",
+    "bounds": [
+      77,
+      187,
+      308,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "arcane-orb",
+    "frame": 0,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 20,
+    "source": "/workspace/style-references/monster-arcane-orb-0.png",
+    "bounds": [
+      85,
+      150,
+      300,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "arcane-orb",
+    "frame": 1,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 21,
+    "source": "/workspace/style-references/monster-arcane-orb-1.png",
+    "bounds": [
+      85,
+      166,
+      300,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "iron-buffalo",
+    "frame": 0,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 22,
+    "source": "/workspace/style-references/monster-iron-buffalo-0.png",
+    "bounds": [
+      71,
+      183,
+      314,
+      359
+    ]
+  },
+  {
+    "kind": "monster",
+    "id": "iron-buffalo",
+    "frame": 1,
+    "atlas": "monsters-v29-atlas",
+    "cell": 384,
+    "index": 23,
+    "source": "/workspace/style-references/monster-iron-buffalo-1.png",
+    "bounds": [
+      70,
+      194,
+      314,
+      359
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "0",
+    "frame": 0,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 0,
+    "source": "/workspace/style-references/npc-0-0.png",
+    "bounds": [
+      50,
+      51,
+      302,
+      359
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "0",
+    "frame": 1,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 1,
+    "source": "/workspace/style-references/npc-0-1.png",
+    "bounds": [
+      57,
+      55,
+      340,
+      358
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "1",
+    "frame": 0,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 2,
+    "source": "/workspace/style-references/npc-1-0.png",
+    "bounds": [
+      67,
+      51,
+      257,
+      358
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "1",
+    "frame": 1,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 3,
+    "source": "/workspace/style-references/npc-1-1.png",
+    "bounds": [
+      87,
+      51,
+      307,
+      358
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "2",
+    "frame": 0,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 4,
+    "source": "/workspace/style-references/npc-2-0.png",
+    "bounds": [
+      64,
+      58,
+      280,
+      355
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "2",
+    "frame": 1,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 5,
+    "source": "/workspace/style-references/npc-2-1.png",
+    "bounds": [
+      73,
+      57,
+      323,
+      356
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "3",
+    "frame": 0,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 6,
+    "source": "/workspace/style-references/npc-3-0.png",
+    "bounds": [
+      105,
+      50,
+      273,
+      358
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "3",
+    "frame": 1,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 7,
+    "source": "/workspace/style-references/npc-3-1.png",
+    "bounds": [
+      106,
+      49,
+      312,
+      358
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "4",
+    "frame": 0,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 8,
+    "source": "/workspace/style-references/npc-4-0.png",
+    "bounds": [
+      63,
+      50,
+      253,
+      359
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "4",
+    "frame": 1,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 9,
+    "source": "/workspace/style-references/npc-4-1.png",
+    "bounds": [
+      91,
+      49,
+      317,
+      358
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "5",
+    "frame": 0,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 10,
+    "source": "/workspace/style-references/npc-5-0.png",
+    "bounds": [
+      96,
+      50,
+      318,
+      358
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "5",
+    "frame": 1,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 11,
+    "source": "/workspace/style-references/npc-5-1.png",
+    "bounds": [
+      110,
+      49,
+      330,
+      358
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "6",
+    "frame": 0,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 12,
+    "source": "/workspace/style-references/npc-6-0.png",
+    "bounds": [
+      86,
+      48,
+      229,
+      359
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "6",
+    "frame": 1,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 13,
+    "source": "/workspace/style-references/npc-6-1.png",
+    "bounds": [
+      104,
+      48,
+      306,
+      359
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "7",
+    "frame": 0,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 14,
+    "source": "/workspace/style-references/npc-7-0.png",
+    "bounds": [
+      114,
+      51,
+      258,
+      360
+    ]
+  },
+  {
+    "kind": "npc",
+    "id": "7",
+    "frame": 1,
+    "atlas": "npcs-atlas",
+    "cell": 384,
+    "index": 15,
+    "source": "/workspace/style-references/npc-7-1.png",
+    "bounds": [
+      112,
+      51,
+      282,
+      360
+    ]
+  }
+]

@@ -1,0 +1,33 @@
+/* Measured source ratios; controls inherit positions from hudGeometry81.js. */
+#hud-overlay .skills-dock .sk-btn:not(#skill-btn-basic){left:var(--skill-x)!important;top:var(--skill-y)!important;width:var(--skill-size)!important;min-width:var(--skill-size)!important;height:var(--skill-size)!important;min-height:var(--skill-size)!important;touch-action:manipulation}
+#hud-overlay .skills-dock .sk-btn:not(#skill-btn-basic) small{top:62px!important;left:-5px!important;right:-5px!important;font-size:8px!important;line-height:11px!important}
+#hud-overlay .skills-dock .sk-btn:not(#skill-btn-basic) .sk-lock{left:8px!important;right:8px!important;bottom:5px!important;font-size:8px!important}
+#hud-overlay .currency-row{width:238px!important;height:143px!important;background:none!important;border:0!important;box-shadow:none!important}
+#hud-overlay .currency-row::after,#hud-overlay .currency-row::before{display:none!important}
+#hud-overlay .radar-frame81{position:absolute;left:0;top:24px;width:238px;height:119px;object-fit:contain;z-index:4;pointer-events:none}
+#hud-overlay #radar-canvas{position:absolute;left:24.99px!important;top:53.99px!important;width:188.26px!important;height:59.02px!important;aspect-ratio:auto!important;border:0!important;box-shadow:none!important;background:none!important;border-radius:22px!important;z-index:2}
+#hud-overlay .currency-row .curr-pill,#hud-overlay .menu-tray-toggle{top:153px!important}
+#hud-overlay .quick-menu{top:196px!important}
+#hud-overlay .hud-painted-surface{object-fit:contain!important}
+#hud-overlay .player-box .bar-fill.hp,#hud-overlay .player-box .bar-fill.mp{background-size:cover!important}
+@media(max-height:480px) and (min-width:601px){
+ #hud-overlay .player-box{width:260px!important;height:94px!important;min-height:94px!important;padding:48px 18px 11px 66px!important}
+ #hud-overlay .player-top-line{left:66px!important;top:23px!important;width:176px!important;font-size:11px!important}
+ #hud-overlay .evolution-hud{left:66px!important;top:39px!important;max-width:176px!important;font-size:7.5px!important}
+ #hud-overlay .portrait-medallion{left:15px!important;top:24px!important;width:38px!important;height:38px!important;padding:4px!important}
+ #hud-overlay .player-box .bar-wrap{height:12px!important;margin-top:2px!important}
+ #hud-overlay .player-box .bar-wrap span{font-size:8px!important;line-height:12px!important}
+ #hud-overlay .companion-strip{width:260px!important;max-width:260px!important}
+ #hud-overlay .companion-strip .comp-btn,#hud-overlay .companion-strip .pet-pill{min-height:24px!important;font-size:8px!important;padding:4px 6px!important}
+ #hud-overlay .journey-panel{width:260px!important;height:90px!important;min-height:90px!important;padding:26px 20px 15px 50px!important}
+ #hud-overlay .journey-panel>b{font-size:10px!important;line-height:13px!important}
+ #hud-overlay .journey-panel #hud-journey{font-size:9px!important;line-height:11px!important}
+ #hud-overlay .vex-world-feed{left:290px!important;right:254px!important;transform:none!important;max-width:none!important;width:auto!important;min-height:40px!important;font-size:8px!important}
+}
+#hud-overlay .journey-panel{width:var(--quest-width,328px)!important;height:var(--quest-height,107.52px)!important;min-height:0!important;padding:33px 24px 19px 58px!important}
+#hud-overlay .journey-panel>b{display:block;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud-overlay .journey-panel #hud-journey{margin-top:2px!important;max-height:38px;overflow:hidden}
+#hud-overlay .journey-panel small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px!important}
+@media(max-height:480px) and (min-width:601px){#hud-overlay .journey-panel{width:var(--quest-compact-width,260px)!important;height:var(--quest-compact-height,85.23px)!important;padding:26px 19px 15px 46px!important}#hud-overlay .journey-panel #hud-journey{max-height:25px!important}#hud-overlay .journey-panel small{display:none!important}}
+#hud-overlay .skills-dock #btn-auto-fight{right:0!important;top:-10px!important}
+#hud-overlay .skills-dock #btn-change-target{right:44px!important;top:-10px!important}

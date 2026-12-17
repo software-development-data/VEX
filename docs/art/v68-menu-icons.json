@@ -1,0 +1,22 @@
+{
+  "source": "/workspace/generated_images/exec-3c7786bb-babb-49e8-a25e-4f6c81040059.png",
+  "reference": "assets/painted/control-attack.png",
+  "icons": [
+    "jump",
+    "potion",
+    "interact",
+    "mount",
+    "stats",
+    "farm",
+    "map",
+    "pets",
+    "market",
+    "forge",
+    "jewels",
+    "disciple",
+    "mail",
+    "titles",
+    "shop",
+    "reset"
+  ]
+}

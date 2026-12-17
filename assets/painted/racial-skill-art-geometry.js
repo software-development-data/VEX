@@ -1,0 +1,1 @@
+export default {"racial-dragon-lightning": [64, 65, 440, 419], "racial-demon-lightning": [43, 132, 468, 403], "racial-slime-lightning": [62, 95, 443, 399], "racial-dragon-clones": [52, 76, 462, 436], "racial-demon-clones": [49, 57, 461, 414]};

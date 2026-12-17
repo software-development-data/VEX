@@ -1,0 +1,162 @@
+[
+  {
+    "key": "attack-gold",
+    "path": "/workspace/generated_images/exec-2abaea26-a223-4539-bcb5-ab8f1b87e380.png"
+  },
+  {
+    "key": "mail-gold",
+    "path": "/workspace/generated_images/exec-2ae1d386-a8f0-4747-bcc8-9e20af373053.png"
+  },
+  {
+    "key": "rank-gold",
+    "path": "/workspace/generated_images/exec-a11986ba-af14-4edd-83f1-6dbcc5f5769e.png"
+  },
+  {
+    "key": "attendance-gold",
+    "path": "/workspace/generated_images/exec-12529a12-6b7f-46f5-8bd4-db3360101a17.png"
+  },
+  {
+    "key": "item-seeds",
+    "path": "/workspace/generated_images/exec-d5ec888b-b239-4641-b2e7-7cac2aba4306.png"
+  },
+  {
+    "key": "item-herbs",
+    "path": "/workspace/generated_images/exec-3aa541d6-5bf3-4fde-a9fc-fc4a1f36b643.png"
+  },
+  {
+    "key": "item-xp-scroll",
+    "path": "/workspace/generated_images/exec-5d6d79c2-5512-4150-98d5-8a6e74dc08ac.png"
+  },
+  "ring",
+  "knob",
+  {
+    "name": "ifrit",
+    "pose": "idle",
+    "path": "/workspace/generated_images/exec-5dbbfc28-1c2b-4ba7-98bf-be2064ff1356.png"
+  },
+  {
+    "name": "ifrit",
+    "pose": "run1",
+    "path": "/workspace/generated_images/exec-6c2e8377-7065-43ed-91fc-14b0b7c7252a.png"
+  },
+  {
+    "name": "ifrit",
+    "pose": "run2",
+    "path": "/workspace/generated_images/exec-9babeb43-614a-4953-b689-363b2909ee41.png"
+  },
+  {
+    "name": "ifrit",
+    "pose": "punch",
+    "path": "/workspace/generated_images/exec-1fc2b9fb-7729-440d-9aef-1770c5c0fd10.png"
+  },
+  {
+    "name": "zegion",
+    "pose": "idle",
+    "path": "/workspace/generated_images/exec-420f6893-622a-4fc2-bcd2-f9b622900ff2.png"
+  },
+  {
+    "name": "zegion",
+    "pose": "run1",
+    "path": "/workspace/generated_images/exec-a47108e2-25b7-442f-9e59-5e5a6ce5298d.png"
+  },
+  {
+    "name": "zegion",
+    "pose": "run2",
+    "path": "/workspace/generated_images/exec-902bd863-1c84-4216-8c9e-68dd85828e33.png"
+  },
+  {
+    "name": "zegion",
+    "pose": "punch",
+    "path": "/workspace/generated_images/exec-f39182ff-fd2a-498b-a64f-5c33b74b14df.png"
+  },
+  {
+    "name": "lumier",
+    "pose": "idle",
+    "path": "/workspace/generated_images/exec-42202ef6-1a04-4ee2-bb4c-0722e52571f5.png"
+  },
+  {
+    "name": "lumier",
+    "pose": "run1",
+    "path": "/workspace/generated_images/exec-93c1e5fa-3a3a-4c79-bfd3-72678562db88.png"
+  },
+  {
+    "name": "lumier",
+    "pose": "run2",
+    "path": "/workspace/generated_images/exec-68bf95f9-e7b5-4fe7-882d-157df8dda3b1.png"
+  },
+  {
+    "name": "lumier",
+    "pose": "punch",
+    "path": "/workspace/generated_images/exec-326d02c6-0e43-48a9-95e5-957509ec95d0.png"
+  },
+  {
+    "name": "azur",
+    "pose": "idle",
+    "path": "/workspace/generated_images/exec-aa8a33d6-ccfe-4816-9ab0-55a26ce79b7c.png"
+  },
+  {
+    "name": "azur",
+    "pose": "run1",
+    "path": "/workspace/generated_images/exec-cdbd3412-e394-49e8-9d6a-f73d2ad05b94.png"
+  },
+  {
+    "name": "azur",
+    "pose": "run2",
+    "path": "/workspace/generated_images/exec-ffa22688-aefe-4de5-ba6d-9bdb76d1bbcd.png"
+  },
+  {
+    "name": "azur",
+    "pose": "punch",
+    "path": "/workspace/generated_images/exec-f659b133-fcfd-4506-a55b-066c8c1748c8.png"
+  },
+  {
+    "key": "register-frame-gold",
+    "path": "/workspace/generated_images/exec-7ff8c78c-1f04-4021-856e-84514daa64b8.png",
+    "runtime": "assets/painted/register-frame-gold.png"
+  },
+  {
+    "key": "chest-frame-gold",
+    "path": "/workspace/generated_images/exec-05f5c710-107e-4afa-bb71-6185eca5948f.png",
+    "runtime": "assets/painted/chest-frame-gold.png"
+  },
+  {
+    "key": "inventory-frame-gold",
+    "path": "/workspace/generated_images/exec-38dc75ab-2bca-47fb-9a85-c7cecb4e4648.png",
+    "runtime": "assets/painted/inventory-frame-gold.png"
+  },
+  {
+    "key": "panel-frame-gold",
+    "path": "/workspace/generated_images/exec-8149778d-41bf-4fea-ab28-6f73f874ddc2.png",
+    "runtime": "assets/painted/panel-frame-gold.png"
+  },
+  {
+    "key": "login-frame-gold",
+    "path": "/workspace/generated_images/exec-ee6ecec6-453e-450f-9e4a-f80cde3ed157.png",
+    "runtime": "assets/painted/login-frame-gold.png"
+  },
+  {
+    "key": "skill-frame-gold",
+    "path": "/workspace/generated_images/exec-89cfc424-7225-47cd-ba46-440511895d1f.png",
+    "runtime": "assets/painted/skill-frame-gold.png"
+  },
+  {
+    "key": "mail-frame-gold",
+    "path": "/workspace/generated_images/exec-bd96cd7d-d772-458f-9ca4-80d2667b2b6a.png",
+    "runtime": "assets/painted/mail-frame-gold.png"
+  },
+  {
+    "key": "ranking-frame-gold",
+    "path": "/workspace/generated_images/exec-4c8088a1-92dc-4146-ba43-d31ee72a6a91.png",
+    "runtime": "assets/painted/ranking-frame-gold.png"
+  },
+  {
+    "key": "auto-gold",
+    "path": "/workspace/generated_images/exec-cbce77f8-7188-4060-8d80-8753accb9206.png",
+    "runtime": "assets/painted/auto-gold.png"
+  },
+  {
+    "key": "attendance-frame-gold",
+    "path": "/workspace/generated_images/exec-15de642c-43b7-4e94-b48e-1e88f72203ba.png",
+    "runtime": "assets/painted/attendance-frame-gold.png"
+  }
+]

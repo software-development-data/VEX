@@ -1,0 +1,4 @@
+import{interactFarmPlot}from'./farming.js';
+import{harvestDevilTree,ensureFarmSystems}from'./farmSystems.js';
+export function gardenerStatus(s){const f=ensureFarmSystems(s);if((f.manualPlants||0)>=1&&f.devilTree.totalHarvests>=1)f.gardenerUnlocked=true;return{unlocked:!!f.gardenerUnlocked,planted:(f.manualPlants||0)>=1,tree:f.devilTree.totalHarvests>=1,enabled:!!f.gardenerEnabled};}
+export function tickGardener(s){const g=gardenerStatus(s);if(!g.unlocked||!g.enabled)return false;const previous=s.provinceId;s.provinceId='trangtrai';let changed=false;try{if(harvestDevilTree(s))changed=true;for(const p of s.farm.plots){if([0,2,4,6,7].includes(p.step)){if(interactFarmPlot(s,p.id,'next').ok)changed=true;}else if(p.step===1){const seed=Object.keys(s.inventory.seeds).find(k=>s.inventory.seeds[k]>0);if(seed&&interactFarmPlot(s,p.id,'next',seed).ok)changed=true;}}}finally{s.provinceId=previous;}return changed;}

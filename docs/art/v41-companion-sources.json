@@ -1,0 +1,18 @@
+{
+  "lumier/idle": "/workspace/generated_images/exec-8a46cae2-bc9d-40c1-9be4-150f472606ce.png",
+  "lumier/run-contact": "/workspace/generated_images/exec-b3b128f3-4296-43ef-88bd-00ada2d32c66.png",
+  "lumier/run-pass": "/workspace/generated_images/exec-9741dbb1-52b8-4875-aa1c-56b59d98b95e.png",
+  "lumier/punch": "/workspace/generated_images/exec-e2e015fe-1e7c-4a1e-bfa2-7ba6923ee394.png",
+  "lumier/palm-cast": "/workspace/generated_images/exec-d7a623b7-2f58-49e4-8aa4-75604dd436a3.png",
+  "lumier/jump": "/workspace/generated_images/exec-13c0b508-e0e1-43fa-bd13-a58dd146d344.png",
+  "lumier/fly": "/workspace/generated_images/exec-d97bc823-0208-4ce8-b351-db8ee2e5a7d5.png",
+  "lumier/hurt": "/workspace/generated_images/exec-70730dca-78c8-4213-8810-6f64a26ae26c.png",
+  "azur/idle": "/workspace/generated_images/exec-8d599767-f70d-46af-a0a7-d07552475aba.png",
+  "azur/run-contact": "/workspace/generated_images/exec-377c63de-55dc-40d7-8cc5-679faca0e23b.png",
+  "azur/run-pass": "/workspace/generated_images/exec-f9a3e310-1868-4c52-bf8f-75e8aae6d6d7.png",
+  "azur/punch": "/workspace/generated_images/exec-52a0a6d7-c5fe-4c67-8d1c-07cafc9898c2.png",
+  "azur/palm-cast": "/workspace/generated_images/exec-18f9e020-54da-44ee-945e-405aaefe521f.png",
+  "azur/jump": "/workspace/generated_images/exec-eb4d0e3e-df9e-407e-9d07-e35519e705bb.png",
+  "azur/fly": "/workspace/generated_images/exec-cf797c13-df04-440d-ba9f-7b4e14dcd6ff.png",
+  "azur/hurt": "/workspace/generated_images/exec-1e63e0e7-0dde-4a14-8ed9-59d97d6326be.png"
+}

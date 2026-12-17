@@ -1,0 +1,33 @@
+import {equipBestGear,gearName,GEAR_COLORS} from './equipmentSystem.js';
+import {HERBS} from './data/items.js';
+import {equipHeroGear,unequipHeroGear,consumeXpScroll} from './lootEconomy.js';
+import {useRecoveryItem} from './itemActions.js';
+import {saveState,recalcVitality,addLog} from './state.js';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function renderInventory68(ui,body,s,world){
+ const root=document.createElement('section');root.className='inventory68 hero-bag';
+ const refresh=message=>{if(message)addLog(s,message);recalcVitality(s,false);saveState(s);ui.renderModal(s,world);};
+ const items=[];const add=(name,image,count,group,attrs='',desc='',color='')=>items.push({name,image,count,group,attrs,desc,color});
+ for(const g of s.gearBag)add(gearName(g),'equip-'+g.slot+'.png',1,'gear',`data-equip-hero="${g.uid}"`,'Trang bị trong túi · Chọn để mặc hoặc vứt bỏ',GEAR_COLORS[g.rarity]);
+ add('Bình HP','loot-hp.png',s.inventory.potionsHp,'recovery','data-use-potion="Hp"','Hồi 50% HP. Có thể gán vào ô dùng nhanh.');
+ add('Bình MP','loot-mp.png',s.inventory.potionsMp,'recovery','data-use-potion="Mp"','Hồi 50% MP. Có thể gán vào ô dùng nhanh.');
+ add('Cuộn EXP','item-xp-scroll.png',s.inventory.xpScrolls,'recovery','id="use-xp-scroll"','Tăng 25% kinh nghiệm trong 15 phút.');
+ for(const [lv,n]of Object.entries(s.inventory.devilFruit||{}))if(n>0)add('Quả quỷ Lv.'+lv,'devil-fruit.png',n,'recovery',`data-fruit="${lv}"`,'Hồi '+(Number(lv)*10)+'% HP và MP.');
+ add('Đá cường hóa Lv.1','loot-xp.png',s.inventory.stones,'material','','Dùng tại Lò rèn; ghép 3 viên để lên cấp đá.');
+ for(const[lv,n]of Object.entries(s.inventory.stoneTiers||{}))if(n>0)add('Đá cường hóa Lv.'+lv,'loot-xp.png',n,'material','','Đá cấp cao tăng cơ hội cường hóa thành công.');
+ for(const[id,n]of Object.entries(s.inventory.herbs||{}))if(n>0)add(HERBS[id]?.name||id,'item-herbs.png',n,'material','','Linh thảo thu hoạch từ nông trại.');
+ for(const[id,n]of Object.entries(s.inventory.seeds||{}))if(n>0)add('Hạt '+(HERBS[id]?.name||id),'item-seeds.png',n,'material','','Dùng gieo trồng tại Trang Trại.');
+ const filter=['all','gear','recovery','material'].includes(ui.bagFilter68)?ui.bagFilter68:'all';
+ root.innerHTML=`<header class="inventory68-head"><div><small>KHO VẬT PHẨM</small><h3>Hành trang</h3><p>${s.gearBag.length} trang bị · ${s.gold.toLocaleString()} vàng</p></div>${ui.activeModal==='inventory'?'<button class="btn-sm" id="bag-open-equipment68">Trang bị</button>':''}<button class="btn-sm primary" id="bag-quick-equip62">Mặc nhanh</button></header><nav class="inventory68-tabs" aria-label="Lọc hành trang">${[['all','Tất cả'],['gear','Trang bị'],['recovery','Hồi phục'],['material','Nguyên liệu']].map(([id,label])=>`<button class="btn-chip ${id===filter?'active':''}" data-bag-filter="${id}">${label}</button>`).join('')}</nav><div class="inventory68-layout"><div><div class="inventory68-grid">${items.filter(x=>filter==='all'||filter===x.group).map((x,i)=>`<button class="inventory68-item" ${x.attrs} data-bag-inspect="${items.indexOf(x)}" title="${esc(x.name+' · '+x.desc)}" ${x.color?`style="--rarity:${x.color}"`:''}><img src="assets/painted/${x.image}" alt=""><span>${esc(x.name)}</span><b>×${x.count||0}</b></button>`).join('')||'<p class="inventory68-empty">Chưa có vật phẩm thuộc nhóm này.</p>'}</div><h4>Trang bị đang mặc</h4><div class="inventory68-worn">${Object.values(s.wornGear).map(g=>`<button class="btn-sm" data-unequip-hero="${g.slot}"><img src="assets/painted/equip-${g.slot}.png" alt="">${esc(gearName(g))}<small>Chọn để tháo</small></button>`).join('')||'<p>Chưa mặc trang bị nhặt được.</p>'}</div></div><aside class="inventory68-detail"><img id="bag-detail-image68" src="assets/painted/ui68-chest.png" alt=""><h4 id="bag-detail-title68">Thông tin vật phẩm</h4><p id="bag-detail-text68">Trỏ hoặc chọn một ô để xem. Bình và quả có thể kéo vào ô dùng nhanh; trang bị có thể kéo vào nhân vật.</p><small>${(s.xpBoostUntil||0)>Date.now()?'EXP +25% còn '+Math.ceil((s.xpBoostUntil-Date.now())/60000)+' phút':'Chưa dùng cuộn tăng EXP'}</small></aside></div>`;
+ body.append(root);
+ root.querySelectorAll('[data-bag-filter]').forEach(b=>b.onclick=()=>{ui.bagFilter68=b.dataset.bagFilter;ui.renderModal(s,world);});
+ const inspect=b=>{const x=items[Number(b.dataset.bagInspect)];if(!x)return;root.querySelector('#bag-detail-image68').src='assets/painted/'+x.image;root.querySelector('#bag-detail-title68').textContent=x.name;root.querySelector('#bag-detail-text68').textContent=x.desc+' · Số lượng '+(x.count||0);};
+ root.querySelectorAll('[data-bag-inspect]').forEach(b=>{b.onmouseenter=()=>inspect(b);b.onfocus=()=>inspect(b);if(!b.matches('[data-equip-hero],[data-use-potion],[data-fruit],#use-xp-scroll'))b.onclick=()=>inspect(b);});
+ root.querySelector('#bag-open-equipment68')?.addEventListener('click',()=>ui.openModal('equipment',s,world));
+ root.querySelector('#bag-quick-equip62').onclick=()=>refresh('Đã mặc nhanh '+equipBestGear(s)+' món.');
+ root.querySelectorAll('[data-use-potion]').forEach(b=>b.onclick=()=>{if(useRecoveryItem(s,'potions'+b.dataset.usePotion))refresh();});
+ root.querySelector('#use-xp-scroll')?.addEventListener('click',()=>refresh(consumeXpScroll(s)?'Đã dùng cuộn EXP.':'Chưa có cuộn EXP.'));
+ root.querySelectorAll('[data-fruit]').forEach(b=>b.onclick=()=>{if(useRecoveryItem(s,'fruit:'+b.dataset.fruit))refresh();});
+ root.querySelectorAll('[data-equip-hero]').forEach(b=>b.onclick=()=>{equipHeroGear(s,b.dataset.equipHero);refresh();});
+ root.querySelectorAll('[data-unequip-hero]').forEach(b=>b.onclick=()=>{unequipHeroGear(s,b.dataset.unequipHero);refresh();});
+}

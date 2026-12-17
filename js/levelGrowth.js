@@ -1,0 +1,3 @@
+export const GROWTH_KEYS=['STR','AGI','VIT','INT','SPI'];
+export function companionAutoStats(d,profile='ifrit'){d.autoStats??={STR:0,AGI:0,VIT:0,INT:0,SPI:0};for(const k of GROWTH_KEYS)d.autoStats[k]??=0;d.autoAllocatedLevel??=1;for(const k of GROWTH_KEYS)d.autoStats[k]=Math.min(99,d.autoStats[k]);const order=profile==='zegion'?['STR','STR','VIT','AGI','SPI']:['INT','INT','SPI','VIT','AGI'];while(d.autoAllocatedLevel<d.level){for(const k of order){const target=d.autoStats[k]<99?k:GROWTH_KEYS.find(key=>d.autoStats[key]<99);if(target)d.autoStats[target]++;else d.autoReserve=(d.autoReserve||0)+1;}d.autoAllocatedLevel++;}return d.autoStats;}
+export function heroGrowth(level){return Math.max(0,Math.floor(level||1)-1);}

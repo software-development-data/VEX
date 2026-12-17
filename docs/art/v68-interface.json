@@ -1,0 +1,14 @@
+{
+  "source": "/workspace/generated_images/exec-653ce78a-a416-4cf9-89a9-16bf8a6440f8.png",
+  "reference": "assets/painted/control-attack.png",
+  "components": [
+    "panel",
+    "slot",
+    "tab",
+    "tab-active",
+    "mail",
+    "chest",
+    "close",
+    "impact"
+  ]
+}

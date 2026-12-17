@@ -1,0 +1,982 @@
+[
+  {
+    "kind": "farm",
+    "index": 0,
+    "atlas": "farm-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/farm-0.png",
+    "bounds": [
+      17,
+      215,
+      366,
+      359
+    ]
+  },
+  {
+    "kind": "farm",
+    "index": 1,
+    "atlas": "farm-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/farm-1.png",
+    "bounds": [
+      16,
+      215,
+      366,
+      359
+    ]
+  },
+  {
+    "kind": "farm",
+    "index": 2,
+    "atlas": "farm-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/farm-2.png",
+    "bounds": [
+      17,
+      153,
+      366,
+      359
+    ]
+  },
+  {
+    "kind": "farm",
+    "index": 3,
+    "atlas": "farm-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/farm-3.png",
+    "bounds": [
+      17,
+      72,
+      366,
+      359
+    ]
+  },
+  {
+    "kind": "farm",
+    "index": 4,
+    "atlas": "farm-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/farm-4.png",
+    "bounds": [
+      17,
+      72,
+      366,
+      359
+    ]
+  },
+  {
+    "kind": "farm",
+    "index": 5,
+    "atlas": "farm-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/farm-5.png",
+    "bounds": [
+      17,
+      35,
+      366,
+      359
+    ]
+  },
+  {
+    "kind": "farm",
+    "index": 6,
+    "atlas": "farm-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/farm-6.png",
+    "bounds": [
+      17,
+      16,
+      366,
+      359
+    ]
+  },
+  {
+    "kind": "farm",
+    "index": 7,
+    "atlas": "farm-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/farm-7.png",
+    "bounds": [
+      17,
+      87,
+      366,
+      359
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 0,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-0.png",
+    "bounds": [
+      80,
+      53,
+      307,
+      332
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 1,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-1.png",
+    "bounds": [
+      97,
+      44,
+      289,
+      331
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 2,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-2.png",
+    "bounds": [
+      76,
+      50,
+      310,
+      324
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 3,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-3.png",
+    "bounds": [
+      78,
+      56,
+      319,
+      324
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 4,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-4.png",
+    "bounds": [
+      78,
+      63,
+      315,
+      326
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 5,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-5.png",
+    "bounds": [
+      71,
+      55,
+      317,
+      334
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 6,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-6.png",
+    "bounds": [
+      65,
+      57,
+      307,
+      330
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 7,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-7.png",
+    "bounds": [
+      67,
+      54,
+      306,
+      330
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 8,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-8.png",
+    "bounds": [
+      40,
+      12,
+      345,
+      372
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 9,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-9.png",
+    "bounds": [
+      40,
+      12,
+      345,
+      372
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 10,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-10.png",
+    "bounds": [
+      40,
+      12,
+      345,
+      372
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 11,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-11.png",
+    "bounds": [
+      40,
+      12,
+      345,
+      372
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 12,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-12.png",
+    "bounds": [
+      30,
+      12,
+      354,
+      344
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 13,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-13.png",
+    "bounds": [
+      30,
+      12,
+      354,
+      344
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 14,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-14.png",
+    "bounds": [
+      30,
+      12,
+      353,
+      344
+    ]
+  },
+  {
+    "kind": "worldfx",
+    "index": 15,
+    "atlas": "world-effects-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/worldfx-15.png",
+    "bounds": [
+      30,
+      12,
+      354,
+      344
+    ]
+  },
+  {
+    "kind": "waterfall",
+    "index": 0,
+    "atlas": "waterfall-atlas",
+    "cell": 256,
+    "source": "/workspace/style-references/waterfall-0.png",
+    "bounds": [
+      35,
+      24,
+      214,
+      248
+    ]
+  },
+  {
+    "kind": "waterfall",
+    "index": 1,
+    "atlas": "waterfall-atlas",
+    "cell": 256,
+    "source": "/workspace/style-references/waterfall-1.png",
+    "bounds": [
+      40,
+      23,
+      218,
+      248
+    ]
+  },
+  {
+    "kind": "waterfall",
+    "index": 2,
+    "atlas": "waterfall-atlas",
+    "cell": 256,
+    "source": "/workspace/style-references/waterfall-2.png",
+    "bounds": [
+      50,
+      23,
+      207,
+      248
+    ]
+  },
+  {
+    "kind": "waterfall",
+    "index": 3,
+    "atlas": "waterfall-atlas",
+    "cell": 256,
+    "source": "/workspace/style-references/waterfall-3.png",
+    "bounds": [
+      68,
+      24,
+      185,
+      248
+    ]
+  },
+  {
+    "kind": "waterfall",
+    "index": 4,
+    "atlas": "waterfall-atlas",
+    "cell": 256,
+    "source": "/workspace/style-references/waterfall-4.png",
+    "bounds": [
+      16,
+      25,
+      210,
+      248
+    ]
+  },
+  {
+    "kind": "waterfall",
+    "index": 5,
+    "atlas": "waterfall-atlas",
+    "cell": 256,
+    "source": "/workspace/style-references/waterfall-5.png",
+    "bounds": [
+      37,
+      24,
+      215,
+      248
+    ]
+  },
+  {
+    "kind": "waterfall",
+    "index": 6,
+    "atlas": "waterfall-atlas",
+    "cell": 256,
+    "source": "/workspace/style-references/waterfall-6.png",
+    "bounds": [
+      36,
+      24,
+      210,
+      248
+    ]
+  },
+  {
+    "kind": "waterfall",
+    "index": 7,
+    "atlas": "waterfall-atlas",
+    "cell": 256,
+    "source": "/workspace/style-references/waterfall-7.png",
+    "bounds": [
+      78,
+      25,
+      178,
+      244
+    ]
+  },
+  {
+    "kind": "creature",
+    "index": 0,
+    "atlas": "creatures-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/creature-0.png",
+    "bounds": [
+      116,
+      226,
+      262,
+      360
+    ]
+  },
+  {
+    "kind": "creature",
+    "index": 1,
+    "atlas": "creatures-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/creature-1.png",
+    "bounds": [
+      91,
+      246,
+      253,
+      360
+    ]
+  },
+  {
+    "kind": "creature",
+    "index": 2,
+    "atlas": "creatures-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/creature-2.png",
+    "bounds": [
+      98,
+      249,
+      257,
+      360
+    ]
+  },
+  {
+    "kind": "creature",
+    "index": 3,
+    "atlas": "creatures-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/creature-3.png",
+    "bounds": [
+      72,
+      274,
+      246,
+      360
+    ]
+  },
+  {
+    "kind": "creature",
+    "index": 4,
+    "atlas": "creatures-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/creature-4.png",
+    "bounds": [
+      143,
+      280,
+      248,
+      359
+    ]
+  },
+  {
+    "kind": "creature",
+    "index": 5,
+    "atlas": "creatures-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/creature-5.png",
+    "bounds": [
+      145,
+      293,
+      254,
+      360
+    ]
+  },
+  {
+    "kind": "creature",
+    "index": 6,
+    "atlas": "creatures-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/creature-6.png",
+    "bounds": [
+      179,
+      265,
+      349,
+      360
+    ]
+  },
+  {
+    "kind": "creature",
+    "index": 7,
+    "atlas": "creatures-atlas",
+    "cell": 384,
+    "source": "/workspace/style-references/creature-7.png",
+    "bounds": [
+      138,
+      298,
+      251,
+      360
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 0,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-0.png",
+    "bounds": [
+      98,
+      158,
+      543,
+      431
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 1,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-1.png",
+    "bounds": [
+      102,
+      142,
+      533,
+      446
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 2,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-2.png",
+    "bounds": [
+      116,
+      143,
+      541,
+      439
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 3,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-3.png",
+    "bounds": [
+      91,
+      164,
+      544,
+      437
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 4,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-4.png",
+    "bounds": [
+      79,
+      106,
+      459,
+      439
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 5,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-5.png",
+    "bounds": [
+      55,
+      156,
+      466,
+      437
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 6,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-6.png",
+    "bounds": [
+      81,
+      238,
+      478,
+      458
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 7,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-7.png",
+    "bounds": [
+      48,
+      197,
+      465,
+      439
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 8,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-8.png",
+    "bounds": [
+      65,
+      193,
+      493,
+      509
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 9,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-9.png",
+    "bounds": [
+      37,
+      195,
+      496,
+      447
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 10,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-10.png",
+    "bounds": [
+      36,
+      193,
+      492,
+      449
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 11,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-11.png",
+    "bounds": [
+      40,
+      191,
+      491,
+      417
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 12,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-12.png",
+    "bounds": [
+      94,
+      193,
+      546,
+      553
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 13,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-13.png",
+    "bounds": [
+      67,
+      216,
+      540,
+      551
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 14,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-14.png",
+    "bounds": [
+      72,
+      229,
+      543,
+      447
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 15,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-15.png",
+    "bounds": [
+      76,
+      197,
+      540,
+      556
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 16,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-16.png",
+    "bounds": [
+      26,
+      105,
+      480,
+      436
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 17,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-17.png",
+    "bounds": [
+      25,
+      107,
+      479,
+      437
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 18,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-18.png",
+    "bounds": [
+      48,
+      170,
+      475,
+      437
+    ]
+  },
+  {
+    "kind": "mountflight",
+    "index": 19,
+    "atlas": "mount-flight-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/mountflight-19.png",
+    "bounds": [
+      31,
+      104,
+      478,
+      424
+    ]
+  },
+  {
+    "kind": "lionrun",
+    "index": 0,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-0.png",
+    "bounds": [
+      48,
+      107,
+      547,
+      515
+    ]
+  },
+  {
+    "kind": "lionrun",
+    "index": 1,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-1.png",
+    "bounds": [
+      44,
+      113,
+      543,
+      505
+    ]
+  },
+  {
+    "kind": "lionrun",
+    "index": 2,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-2.png",
+    "bounds": [
+      40,
+      111,
+      539,
+      504
+    ]
+  },
+  {
+    "kind": "lionrun",
+    "index": 3,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-3.png",
+    "bounds": [
+      40,
+      111,
+      538,
+      481
+    ]
+  },
+  {
+    "kind": "lionrun",
+    "index": 4,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-4.png",
+    "bounds": [
+      52,
+      108,
+      554,
+      507
+    ]
+  },
+  {
+    "kind": "lionrun",
+    "index": 5,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-5.png",
+    "bounds": [
+      65,
+      117,
+      565,
+      505
+    ]
+  },
+  {
+    "kind": "lionrun",
+    "index": 6,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-6.png",
+    "bounds": [
+      41,
+      109,
+      548,
+      508
+    ]
+  },
+  {
+    "kind": "lionrun",
+    "index": 7,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-7.png",
+    "bounds": [
+      60,
+      116,
+      556,
+      491
+    ]
+  },
+  {
+    "kind": "cat",
+    "index": 0,
+    "atlas": null,
+    "cell": [
+      384,
+      384
+    ],
+    "source": "/workspace/style-references/cat.png",
+    "bounds": [
+      142,
+      260,
+      241,
+      359
+    ]
+  },
+  {
+    "kind": "mount-su_tu",
+    "index": 0,
+    "atlas": null,
+    "cell": [
+      512,
+      512
+    ],
+    "source": "/workspace/style-references/mount-su_tu.png",
+    "bounds": [
+      6,
+      34,
+      499,
+      457
+    ]
+  },
+  {
+    "kind": "mount-dai_bang",
+    "index": 0,
+    "atlas": null,
+    "cell": [
+      512,
+      512
+    ],
+    "source": "/workspace/style-references/mount-dai_bang.png",
+    "bounds": [
+      6,
+      44,
+      505,
+      437
+    ]
+  },
+  {
+    "kind": "mount-ca_map",
+    "index": 0,
+    "atlas": null,
+    "cell": [
+      512,
+      512
+    ],
+    "source": "/workspace/style-references/mount-ca_map.png",
+    "bounds": [
+      8,
+      113,
+      507,
+      393
+    ]
+  },
+  {
+    "kind": "mount-ca_voi",
+    "index": 0,
+    "atlas": null,
+    "cell": [
+      512,
+      512
+    ],
+    "source": "/workspace/style-references/mount-ca_voi.png",
+    "bounds": [
+      5,
+      91,
+      505,
+      442
+    ]
+  },
+  {
+    "kind": "mount-rong_xanh",
+    "index": 0,
+    "atlas": null,
+    "cell": [
+      512,
+      512
+    ],
+    "source": "/workspace/style-references/mount-rong_xanh.png",
+    "bounds": [
+      5,
+      13,
+      505,
+      486
+    ]
+  }
+]

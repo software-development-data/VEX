@@ -1,0 +1,1 @@
+export default {"su_tu": {"seat": [225, 181], "floor": 459}, "dai_bang": {"seat": [323, 186], "floor": 439}, "ca_map": {"seat": [297, 184], "floor": 395}, "ca_voi": {"seat": [235, 203], "floor": 444}, "rong_xanh": {"seat": [308, 195], "floor": 488}};

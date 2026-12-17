@@ -1,0 +1,241 @@
+{
+  "sources": [
+    "/workspace/generated_images/exec-baf744a9-fc0a-40ff-9657-b2f010468f57.png",
+    "/workspace/generated_images/exec-8ef45c20-bf00-4016-abf9-03f5ddbf29b6.png",
+    "/workspace/generated_images/exec-a163ba83-a1ce-4b8d-a80e-7cdb8349cb0a.png"
+  ],
+  "geometry": {
+    "baby69-ifrit-idle": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 281
+    },
+    "baby69-ifrit-run1": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 273
+    },
+    "baby69-ifrit-run2": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 269
+    },
+    "baby69-ifrit-punch": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 273
+    },
+    "baby69-zegion-idle": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 311
+    },
+    "baby69-zegion-run1": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 290
+    },
+    "baby69-zegion-run2": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 286
+    },
+    "baby69-zegion-punch": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 290
+    },
+    "baby69-lumier-idle": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 294
+    },
+    "baby69-lumier-run1": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 285
+    },
+    "baby69-lumier-run2": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 282
+    },
+    "baby69-lumier-punch": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 290
+    },
+    "baby69-azur-idle": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 301
+    },
+    "baby69-azur-run1": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 291
+    },
+    "baby69-azur-run2": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 292
+    },
+    "baby69-azur-punch": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 298
+    },
+    "rank69-level-1": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 315
+    },
+    "rank69-level-2": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 282
+    },
+    "rank69-level-3": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 287
+    },
+    "rank69-disciple-1": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 322
+    },
+    "rank69-disciple-2": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 280
+    },
+    "rank69-disciple-3": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 286
+    },
+    "rank69-gold-1": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 283
+    },
+    "rank69-gold-2": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 283
+    },
+    "rank69-gold-3": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 284
+    },
+    "flight69-slime-takeoff": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 284
+    },
+    "flight69-slime-flight": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 360
+    },
+    "flight69-slime-cast": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 351
+    },
+    "flight69-slime-descend": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 341
+    },
+    "flight69-demon-takeoff": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 278
+    },
+    "flight69-demon-flight": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 360
+    },
+    "flight69-demon-cast": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 360
+    },
+    "flight69-demon-descend": {
+      "pivot": [
+        192,
+        384
+      ],
+      "height": 347
+    }
+  },
+  "rank_repaired_source": "/workspace/generated_images/exec-f1fd174a-7832-419e-aa08-f89a6b69a2f9.png"
+}

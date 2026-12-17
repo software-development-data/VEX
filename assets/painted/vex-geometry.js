@@ -1,0 +1,1 @@
+export default {"vex": {"columns": 4, "count": 12, "cell": [640, 512], "pivot": [300, 470], "worldScale": 5}, "super-vex-move": {"columns": 4, "count": 8, "cell": [768, 768], "pivot": [400, 700], "worldScale": 5}, "super-vex-attack": {"columns": 2, "count": 4, "cell": [1920, 768], "pivot": [400, 700], "worldScale": 5}};

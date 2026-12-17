@@ -1,0 +1,12 @@
+{
+  "roundBase": {
+    "source": "/workspace/generated_images/exec-88eccc37-9f79-4b39-8036-1711caea738e.png",
+    "runtime": "assets/painted/round-base-v59.png"
+  },
+  "target": {
+    "reference": "/workspace/generated_images/exec-697ebe07-9d5e-4ea3-b203-9ed3183115cc.png",
+    "source": "/workspace/generated_images/exec-d075e72b-2490-48d2-8449-b2f73b231c29.png",
+    "runtime": "assets/painted/target-v59.png",
+    "edit": "Remove only the arrowhead; preserve the user-selected original design."
+  }
+}

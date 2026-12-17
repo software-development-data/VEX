@@ -1,0 +1,75 @@
+{
+  "dragon": {
+    "cell": 768,
+    "columns": 4,
+    "count": 12,
+    "pivot": [
+      384,
+      700
+    ],
+    "worldScale": 4.5,
+    "source": "exec-0a328d65-b84d-41a1-86f0-b7989f5c7e3d.png",
+    "sha256": "67f18813c8025bde0e1c5100fb9674aaff0ed814f906d26c349e69de00391cf4",
+    "mouth": [
+      556,
+      403
+    ]
+  },
+  "disciple-female": {
+    "cell": 480,
+    "columns": 4,
+    "count": 12,
+    "pivot": [
+      224,
+      392
+    ],
+    "worldScale": 4.5,
+    "source": "exec-3cdf1a53-0545-4c78-b0a9-d1edb483c784.png",
+    "sha256": "4ed918aac3c4c1b4a51ceb892e118ce959d109677ec2ba7b0d9b7ed1e7354832"
+  },
+  "disciple-rage": {
+    "cell": 480,
+    "columns": 4,
+    "count": 12,
+    "pivot": [
+      224,
+      392
+    ],
+    "worldScale": 4.5,
+    "source": "exec-1930279a-309d-4d46-b1ed-e7fbb0ac27fe.png",
+    "sha256": "38c5171d079e785ea3bba362a2989b2aa83911942dcd607ddb7d171bf4180d8a"
+  },
+  "zegion": {
+    "cell": 480,
+    "columns": 4,
+    "count": 16,
+    "pivot": [
+      224,
+      392
+    ],
+    "worldScale": 4.5,
+    "source": "exec-7a8d49a5-c4d6-4d8b-8484-9f4968964cc1.png"
+  },
+  "ifrit-dragon": {
+    "cell": 640,
+    "columns": 4,
+    "count": 12,
+    "pivot": [
+      320,
+      590
+    ],
+    "worldScale": 4.5,
+    "source": "exec-31dc5a2d-c5e3-466e-ac1a-ba8076ca86ff.png"
+  },
+  "zegion-beetle": {
+    "cell": 640,
+    "columns": 4,
+    "count": 12,
+    "pivot": [
+      320,
+      590
+    ],
+    "worldScale": 4.5,
+    "source": "exec-f1f25e56-8297-43d5-b5a5-beff1251d763.png"
+  }
+}

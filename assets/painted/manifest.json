@@ -1,0 +1,150 @@
+{
+  "version": 3,
+  "style": "user-referenced anime cel shading",
+  "worldScale": 4.5,
+  "hero": {
+    "cell": 480,
+    "columns": 6,
+    "count": 36,
+    "pivot": [
+      224,
+      392
+    ],
+    "releaseHand": [
+      322,
+      159
+    ],
+    "frames": [
+      "hero-01.png",
+      "hero-02.png",
+      "hero-03.png",
+      "hero-04.png",
+      "hero-05.png",
+      "hero-06.png",
+      "hero-07.png",
+      "hero-08.png",
+      "hero-09.png",
+      "hero-10.png",
+      "hero-11.png",
+      "hero-12.png",
+      "hero-13.png",
+      "hero-14.png",
+      "hero-15.png",
+      "hero-16.png",
+      "hero-17.png",
+      "hero-18.png",
+      "hero-19.png",
+      "hero-20.png",
+      "hero-21.png",
+      "hero-22.png",
+      "hero-23.png",
+      "hero-24.png",
+      "hero-25.png",
+      "hero-26.png",
+      "hero-27.png",
+      "hero-28.png",
+      "hero-29.png",
+      "hero-30.png",
+      "hero-31.png",
+      "hero-32.png",
+      "hero-33.png",
+      "hero-34.png",
+      "hero-35.png",
+      "hero-36.png"
+    ]
+  },
+  "riding": {
+    "cell": 512,
+    "columns": 4,
+    "count": 12,
+    "pivot": [
+      256,
+      440
+    ],
+    "hipWorld": [
+      0,
+      -21
+    ],
+    "releaseHand": [
+      340,
+      272
+    ],
+    "authoredCastKeys": 4,
+    "timelineSourceIndices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      7
+    ],
+    "source": "exec-995b8239-985e-46e7-9877-01dbbb1ace56.png"
+  },
+  "creatures": {
+    "cell": 384,
+    "columns": 4,
+    "count": 8,
+    "pivot": [
+      192,
+      360
+    ]
+  },
+  "sources": {
+    "idle": {
+      "file": "exec-b9a8d065-ac93-4e73-a3d7-34c31fc9c006.png",
+      "sha256": "000ee5ce1ee20b9bc366166e8848c3862f3b87b3fa012c45f4f275f709b58aa8"
+    },
+    "run": {
+      "file": "exec-e4c37c62-ff34-46e7-b8f5-05bcc9e97b18.png",
+      "sha256": "b03ff74d4854a060d75826e46beb4a7cb984978ffd57ad2dec3d52fc49df685f"
+    },
+    "actions": {
+      "file": "exec-7dbcbb07-80c3-4eba-b441-4945edf7010c.png",
+      "sha256": "cb52dd846b66a61bba643a9621dbfe93e5e405d29537eeab9a62bb180b2d698a"
+    },
+    "mounted": {
+      "file": "exec-d97788e2-4ae5-4a42-8d99-e75b65c3523b.png",
+      "sha256": "37b82460a85a10ba71bf1105b79328fcd8ecb5043a100e1943f28fc66a52f826"
+    }
+  },
+  "run": {
+    "count": 24,
+    "cell": 480,
+    "columns": 6,
+    "pivot": [
+      224,
+      392
+    ],
+    "strideWorld": 48,
+    "source": "exec-e4c37c62-ff34-46e7-b8f5-05bcc9e97b18.png"
+  },
+  "character": "blond-anime-hero",
+  "cast": {
+    "cell": 480,
+    "columns": 6,
+    "pivot": [
+      224,
+      392
+    ],
+    "releaseHands": {
+      "fireball": [
+        321,
+        157
+      ],
+      "icelance": [
+        322,
+        157
+      ],
+      "lightning": [
+        320,
+        157
+      ]
+    }
+  }
+}

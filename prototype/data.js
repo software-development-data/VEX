@@ -1,0 +1,8 @@
+// Backend boundary: IDs and serializable state only. No renderer references.
+export const MAPS={
+ village:{id:'village',name:'Làng Linh Mộc',spawn:{x:205,y:290},ground:'#719b62',obstacles:[{id:'oak',x:330,y:205,w:45,h:38,type:'tree'},{id:'house',x:500,y:150,w:145,h:112,type:'house'},{id:'rock',x:300,y:430,w:65,h:36,type:'rock'},{id:'pine',x:700,y:400,w:40,h:30,type:'tree'}],portal:{x:845,y:265,w:45,h:65,target:'hill'},enemies:[{id:'frog1',type:'frog',x:530,y:390},{id:'ghost1',type:'ghost',x:730,y:280}]},
+ hill:{id:'hill',name:'Đồi Thanh Phong',spawn:{x:745,y:300},ground:'#738c6b',obstacles:[{id:'boulder',x:470,y:240,w:110,h:45,type:'rock'},{id:'willow',x:300,y:380,w:40,h:32,type:'tree'},{id:'shrine',x:625,y:410,w:100,h:75,type:'house'}],portal:{x:100,y:260,w:45,h:65,target:'village'},enemies:[{id:'frog2',type:'frog',x:460,y:390},{id:'bat1',type:'bat',x:590,y:180}]}
+};
+export const CLIPS={idle:{count:6,duration:1.8,loop:true},walk:{count:12,duration:2/3,loop:true},attack:{count:6,duration:.32,release:.13},skill:{count:6,duration:.46,release:.17},hurt:{count:3,duration:.24},die:{count:6,duration:.65}};
+export const SKILLS={fire:{cost:15,cooldown:1.2,color:'#ffc68b',damage:27},ice:{cost:22,cooldown:2.2,color:'#9cedff',damage:20}};
+export function createState(){return{mapId:'village',player:{id:'hero',x:205,y:290,hp:140,maxHp:140,mp:100,maxMp:100,speed:125,direction:'down',state:'idle',time:0,academy:'hoa',mounted:false,actionId:0},disciple:{id:'disciple',x:168,y:312,direction:'down',state:'idle',time:0,hp:100},potions:3,cooldowns:{fire:0,ice:0},effects:[],projectiles:[],texts:[],enemies:[],clock:0,portalLock:0,shake:0,kills:0};}

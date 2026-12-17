@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import{provincePlatforms,MONOLITH_Y,GROUND_Y,PLATFORMS,WorldManager}from'../js/world.js';
+test('waystone is grounded and its column is clear in Hanoi',()=>{assert.equal(MONOLITH_Y,GROUND_Y);assert.ok(!provincePlatforms('hanoi').some(p=>p.x<=960&&p.x+p.w>=960));});
+test('provinces select distinct surfaces and Da Nang dragon has landing segments',()=>{assert.ok(provincePlatforms('ninhbinh').every(p=>p.style==='cave'));assert.ok(provincePlatforms('hue').every(p=>p.style==='citadel'));const bridge=provincePlatforms('danang').filter(p=>p.style==='bridge');assert.equal(bridge.length,181);assert.equal(bridge.filter(p=>p.visual).length,1);assert.ok(bridge.every(p=>p.y<GROUND_Y));});
+test('loading maps updates the shared collision array without replacing its identity',()=>{const reference=PLATFORMS,w=new WorldManager();w.loadProvince('hue');assert.equal(PLATFORMS,reference);assert.ok(PLATFORMS.every(p=>p.style==='citadel'));w.loadProvince('hanoi');assert.equal(PLATFORMS[0].x,1120);});

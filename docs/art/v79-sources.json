@@ -1,0 +1,12 @@
+{
+  "source": "/workspace/generated_images/exec-f64ae123-dbdd-4f05-a6df-ea79f40e6f39.png",
+  "assets": [
+    "status79",
+    "quest79",
+    "bar79-track",
+    "bar79-hp",
+    "bar79-mp",
+    "bar79-rim"
+  ],
+  "extraction": "Cell crops and largest opaque component bounds plus transparent padding; no repainting."
+}

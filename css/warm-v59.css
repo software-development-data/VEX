@@ -1,0 +1,122 @@
+/* Warm gold/charcoal control states. Painted glyphs remain race-specific. */
+#hud-overlay .skills-dock :is(#skill-btn-fireball,#skill-btn-dash,#skill-btn-icelance,#skill-btn-lightning,#skill-btn-clones){background:transparent url('../assets/painted/round-base-v59.png') center/100% 100% no-repeat!important;border:0!important;border-radius:50%!important}
+#hud-overlay .skills-dock .sk-btn:has(.round-skill-art)::after{display:none!important}
+#hud-overlay .skills-dock .sk-btn .round-skill-art{padding:12px!important;background:none!important;box-sizing:border-box;clip-path:none!important;mask:none!important}
+#hud-overlay .skills-dock .sk-btn,#hud-overlay #btn-auto-fight,#hud-overlay #btn-change-target,#joystick-base{-webkit-tap-highlight-color:transparent;outline:none}
+#hud-overlay .skills-dock .sk-btn:focus-visible,#hud-overlay #btn-auto-fight:focus-visible,#hud-overlay #btn-change-target:focus-visible{outline:2px solid #ffe096;outline-offset:3px}
+#hud-overlay .skills-dock .sk-cd{background:radial-gradient(circle,#412508d9,#130b05d9)!important;border:1px solid #d9a74666!important;color:#ffedba!important;backdrop-filter:none!important;box-shadow:none!important;inset:10px!important;border-radius:50%!important}
+#hud-overlay .skills-dock #skill-btn-basic .sk-cd{inset:12px!important}
+#hud-overlay .skills-dock :is(#skill-btn-meteor,#skill-btn-blackhole,#skill-btn-awaken) .sk-cd{border-radius:5px!important;inset:5px!important}
+#hud-overlay .skills-dock .aura-active{outline:1px solid #ffcc63!important}
+#hud-overlay .skills-dock .sk-key,#hud-overlay .skills-dock .sk-lock,#hud-overlay .skills-dock #skill-btn-basic small{background:#24170edb!important;color:#ffe8b1!important;border-color:#b78c48!important}
+#hud-overlay .skills-dock #btn-change-target{background:none!important;border:0!important;border-radius:50%!important;width:48px!important;height:48px!important;padding:0!important;overflow:visible!important;box-shadow:none!important}
+#hud-overlay .skills-dock #btn-change-target img{display:block;width:48px;height:48px;object-fit:contain;pointer-events:none}
+#hud-overlay .skills-dock #btn-change-target small{position:absolute;top:44px;left:-4px;right:-4px;height:10px;font-size:7px!important;line-height:10px!important;color:#ffe4a0!important;text-align:center;text-shadow:0 1px 3px #000;pointer-events:none}
+#hud-overlay #joystick-base{background-color:#2a160c66!important}
+/* Remove teal fills from live panels while retaining the painted gold rims. */
+#hud-overlay .player-box,#hud-overlay .journey-panel{border-image-slice:25%!important;background:linear-gradient(140deg,#3c2819,#17110d)!important;color:#f8e5c0}
+#hud-overlay .vex-world-feed{background:#25190fe8!important;border:1px solid #b98d45!important;border-radius:8px}
+#hud-overlay .quick-menu{background:#21160ff5!important;border-color:#c29a53!important}
+#hud-overlay :is(.comp-btn,.pet-pill,.menu-tray-toggle,.curr-pill,#btn-vex-board,.q-btn){background:#302015!important;background-image:none!important;border:1px solid #b58a43!important;border-radius:7px!important;color:#f8e3b5!important}
+#game-modal .modal-window{background:#20160f!important;border-image-slice:22%!important;color:#f8e4c0}
+#game-modal .modal-head{background:#3b281a!important;border-bottom:1px solid #9d793f!important}
+#game-modal .modal-body{background:#24190f!important;color:#f4e1bd!important}
+#game-modal .modal-body :is(.stat-row,.info-pill,.pet-card,.forge-card,.mount-card,.equipment-details,.companion-stage,.reward-card,.rank-table article,.shop-item,.attendance-day,.reg-block){background:#37271a!important;border-color:#826037!important;color:#f4e1bd!important}
+#game-modal .modal-body :is(h3,h4,b,strong){color:#f9d996!important}#game-modal .modal-body small{color:#d5bd96!important}
+#game-modal .modal-body :is(button,select,input){color:#f4dfad;background-color:#2a1b10;border-color:#b78b43}
+#game-modal .companion-tabs button,#game-modal .farm-tabs button{background:#382617!important;background-image:none!important;border:1px solid #b58c48!important;border-radius:6px!important}
+#game-modal .item-action-menu,.item-action-menu{background:#291b10!important;border-color:#c69543!important}.item-action-menu button{background:#3d2918!important;color:#ffe0a3!important}
+#game-modal .community-panel>header,#game-modal .shop-item>aside{background:#281c12!important;border-color:#9c763c!important}
+.vex-auth[data-auth-mode] form{background:#281b12!important;background-image:none!important;border:18px solid transparent!important;border-image:url('../assets/painted/login-frame-gold.png') 25% stretch!important;padding:30px!important}
+.vex-auth[data-auth-mode="register"] form{border-image-source:url('../assets/painted/register-frame-gold.png')!important}.vex-auth input,.vex-auth button{background:#332319!important;color:#ffe8b9!important;border-color:#b08b4b!important}
+#screen-title .title-card{background:linear-gradient(135deg,#322418f5,#1b130ef7)!important}
+#game-modal .equipment-surface{background:#302115!important;background-image:none!important;border-radius:10px;border:1px solid #96703c}
+#game-modal :is(.equipment-slot,.companion-gear-slot,.companion-bag-grid article){background:#3a2819!important;border-image-slice:48!important;color:#f5dda9!important}
+#game-modal .modal-body :is(.btn-sm,.btn-xs,.btn-chip){background:#49321d!important;background-image:none!important;border:1px solid #ad8545!important;border-radius:6px!important;color:#ffe6ae!important}
+#game-modal .modal-body :is(.companion-stat-grid article,.companion-exp,.auto-potential,.farm-extension,.community-panel nav,.nursery-card,.chest-rows article){background-color:#302216!important;color:#eddbb9!important;border-color:#98713e!important}
+/* V60: floating glossy joystick core; no surrounding circular UI frame. */
+#hud-overlay #joystick-base{background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;isolation:isolate}
+#hud-overlay #joystick-base::after,#hud-overlay .joystick-axis{display:none!important}
+#hud-overlay #joystick-base::before{inset:0;background:radial-gradient(circle,#ffce5540 0%,#d9892220 35%,transparent 68%)!important;filter:blur(3px);opacity:.45;z-index:0;pointer-events:none}
+#hud-overlay #joystick-thumb{flex-shrink:0;width:50%!important;height:50%!important;min-width:44px;min-height:44px;max-width:76px;max-height:76px;border:0!important;border-radius:50%!important;background:radial-gradient(ellipse at 30% 23%,#fff7d8 0%,#ffe4a4 8%,#edb44f 26%,#b66b24 55%,#643213 79%,#29150c 100%)!important;background-image:radial-gradient(ellipse at 30% 23%,#fff7d8 0%,#ffe4a4 8%,#edb44f 26%,#b66b24 55%,#643213 79%,#29150c 100%)!important;box-shadow:inset -5px -7px 12px #180b0780,inset 3px 3px 7px #fff0bd99,0 7px 13px #150a0780,0 0 12px #edb14933!important;position:relative;z-index:2}
+#hud-overlay #joystick-thumb::after{content:'';position:absolute;left:19%;top:12%;width:37%;height:21%;border-radius:50%;background:linear-gradient(165deg,#fffdf2ce,#fff4d800);transform:rotate(-25deg);filter:blur(.5px);pointer-events:none}
+/* Keep Auto and target selection together above the combat arc. */
+#hud-overlay .skills-dock #btn-auto-fight{top:-48px!important;right:0!important;width:34px!important;height:41px!important}
+#hud-overlay .skills-dock #btn-change-target{left:auto!important;right:44px!important;top:-48px!important;width:42px!important;height:42px!important}
+#hud-overlay .skills-dock #btn-change-target img{width:42px!important;height:42px!important}#hud-overlay .skills-dock #btn-change-target small{top:39px!important}
+#hud-overlay .skills-dock .dock-top-actions{right:100px!important}#hud-overlay .skills-dock .custom-item-slots{right:100px!important}
+@media(max-height:480px) and (min-width:601px){#hud-overlay .skills-dock #btn-auto-fight{right:90px!important}#hud-overlay .skills-dock #btn-change-target{right:134px!important}#hud-overlay .skills-dock .dock-top-actions{right:190px!important}#hud-overlay .skills-dock .custom-item-slots{right:190px!important}}
+/* Reference arc: five round abilities hug above, left and below-left of punch. */
+#hud-overlay .skills-dock{height:280px!important}
+#hud-overlay .skills-dock #skill-btn-basic{left:260px!important;top:150px!important}
+#hud-overlay #skill-btn-fireball{left:180px!important;top:216px!important}
+#hud-overlay #skill-btn-dash{left:136px!important;top:162px!important}
+#hud-overlay #skill-btn-icelance{left:150px!important;top:96px!important}
+#hud-overlay #skill-btn-lightning{left:202px!important;top:51px!important}
+#hud-overlay #skill-btn-clones{left:272px!important;top:37px!important}
+/* V62: the glossy disk sits beneath the two authored joystick assets. */
+#hud-overlay #joystick-base{isolation:isolate;background:transparent url('../assets/painted/control-movement-ring.png?v=55') center/100% 100% no-repeat!important}
+#hud-overlay #joystick-base>.joystick-core62{position:absolute;inset:17%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at 32% 24%,#fff0bb9c,#b9773299 30%,#603012bb 68%,#23140cd9);box-shadow:inset 2px 2px 8px #fff0ad55,inset -3px -5px 10px #150a0a77;pointer-events:none}
+#hud-overlay #joystick-thumb{width:42%!important;height:42%!important;min-width:0!important;min-height:0!important;background:transparent url('../assets/painted/control-movement-knob.png?v=55') center/contain no-repeat!important;border:0!important;box-shadow:none!important}
+#hud-overlay #joystick-thumb::after{display:none!important}
+.forge62{display:grid;gap:16px}.forge62 section{padding:14px;border:1px solid #98703c;border-radius:10px}.forge62 nav,.forge62 label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:7px 0}.forge62 select{max-width:100%;padding:8px}.gear-list62,.gear-recipe62{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}.gear-list62 article,.gear-recipe62 label{border:1px solid;padding:10px;display:grid;gap:6px;border-radius:7px}.gear-list62 img,.gear-recipe62 img{width:42px;height:42px;object-fit:contain}.forge62 p{line-height:1.5}.forge62 button{margin:4px}
+#game-modal .equipment-slot b{max-height:25px;overflow:hidden}
+/* Explicit stacking: glossy underlay → authored ring → authored moving thumb. */
+#hud-overlay #joystick-base{position:relative;background:none!important;background-image:none!important}
+#hud-overlay #joystick-base>.joystick-core62{z-index:0}
+#hud-overlay #joystick-base>.joystick-ring62{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none}
+#hud-overlay #joystick-thumb{z-index:3!important}
+#hud-overlay #skill-btn-fireball{left:184px!important;top:222px!important}#hud-overlay #skill-btn-lightning{left:212px!important;top:51px!important}
+
+/* Equal corner controls; only the three advanced skills retain square artwork. */
+#hud-overlay .skills-dock #btn-auto-fight,#hud-overlay .skills-dock #btn-change-target{width:42px!important;min-width:42px!important;height:42px!important}
+#hud-overlay .skills-dock #btn-auto-fight{background-size:42px 42px!important;padding-top:39px!important}
+#hud-overlay .skills-dock :is(#skill-btn-fireball,#skill-btn-dash,#skill-btn-icelance,#skill-btn-lightning,#skill-btn-clones) .round-skill-art{border-radius:50%!important;clip-path:circle(50%)!important}
+/* Five evenly spaced skills on the left semicircle of the attack button. */
+#hud-overlay .skills-dock #skill-btn-basic{left:260px!important;top:110px!important}
+#hud-overlay #skill-btn-fireball{left:272px!important;top:22px!important}
+#hud-overlay #skill-btn-dash{left:201px!important;top:51px!important}
+#hud-overlay #skill-btn-icelance{left:172px!important;top:122px!important}
+#hud-overlay #skill-btn-lightning{left:201px!important;top:193px!important}
+#hud-overlay #skill-btn-clones{left:272px!important;top:222px!important}
+/* Personal information and account forms share the warm palette and fit narrow screens. */
+#game-modal .evolution-step{background:#2c2117!important;color:#e8d7b4!important;border-color:#95713b!important}
+#game-modal .cap-badge{display:inline-block;margin:4px 0;max-width:100%;box-sizing:border-box;background:#493019!important;color:#ffdf95!important;white-space:normal;overflow-wrap:anywhere}
+#game-modal .cap-bar{background:#281b11!important}#game-modal .cap-fill{background:linear-gradient(90deg,#a76424,#ffd36d)!important}
+#game-modal .stat-meta{min-width:0}#game-modal .stat-actions{flex-shrink:0}#game-modal .stat-meta>b{display:block}
+.vex-auth{background:#100b08e8!important;padding:8px;box-sizing:border-box}
+.vex-auth[data-auth-mode] form{background-color:#24170e!important;width:min(480px,100%)!important;max-height:calc(100dvh - 16px)!important;box-sizing:border-box;overflow:auto}
+.vex-auth input,.vex-auth button,#account-controls button{background:#302015!important;color:#ffe4af!important;border-color:#a77d3f!important}
+.vex-auth input:focus{outline:2px solid #d4a454;outline-offset:2px}
+@media(max-width:420px){.vex-auth[data-auth-mode] form{padding:40px 36px!important}.vex-auth form button{max-width:100%;white-space:normal}}
+/* Keep authored skill art above the slot; source VFX already has transparent margins. */
+#hud-overlay .skills-dock .sk-btn{isolation:isolate}
+#hud-overlay .skills-dock .sk-btn .sk-ico{position:relative;z-index:2!important}
+#hud-overlay .skills-dock :is(#skill-btn-fireball,#skill-btn-dash,#skill-btn-icelance,#skill-btn-lightning,#skill-btn-clones) .round-skill-art{padding:0!important;transform:scale(1.1);transform-origin:center;pointer-events:none}
+#hud-overlay .skills-dock .sk-cd{z-index:4!important}
+#hud-overlay .skills-dock :is(.sk-key,.sk-lock){z-index:5!important}
+/* Two existing consumable shortcuts move beneath attack, without duplicate controls. */
+#hud-overlay .skills-dock .custom-item-slots{position:absolute!important;left:264px!important;top:193px!important;right:auto!important;bottom:auto!important;display:flex;gap:12px;z-index:8}
+#hud-overlay .custom-item-slots button{width:28px!important;min-width:28px!important;height:28px!important;padding:1px!important;position:relative;background:#322014!important;border:1px solid #c69a4b!important;border-radius:50%!important;font-size:7px!important;color:#ffe3a2!important;overflow:visible}
+#hud-overlay .custom-item-slots img{width:22px!important;height:22px!important}
+#hud-overlay .skills-dock #skill-btn-basic small{top:auto!important;bottom:3px!important;pointer-events:none}
+/* Dedicated painted HUD icons include their own rim; never clip its dragon ornaments. */
+#hud-overlay .skills-dock .sk-btn:has(.hud-skill-art66){background:none!important}
+#hud-overlay .skills-dock .sk-btn .hud-skill-art66{padding:0!important;transform:none!important;clip-path:none!important;border-radius:0!important;background:none!important;object-fit:contain!important}
+/* MOBA corner anchor: attack low-right, skills fan upward and left. */
+#hud-overlay .skills-dock{height:340px!important}
+#hud-overlay .skills-dock #skill-btn-basic{left:260px!important;top:210px!important}
+#hud-overlay #skill-btn-fireball{left:272px!important;top:42px!important}
+#hud-overlay #skill-btn-dash{left:203px!important;top:56px!important}
+#hud-overlay #skill-btn-icelance{left:145px!important;top:95px!important}
+#hud-overlay #skill-btn-lightning{left:106px!important;top:153px!important}
+#hud-overlay #skill-btn-clones{left:92px!important;top:222px!important}
+#hud-overlay .skills-dock .custom-item-slots{top:298px!important}
+#hud-overlay .skills-dock :is(#skill-btn-fireball,#skill-btn-dash,#skill-btn-icelance,#skill-btn-lightning,#skill-btn-clones) .hud-skill-art66{padding:0!important;transform:none!important;clip-path:none!important;border-radius:0!important}
+/* Compact radius: five small skills hug the attack button rather than the outer HUD. */
+#hud-overlay .skills-dock :is(#skill-btn-fireball,#skill-btn-dash,#skill-btn-icelance,#skill-btn-lightning,#skill-btn-clones){width:42px!important;height:42px!important}
+#hud-overlay #skill-btn-fireball{left:279px!important;top:139px!important}
+#hud-overlay #skill-btn-dash{left:227px!important;top:155px!important}
+#hud-overlay #skill-btn-icelance{left:194px!important;top:198px!important}
+#hud-overlay #skill-btn-lightning{left:192px!important;top:252px!important}
+#hud-overlay #skill-btn-clones{left:221px!important;top:298px!important}

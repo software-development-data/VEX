@@ -1,0 +1,1 @@
+export default {"lumier": {"cell": 384, "pivot": [192, 352], "worldScale": 4, "releaseHand": [288.0, 181.0]}, "azur": {"cell": 384, "pivot": [192, 352], "worldScale": 4, "releaseHand": [274.0, 182.0]}};

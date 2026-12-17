@@ -1,0 +1,30 @@
+/* Layout only: complete painted surfaces replace sliced rims and CSS decoration. */
+#hud-overlay .player-box,#hud-overlay .journey-panel{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;border-radius:0!important;isolation:isolate;box-sizing:border-box}
+#hud-overlay .player-box::before,#hud-overlay .player-box::after,#hud-overlay .journey-panel::before,#hud-overlay .journey-panel::after{display:none!important}
+#hud-overlay .hud-painted-surface{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1;pointer-events:none}
+#hud-overlay .player-box{width:328px!important;height:118px!important;min-height:118px!important;padding:60px 23px 14px 83px!important}
+#hud-overlay .player-top-line{left:83px!important;top:30px!important;width:221px!important;font-size:14px!important}
+#hud-overlay .evolution-hud{left:83px!important;top:48px!important;max-width:220px!important;font-size:9px!important}
+#hud-overlay .portrait-medallion{left:19px!important;top:29px!important;width:48px!important;height:48px!important;padding:5px!important;background:none!important}
+#hud-overlay .player-box .bar-wrap{height:16px!important;margin-top:3px!important;border:0!important;border-radius:0!important;background:transparent url('../assets/painted/bar79-track.png') center/100% 100% no-repeat!important;box-shadow:none!important;overflow:hidden;position:relative}
+#hud-overlay .player-box .bar-fill{height:100%!important;position:absolute;top:0;left:0;border:0!important;border-radius:0!important;box-shadow:none!important;transition:none!important}
+#hud-overlay .player-box .bar-fill.hp{background:transparent url('../assets/painted/bar79-hp.png') center/100% 65% no-repeat!important}
+#hud-overlay .player-box .bar-fill.mp{background:transparent url('../assets/painted/bar79-mp.png') center/100% 65% no-repeat!important}
+#hud-overlay .hud-bar-rim{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#hud-overlay .player-box .bar-wrap span{position:relative;z-index:3;font-size:9px!important;line-height:16px!important;text-shadow:0 1px 2px #000}
+#hud-overlay .journey-panel{top:208px!important;left:16px!important;width:328px!important;height:112px!important;min-height:112px!important;padding:32px 24px 16px 63px!important}
+#hud-overlay .journey-panel>b{font-size:13px!important;line-height:17px!important}
+#hud-overlay .journey-panel #hud-journey{font-size:10px!important;line-height:14px!important;margin-top:3px!important}
+#hud-overlay .journey-panel small{font-size:9px!important;line-height:12px!important}
+#hud-overlay .log-ticker{top:325px!important}
+#hud-overlay .skills-dock .sk-btn:not(#skill-btn-basic){width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
+#hud-overlay .skills-dock .sk-btn:not(#skill-btn-basic) small{top:40px!important}
+@media(max-height:480px){#hud-overlay .journey-panel{top:177px!important;height:96px!important;min-height:96px!important;padding:22px 24px 19px 63px!important}#hud-overlay .journey-panel small{display:none!important}#hud-overlay .log-ticker{top:275px!important}}
+#hud-overlay .skills-dock #skill-btn-fireball{left:284.8px!important;top:110.3px!important}
+#hud-overlay .skills-dock #skill-btn-dash{left:227.9px!important;top:128.2px!important}
+#hud-overlay .skills-dock #skill-btn-icelance{left:200.3px!important;top:181.2px!important}
+#hud-overlay .skills-dock #skill-btn-lightning{left:218.2px!important;top:238.1px!important}
+#hud-overlay .skills-dock #skill-btn-clones{left:212.0px!important;top:73.7px!important}
+#hud-overlay .skills-dock #skill-btn-meteor{left:158.4px!important;top:132.2px!important}
+#hud-overlay .skills-dock #skill-btn-blackhole{left:148.0px!important;top:210.9px!important}
+#hud-overlay .skills-dock #skill-btn-awaken{left:184.7px!important;top:281.3px!important}

@@ -1,0 +1,147 @@
+[
+  {
+    "kind": "lionrun",
+    "index": 1,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-1.png",
+    "bounds": [
+      44,
+      113,
+      543,
+      505
+    ]
+  },
+  {
+    "kind": "lionrun",
+    "index": 2,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-2.png",
+    "bounds": [
+      40,
+      111,
+      539,
+      504
+    ]
+  },
+  {
+    "kind": "lionrun",
+    "index": 4,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-4.png",
+    "bounds": [
+      52,
+      108,
+      554,
+      507
+    ]
+  },
+  {
+    "kind": "lionrun",
+    "index": 6,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-6.png",
+    "bounds": [
+      41,
+      109,
+      548,
+      508
+    ]
+  },
+  {
+    "kind": "lionrun",
+    "index": 7,
+    "atlas": "lion-run-atlas",
+    "cell": 640,
+    "source": "/workspace/style-references/lionrun-7.png",
+    "bounds": [
+      60,
+      116,
+      556,
+      491
+    ]
+  },
+  {
+    "kind": "mount-su_tu",
+    "index": 0,
+    "atlas": null,
+    "cell": [
+      512,
+      512
+    ],
+    "source": "/workspace/style-references/mount-su_tu.png",
+    "bounds": [
+      6,
+      34,
+      499,
+      457
+    ]
+  },
+  {
+    "kind": "mount-dai_bang",
+    "index": 0,
+    "atlas": null,
+    "cell": [
+      512,
+      512
+    ],
+    "source": "/workspace/style-references/mount-dai_bang.png",
+    "bounds": [
+      6,
+      44,
+      505,
+      437
+    ]
+  },
+  {
+    "kind": "mount-ca_map",
+    "index": 0,
+    "atlas": null,
+    "cell": [
+      512,
+      512
+    ],
+    "source": "/workspace/style-references/mount-ca_map.png",
+    "bounds": [
+      8,
+      113,
+      507,
+      393
+    ]
+  },
+  {
+    "kind": "mount-ca_voi",
+    "index": 0,
+    "atlas": null,
+    "cell": [
+      512,
+      512
+    ],
+    "source": "/workspace/style-references/mount-ca_voi.png",
+    "bounds": [
+      5,
+      91,
+      505,
+      442
+    ]
+  },
+  {
+    "kind": "mount-rong_xanh",
+    "index": 0,
+    "atlas": null,
+    "cell": [
+      512,
+      512
+    ],
+    "source": "/workspace/style-references/mount-rong_xanh.png",
+    "bounds": [
+      5,
+      13,
+      505,
+      486
+    ]
+  }
+]

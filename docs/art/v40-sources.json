@@ -1,0 +1,16 @@
+{
+  "companions/lumier/run-opposite.png": "/workspace/generated_images/exec-b0104bf0-b107-45a3-93b7-ff46c1376265.png",
+  "companions/lumier/cast-prepare.png": "/workspace/generated_images/exec-a45d0b45-bd18-4dbe-9f0d-d4d4053b0983.png",
+  "companions/lumier/cast-recover.png": "/workspace/generated_images/exec-0cde28b3-e229-447a-9fa0-c85cf1c6c6b2.png",
+  "companions/lumier/land.png": "/workspace/generated_images/exec-fcd679c0-6b41-485b-9de1-b116f1fca280.png",
+  "companions/azur/run-opposite.png": "/workspace/generated_images/exec-ff926cfb-930e-48cc-acca-b48681720cba.png",
+  "companions/azur/cast-prepare.png": "/workspace/generated_images/exec-11cb478a-59d3-41f4-92a1-4fee867ad0f2.png",
+  "companions/azur/cast-recover.png": "/workspace/generated_images/exec-cb2a50d0-5a29-4ed8-ae40-37af73915d79.png",
+  "companions/azur/land.png": "/workspace/generated_images/exec-97ecfe05-ecb5-431f-ab9f-4df89324f713.png",
+  "dragon-flight/takeoff.png": "/workspace/generated_images/exec-8a80fee5-72e2-485c-b510-80b954cd6a7b.png",
+  "dragon-flight/flight.png": "/workspace/generated_images/exec-c7383bef-6b2f-490c-a8aa-17f1cd628d67.png",
+  "dragon-flight/descend.png": "/workspace/generated_images/exec-9aa54ae8-ad8e-4d02-a9cd-93d7acd0eedf.png",
+  "item-disciple-ticket.png": "/workspace/generated_images/exec-3fe4c126-8188-4dce-ab6b-e9e170f3e25e.png",
+  "item-pet-food.png": "/workspace/generated_images/exec-46103688-c7c0-4812-9858-5fb7a24abfe1.png",
+  "item-mount-feed.png": "/workspace/generated_images/exec-26125f7c-d64b-46f9-821f-7300fc107614.png"
+}

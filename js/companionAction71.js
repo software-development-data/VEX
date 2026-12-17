@@ -1,0 +1,11 @@
+import geometry from '../assets/painted/actions71-geometry.js';
+import {companionHeight70,HUMAN_HEIGHT} from './visualScale70.js';
+import {flightPose71} from './flightPose71.js';
+export const COMPANION_ACTION_FILES=Object.keys(geometry).filter(k=>k.startsWith('companion71-')).map(k=>k+'.png');
+const names={'disciple-female':'ifrit','disciple-rage':'ifrit',zegion:'zegion',lumier:'lumier',azur:'azur'};
+export function companionActionKey71(key,o){const name=names[key],level=o.level||o.actor?.level||1;if(!name||o.formTimer>0||o.actor?.formTimer>0)return null;const stage=level>=20?'adult':level>=10?'child':'baby';if(stage==='adult'&&['lumier','azur'].includes(name))return null;const a=o.actor||o,air=a.isFlying||['fly','jump'].includes(o.animState);let pose;
+ if(o.hitFlash>0||a.hitFlash>0)pose='hurt';else if(a.landingTimer>0)pose='land';else if(air){if(o.animState==='attack'){const phase=(o.actionTime??a.actionTime??0)/(o.actionDuration||a.actionDuration||.42);pose=phase<.28?'takeoff':'flight';}else if(o.animState==='cast')pose=stage==='adult'?'cast':'aircast';else{const travel=flightPose71(a,o.animState);pose=travel==='descend'?'land':travel;}}
+ else if(o.animState==='cast'&&stage!=='adult')pose='cast';else return null;
+ const id=`companion71-${stage}-${name}-${pose}`;return geometry[id]?id:null;}
+export function drawCompanionAction71(c,assets,x,y,key,o){const id=companionActionKey71(key,o),im=id&&assets[id+'.png'];if(!im)return false;const g=geometry[id],level=o.level||o.actor?.level||1,scale=g.unitHeight/companionHeight70(level);c.save();c.translate(x,y);c.scale(o.flip?-1:1,1);c.globalAlpha*=o.alpha??1;c.imageSmoothingEnabled=true;if(o.hitFlash>0)c.filter='brightness(1.4)';c.drawImage(im,-g.pivot[0]/scale,-g.pivot[1]/scale,im.width/scale,im.height/scale);c.restore();return true;}
+export function companionActionOrigin71(a,kind){if(kind==='hero'||a.formTimer>0)return null;const name=a.companionId==='lam_diem'?'lumier':a.companionId==='hai_lam'?'azur':a.companionId||kind,key=name==='ifrit'?'disciple-female':name,id=companionActionKey71(key,{...a,animState:'cast',actor:a,level:a.level});if(!id)return null;const g=geometry[id],scale=g.unitHeight/companionHeight70(a.level),dir=a.flip?-1:1;return{x:a.x+dir*(g.hand[0]-g.pivot[0])/scale,y:a.y+(g.hand[1]-g.pivot[1])/scale};}

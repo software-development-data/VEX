@@ -1,0 +1,90 @@
+{
+  "slime": {
+    "human": {
+      "cell": 384,
+      "columns": 4,
+      "count": 24,
+      "pivot": [
+        192,
+        352
+      ],
+      "worldScale": 3.647798742138365,
+      "releaseHand": [
+        317,
+        173
+      ]
+    },
+    "riding": {
+      "cell": 384,
+      "columns": 4,
+      "count": 8,
+      "pivot": [
+        192,
+        352
+      ],
+      "worldScale": 3.647798742138365,
+      "releaseHand": [
+        264,
+        233
+      ]
+    },
+    "form": {
+      "cell": 384,
+      "columns": 4,
+      "count": 8,
+      "pivot": [
+        192,
+        352
+      ],
+      "worldScale": 3.647798742138365,
+      "releaseHand": [
+        325,
+        244
+      ]
+    }
+  },
+  "demon": {
+    "human": {
+      "cell": 384,
+      "columns": 4,
+      "count": 24,
+      "pivot": [
+        192,
+        352
+      ],
+      "worldScale": 3.36734693877551,
+      "releaseHand": [
+        263,
+        188
+      ]
+    },
+    "riding": {
+      "cell": 384,
+      "columns": 4,
+      "count": 8,
+      "pivot": [
+        192,
+        352
+      ],
+      "worldScale": 3.36734693877551,
+      "releaseHand": [
+        265,
+        232
+      ]
+    },
+    "form": {
+      "cell": 384,
+      "columns": 4,
+      "count": 8,
+      "pivot": [
+        192,
+        352
+      ],
+      "worldScale": 3.36734693877551,
+      "releaseHand": [
+        350,
+        192
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# V58 — five round skills, three special squares, authored atlas
+
+The three highest-level special techniques (meteor, blackhole, awaken) retain their approved square artwork in a separate row. Fireball, dash, icelance, lightning and clones are circular buttons arranged around the punch. Their inner symbols reuse the existing race-specific, transparent painted skill effects; the complete images fit inside the ring without clipping. The approved punch picture and CSS gold interaction gradients remain unchanged. Auto stays small on the outer right edge.
+
+The target-change control is now an independent reticle next to the punch rather than a tiny toolbar item. Its accessible label/title names the chosen monster; clicks cycle living enemies. The same selection continues to drive facing and Auto targeting.
+
+The world-map panel now uses a separately generated hand-painted Vietnam journey atlas (`assets/painted/world-atlas-v58.png`), preserving all 34 destination buttons, status colors and the separate Farm action. Original source: `/workspace/generated_images/exec-87bcb2c9-15ae-4649-950b-619ad2b40eeb.png`. The artwork is an illustrative travel map, not an administrative boundary map. Live markers, leader lines and controls remain HTML/SVG so destinations stay interactive.
+
+The minimap uses the current region's authored background image instead of procedural hills/moon art. Removed all `pixelated`/`crisp-edges` image scaling from active styles. The active combat bundle no longer imports PixelFX drawing modules: shared effect identities are lightweight tags, while effects are rendered with existing painted assets. Deleted unused procedural scenery/terrain-generation code from the live scenery modules. Archived, unimported source files are not part of the running renderer; this change does not claim that every existing map painting was newly redrawn.
+
+Checks: 164 Node tests; three-race/four-viewport control bounds and overlap checks; 30 dialog/viewport checks including five circular/three square controls, painted atlas loading and 34 markers; target-button cycling in a combat map; quest-heading automatic navigation/acceptance/reward. Save data and balance remain unchanged.

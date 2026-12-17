@@ -1,0 +1,76 @@
+/* Shared painted flame-gold component system. */
+:root{--ui-ink:#ffe6b5;--ui-muted:#cfb588;--ui-gold:#e6ae40;--ui-surface:#29170d;--ui-edge:#9c682d}
+#game-modal .modal-window,.vex-auth[data-auth-mode] form{background:#21130c!important;border:22px solid transparent!important;border-image:url('../assets/painted/ui68-panel.png') 90 fill stretch!important;border-image-width:22px!important;border-radius:0!important;box-shadow:0 20px 65px #000b!important;color:var(--ui-ink)!important}
+#game-modal .modal-window{width:min(1040px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px)!important}
+#game-modal .modal-head{background:#28170eeb!important;border-bottom:1px solid #ad742c66!important;padding:9px 16px!important;min-height:48px}
+#game-modal .modal-head h3{letter-spacing:.02em;color:#ffe6a5!important}
+#game-modal .modal-body{background:#21150ded!important;padding:20px!important;color:var(--ui-ink)!important;scrollbar-color:#b78232 #20140d}
+#game-modal #btn-modal-close{flex-shrink:0;width:32px;height:32px;min-width:32px;border:0!important;background:transparent url('../assets/painted/ui68-close.png') center/contain no-repeat!important;font-size:0!important;box-shadow:none!important}
+#game-modal .modal-body :is(.btn-sm,.btn-chip,.btn-xs),.vex-auth form button{background:#3c240f!important;border:1px solid #bd8737!important;color:#ffe0a0!important;border-radius:7px;min-height:34px;padding:8px 12px;transition:filter .15s,box-shadow .15s}
+#game-modal .modal-body :is(.btn-sm,.btn-chip,.btn-xs):hover,.vex-auth form button:hover{filter:brightness(1.2);box-shadow:0 0 12px #e8a93138}
+#game-modal .modal-body :is(.btn-chip.active,.btn-sm.primary){background:linear-gradient(#dca53e,#9e601d)!important;color:#211206!important;border-color:#ffda72!important}
+#game-modal .modal-body :is(input,select){background:#1d130d!important;border:1px solid #9d743b!important;color:#ffe5b2!important;border-radius:6px;padding:8px;min-width:0}
+#game-modal .modal-body :is(.farm-extension,.forge62 section,.pet-card,.disciple-panel,.community-panel,.companion-profile,.equipment-details){background:#2e1e12!important;border:1px solid #8f652e!important;border-radius:10px;padding:16px;box-sizing:border-box}
+#game-modal .modal-body small{color:var(--ui-muted)!important}
+#game-modal .equipment-layout{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(260px,1fr);gap:18px;align-items:stretch;margin-bottom:20px}
+#game-modal .equipment-surface{background:radial-gradient(ellipse at 50% 60%,#80502055,#21150d 70%)!important;border:1px solid #9a7137;border-radius:10px;min-height:325px}
+#game-modal .equipment-slot{background:transparent url('../assets/painted/ui68-slot.png') center/100% 100% no-repeat!important;border:0!important;border-radius:0!important}
+#game-modal .equipment-details h3{font-size:20px;margin:4px 0 18px}#game-modal .equipment-details p{line-height:1.6}
+#game-modal .inventory68{margin-top:18px;border-top:1px solid #a877364d;padding-top:20px}
+.inventory68-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.inventory68-head h3{font-size:23px;margin:3px 0 6px}.inventory68-head p{font-size:12px;color:var(--ui-muted);margin:0}.inventory68-head small{letter-spacing:.15em;font-size:10px}
+.inventory68-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+#game-modal .inventory68-tabs .btn-chip{background:transparent url('../assets/painted/ui68-tab.png') center/100% 100% no-repeat!important;border:0!important;border-radius:0;min-width:98px;padding:14px 16px;color:#ffe2a4!important}
+#game-modal .inventory68-tabs .btn-chip.active{background-image:url('../assets/painted/ui68-tab-active.png')!important;color:#301705!important}
+.inventory68-layout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px}.inventory68-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px;align-content:start}
+#game-modal .inventory68-item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:112px;padding:12px 8px 17px;background:transparent url('../assets/painted/ui68-slot.png') center/100% 100% no-repeat!important;border:0!important;color:var(--rarity,#f6dba6)!important;cursor:pointer}
+.inventory68-item img{width:45px;height:45px;object-fit:contain;filter:drop-shadow(0 3px 4px #0008)}.inventory68-item span{font-size:10px;line-height:1.25;max-width:100%;overflow-wrap:anywhere}.inventory68-item b{position:absolute;right:11px;top:9px;font-size:10px;text-shadow:0 1px 2px #000}.inventory68-item:hover,.inventory68-item:focus-visible{filter:brightness(1.17);outline:1px solid #ffcf68;outline-offset:2px;border-radius:8px}
+.inventory68-detail{align-self:start;position:sticky;top:0;padding:18px;background:#392416;border:1px solid #a16d31;border-radius:8px;min-width:0}.inventory68-detail img{display:block;width:80px;height:80px;object-fit:contain;margin:0 auto 16px}.inventory68-detail h4{font-size:15px;margin:0 0 12px}.inventory68-detail p{font-size:12px;line-height:1.7;color:#e0c9a3}.inventory68-detail small{display:block;margin-top:16px;padding-top:12px;border-top:1px solid #8c633b55}.inventory68-empty{grid-column:1/-1;padding:24px;color:var(--ui-muted)}
+.inventory68-worn{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.inventory68-worn button{display:grid;justify-items:center;gap:6px}.inventory68-worn img{width:40px;height:40px;object-fit:contain}
+#game-modal .chest-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}#game-modal .chest-rows article{display:grid;grid-template-columns:38px 1fr auto;gap:8px;align-items:center;padding:14px;background:#322113!important;border:1px solid #8f672f!important;border-radius:8px}#game-modal .chest-rows article span{grid-column:2/-1;font-size:12px}.chest-rows button{min-width:70px}
+.vex-auth[data-auth-mode] form{padding:28px 34px!important}.vex-auth h2{margin:12px 0 20px}.vex-auth input{min-height:44px}.vex-auth .auth-logo{display:block;max-width:140px;max-height:95px;object-fit:contain;margin:auto}
+.item-action-menu{background:#2a190e!important;border:1px solid #dbac53!important;box-shadow:0 10px 40px #0009;border-radius:10px;padding:8px;z-index:1500}.item-action-menu button{background:#482b13!important;border:1px solid #8c642d!important;color:#ffe0a1!important;padding:10px;border-radius:5px}
+/* One coherent combat cluster instead of detached rows in the middle of the screen. */
+#hud-overlay .skills-dock{height:300px!important}
+#hud-overlay .skills-dock #skill-btn-basic{top:170px!important}
+#hud-overlay #skill-btn-fireball{top:99px!important}#hud-overlay #skill-btn-dash{top:115px!important}#hud-overlay #skill-btn-icelance{top:158px!important}#hud-overlay #skill-btn-lightning{top:212px!important}#hud-overlay #skill-btn-clones{top:258px!important}
+#hud-overlay .skills-dock .custom-item-slots{top:258px!important}
+#hud-overlay .skills-dock :is(#skill-btn-meteor,#skill-btn-blackhole,#skill-btn-awaken){width:36px!important;height:36px!important;top:36px!important}
+#hud-overlay #skill-btn-meteor{left:140px!important}#hud-overlay #skill-btn-blackhole{left:184px!important}#hud-overlay #skill-btn-awaken{left:228px!important}
+#hud-overlay .skills-dock .dock-top-actions{left:110px!important;right:auto!important;top:-10px!important;bottom:auto!important;gap:4px!important}
+#hud-overlay .skills-dock .dock-top-actions .act-btn{width:28px!important;min-width:28px!important;height:28px!important}.dock-top-actions .painted-ui-icon{width:26px!important;height:26px!important}
+#hud-overlay .skills-dock #btn-auto-fight{right:0!important;top:-10px!important}#hud-overlay .skills-dock #btn-change-target{right:44px!important;top:-10px!important}
+@media(max-width:600px){#game-modal .modal-window{width:calc(100vw - 12px)!important;max-height:calc(100dvh - 12px)!important;border-width:15px!important;border-image-width:15px!important}#game-modal .modal-body{padding:12px!important}#game-modal .equipment-layout{grid-template-columns:1fr}.inventory68-layout{grid-template-columns:1fr}.inventory68-detail{position:static;display:grid;grid-template-columns:56px 1fr;gap:8px;padding:12px}.inventory68-detail img{width:48px;height:48px;grid-row:1/4;margin:0}.inventory68-detail p,.inventory68-detail h4{margin:0}.inventory68-detail small{grid-column:2;margin:0;padding:0;border:0}.inventory68-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.inventory68-tabs{gap:4px}#game-modal .inventory68-tabs .btn-chip{min-width:0;flex:1;padding:12px 8px;font-size:10px}.inventory68-head h3{font-size:20px}.vex-auth[data-auth-mode] form{padding:20px!important}.inventory68-item{min-height:105px!important}}
+#game-modal .equipment-surface::before{display:none!important}
+#game-modal .equipment-surface canvas{background:transparent!important}
+#game-modal .modal-body .equipment-slot{background:transparent url('../assets/painted/ui68-slot.png') center/100% 100% no-repeat!important;border-image:none!important;padding:10px 7px!important}
+#game-modal .community-panel header{display:flex;align-items:center;gap:18px;margin-bottom:20px}#game-modal .community-panel header>img{width:68px;height:68px;object-fit:contain}#game-modal .community-panel nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 24px;padding:0;background:transparent!important}
+#game-modal .reward-card{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px;margin:10px 0;background:#3a2516!important;border:1px solid #9b6d30;border-radius:10px}#game-modal .reward-card>img{width:52px;height:52px;object-fit:contain}#game-modal .reward-card p{line-height:1.6}#game-modal .attendance-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}#game-modal .attendance-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 8px;background:transparent url('../assets/painted/ui68-slot.png') center/100% 100% no-repeat!important;border:0!important;min-width:0;text-align:center}#game-modal .attendance-day img{width:44px;height:44px;object-fit:contain}
+@media(max-width:600px){#game-modal .reward-card{grid-template-columns:42px minmax(0,1fr);gap:10px;padding:12px}#game-modal .reward-card>button{grid-column:2}#game-modal .attendance-week{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:480px) and (min-width:601px){#hud-overlay .skills-dock #btn-auto-fight{right:100px!important}#hud-overlay .skills-dock #btn-change-target{right:144px!important}#hud-overlay .skills-dock .dock-top-actions{left:0!important}#hud-overlay #skill-btn-meteor{left:90px!important}#hud-overlay #skill-btn-blackhole{left:134px!important}#hud-overlay #skill-btn-awaken{left:178px!important}}
+#hud-overlay .quick-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;background:#27180ef5!important;border:1px solid #e1ae4f!important;border-radius:12px;width:300px}
+#hud-overlay .quick-menu.hidden{display:none!important}
+#hud-overlay .quick-menu .q-btn{display:flex;align-items:center;gap:8px;min-height:48px;padding:7px 10px;background:#382312!important;border:1px solid #a27232!important;color:#ffe4ad!important;border-radius:8px;min-width:0;text-align:left;font-size:11px}
+#hud-overlay .quick-menu .painted-ui-icon{width:32px;height:32px;object-fit:contain;flex-shrink:0;border-radius:0!important}
+#hud-overlay .dock-top-actions .act-btn img{background:none!important;border-radius:0!important}
+@media(max-width:600px){#hud-overlay .quick-menu{width:min(290px,calc(100vw - 20px))!important;max-height:calc(100dvh - 180px)}#hud-overlay .quick-menu .q-btn{font-size:10px;min-height:44px}}
+#hud-overlay .quick-menu{display:none!important;max-width:none!important}
+#hud-overlay .hud-right-col.menu-open .quick-menu{display:grid!important}
+#hud-overlay .quick-menu .q-btn>span{display:block!important}
+.item-action-menu{z-index:5000!important}
+#game-modal .inventory68-tabs .btn-chip.active{background:transparent url('../assets/painted/ui68-tab-active.png') center/100% 100% no-repeat!important}
+#game-modal .equipment-surface{height:320px!important;min-height:320px!important}
+#game-modal .inventory68-item>b{top:auto;bottom:8px;right:8px;z-index:3;background:#1b100bf0;border:1px solid #d2a04b;border-radius:4px;padding:2px 4px;line-height:1;font-size:11px;color:#ffe6b2!important}
+.inventory68-head{flex-wrap:wrap}.inventory68-head>div{margin-right:auto}
+#screen-title .title-card{background:#21130c!important;border:22px solid transparent!important;border-image:url('../assets/painted/ui68-panel.png') 90 fill stretch!important;border-image-width:22px!important;border-radius:0!important}
+#screen-title .preview-pane,#screen-title .config-pane{background:#2c1c10cc!important;color:#ffe0a5!important}
+#game-modal .companion-stage{background:radial-gradient(ellipse at 50% 70%,#75502c,#25170e 75%)!important;border-color:#a57335!important}
+#game-modal .companion-gear-slot,#game-modal .companion-bag-grid article{background:transparent url('../assets/painted/ui68-slot.png') center/100% 100% no-repeat!important;border-image:none!important;border:0!important}
+#game-modal .shop-item>aside{background:#2d1b10fa!important;color:#ffe1aa!important;border-color:#a57535!important;box-shadow:0 10px 30px #0009}
+
+/* Painted recovery controls share the attack palette, with smaller touch targets. */
+#hud-overlay .skills-dock .custom-item-slots{left:260px!important;top:258px!important;gap:5px!important;z-index:20;pointer-events:auto}
+#hud-overlay .skills-dock .custom-item-slots button{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:6px!important;border:0!important;background:transparent url('../assets/painted/round-base-v59.png') center/contain no-repeat!important;border-radius:50%!important;touch-action:manipulation;cursor:pointer;isolation:isolate}
+#hud-overlay .skills-dock .custom-item-slots img{width:24px!important;height:24px!important;object-fit:contain;pointer-events:none}
+#hud-overlay .custom-item-slots .item-stock{position:absolute;right:0;bottom:-2px;min-width:13px;padding:1px 3px;background:#24150eef;border:1px solid #c89239;border-radius:7px;font-size:8px;color:#ffe4ad;pointer-events:none}
+#hud-overlay .custom-item-slots button.empty{filter:grayscale(.8);opacity:.65}
+#hud-overlay .custom-item-slots button:active,#hud-overlay .custom-item-slots button.item-used{filter:brightness(1.3);box-shadow:0 0 12px #ffc14d99}

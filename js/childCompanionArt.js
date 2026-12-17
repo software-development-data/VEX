@@ -1,0 +1,7 @@
+import bodyGeometry70 from '../assets/painted/size70-geometry.js';
+import {companionHeight70} from './visualScale70.js';
+import growth from '../assets/painted/growth69-geometry.js';
+export function companionStage69(level){return level>=20?'adult':level>=10?'child':'baby';}
+import geometry from '../assets/painted/child-geometry.js';
+export const CHILD_ART_FILES=[...Object.keys(geometry).map(key=>'child-'+key+'.png'),...Object.keys(growth).filter(k=>k.startsWith('baby69-')).map(k=>k+'.png')];
+export function drawChildCompanion(c,assets,x,y,key,o={}){if(o.formTimer>0||o.actor?.formTimer>0)return false;if(!(o.level>=1&&o.level<20))return false;const name=key==='disciple-female'||key==='disciple-rage'?'ifrit':key==='zegion'?'zegion':key==='lumier'?'lumier':key==='azur'?'azur':null;if(!name)return false;const pose=['attack','cast'].includes(o.animState)?'punch':['walk','dash'].includes(o.animState)?(Math.floor((o.animTime||0)*7)%2?'run2':'run1'):'idle',id=name+'-'+pose,baby=o.level<10,g=baby?bodyGeometry70['baby69-'+id]:geometry[id],im=assets[(baby?'baby69-':'child-')+id+'.png'];if(!im||!g)return false;const height=companionHeight70(o.level);const scale=baby?bodyGeometry70['baby69-'+name+'-idle'].height/height:geometry[name+'-idle'].scale*46/height;c.save();c.translate(x,y);c.scale(o.flip?-1:1,1);c.globalAlpha*=o.alpha??1;if(o.hitFlash>0)c.filter='brightness(1.4)';c.drawImage(im,-g.pivot[0]/scale,-g.pivot[1]/scale,im.width/scale,im.height/scale);c.restore();return true;}

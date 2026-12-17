@@ -1,0 +1,8 @@
+export const PET_MAX_LEVEL=9;
+export const petXpForNext=level=>Math.ceil(6000*Math.pow(level,3));
+const REWARDS=['exp','hp','mp','damage','crit','gold'];
+export function ensurePet(p){if(p.id==='meo_den'&&p.name==='Mèo Đen Tiên Tri')p.name='Đốm Lửa Tiên Tri';if(p.id==='linh_cau'&&p.name==='Linh Cẩu Canh Trườn')p.name='Hộ Vệ Tí Hon';p.level=Math.max(1,Math.min(9,Math.floor(p.level||1)));p.exp=Math.max(0,Number(p.exp)||0);p.bonusRolls??=[];return p;}
+export function petPickupRadius(p){return p?80+(ensurePet(p).level-1)*22:0;}
+export function grantPetXP(p,amount,rng=Math.random){if(!p)return 0;ensurePet(p);if(p.level===9){p.exp=0;return 0;}p.exp+=Math.max(0,Math.floor(amount));let levels=0;while(p.level<9&&p.exp>=petXpForNext(p.level)){p.exp-=petXpForNext(p.level);p.level++;levels++;p.bonusRolls.push({level:p.level,stat:REWARDS[Math.min(5,Math.floor(rng()*6))],value:.02});}if(p.level===9)p.exp=0;return levels;}
+export function petBonuses(p){const b={exp:0,hp:0,mp:0,damage:0,crit:0,gold:0};if(p)for(const r of ensurePet(p).bonusRolls)if(r.stat in b)b[r.stat]+=r.value;return b;}
+export function magnetLoot(dt,state,world,player,companions,collect){const pet=state.pets?.find(p=>p.uid===state.activePetUid);const radius=petPickupRadius(pet);for(const drop of [...world.drops]){const closePet=pet&&Math.hypot(drop.x-player.x,drop.y-player.y)<radius;const closeDisc=companions.some(a=>a.enabled&&Math.hypot(drop.x-a.x,drop.y-a.y)<145);if(closePet||closeDisc)drop.magnetized=true;if(!drop.magnetized)continue;const dx=player.x-drop.x,dy=player.y-12-drop.y,d=Math.hypot(dx,dy),step=Math.min(d,dt*(260+d*3));if(d<15){collect(drop);continue;}drop.x+=dx/d*step;drop.y+=dy/d*step;drop.vx=0;drop.vy=0;}}

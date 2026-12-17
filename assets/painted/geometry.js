@@ -1,0 +1,1 @@
+export default {"worldScale": 4.5, "hero": {"cell": 480, "pivot": [224, 392], "releaseHand": [322, 159]}, "riding": {"pivot": [256, 440], "releaseHand": [340, 272]}, "cast": {"cell": 480, "columns": 6, "pivot": [224, 392], "releaseHands": {"fireball": [321, 157], "icelance": [322, 157], "lightning": [320, 157]}}};

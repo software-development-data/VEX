@@ -1,0 +1,20 @@
+#hud-overlay .skills-dock .sk-btn[data-loadout-hidden="true"]{display:none!important;pointer-events:none!important}
+#hud-overlay .skills-dock .sk-btn[data-loadout-hidden="false"]{display:flex!important}
+#hud-overlay .radar-frame81{height:var(--map82-height)!important}
+#hud-overlay #radar-canvas{left:var(--map82-left)!important;top:var(--map82-top)!important;width:var(--map82-width)!important;height:var(--map82-inner-height)!important;border-radius:8px!important}
+#hud-overlay .currency-row{height:94px!important}
+#hud-overlay .currency-row .curr-pill,#hud-overlay .menu-tray-toggle{top:104px!important}
+#hud-overlay .quick-menu{top:148px!important}
+#hud-overlay .journey-panel{padding:21px 23px 18px 72px!important}
+#hud-overlay .journey-panel #hud-journey{max-height:44px!important}
+.loadout82-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0 24px}
+.loadout82 label{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px;border:1px solid #94662f;border-radius:8px;background:#2e1c10}
+.loadout82-slots label{flex-direction:column;align-items:stretch}.loadout82 select{max-width:100%}
+.loadout82-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.loadout82-keys input{width:52px;text-transform:uppercase;text-align:center;font-size:18px}.loadout82 small{display:block}.loadout82 p{line-height:1.6}#loadout82-message{min-height:24px;color:#ffda80}
+@media(max-width:600px){.loadout82-keys{grid-template-columns:1fr}}
+@media(max-height:480px) and (min-width:601px){#hud-overlay .journey-panel{padding:17px 18px 14px 57px!important}#hud-overlay .journey-panel #hud-journey{max-height:29px!important}}
+#hud-overlay .currency-row .curr-pill.gold{left:0!important;right:auto!important;width:92px!important}
+#hud-overlay .currency-row .curr-pill.dia{left:100px!important;right:auto!important;width:64px!important}
+#hud-overlay .menu-tray-toggle{right:0!important;width:66px!important;min-width:66px!important}
+.loadout82-key-icon{width:42px;height:42px;object-fit:contain;flex-shrink:0}.loadout82-keys label>span{flex:1}
+#hud-overlay .skills-dock .sk-btn:not(#skill-btn-basic):not([data-loadout-hidden]){visibility:hidden!important}

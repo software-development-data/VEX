@@ -1,0 +1,177 @@
+{
+  "sources": [
+    "/workspace/generated_images/exec-da7da264-74b4-44f3-a49e-50237f27ee84.png",
+    "/workspace/generated_images/exec-0333fb97-e525-4aac-bf7c-65078591942b.png"
+  ],
+  "assets": {
+    "ui83-gold": {
+      "source": [
+        428,
+        428
+      ],
+      "safeInset": [
+        0.18,
+        0.18,
+        0.18,
+        0.18
+      ]
+    },
+    "ui83-diamond": {
+      "source": [
+        426,
+        426
+      ],
+      "safeInset": [
+        0.18,
+        0.18,
+        0.18,
+        0.18
+      ]
+    },
+    "ui83-skills": {
+      "source": [
+        427,
+        427
+      ],
+      "safeInset": [
+        0.18,
+        0.18,
+        0.18,
+        0.18
+      ]
+    },
+    "ui83-attendance": {
+      "source": [
+        426,
+        426
+      ],
+      "safeInset": [
+        0.18,
+        0.18,
+        0.18,
+        0.18
+      ]
+    },
+    "ui83-settings": {
+      "source": [
+        426,
+        426
+      ],
+      "safeInset": [
+        0.18,
+        0.18,
+        0.18,
+        0.18
+      ]
+    },
+    "ui83-sound": {
+      "source": [
+        426,
+        426
+      ],
+      "safeInset": [
+        0.18,
+        0.18,
+        0.18,
+        0.18
+      ]
+    },
+    "ui83-mail": {
+      "source": [
+        426,
+        426
+      ],
+      "safeInset": [
+        0.18,
+        0.18,
+        0.18,
+        0.18
+      ]
+    },
+    "ui83-rank": {
+      "source": [
+        426,
+        426
+      ],
+      "safeInset": [
+        0.18,
+        0.18,
+        0.18,
+        0.18
+      ]
+    },
+    "ui83-button": {
+      "source": [
+        830,
+        235
+      ],
+      "safeInset": [
+        0.12,
+        0.22,
+        0.12,
+        0.22
+      ]
+    },
+    "ui83-primary": {
+      "source": [
+        835,
+        236
+      ],
+      "safeInset": [
+        0.12,
+        0.22,
+        0.12,
+        0.22
+      ]
+    },
+    "ui83-field": {
+      "source": [
+        799,
+        182
+      ],
+      "safeInset": [
+        0.12,
+        0.22,
+        0.12,
+        0.22
+      ]
+    },
+    "ui83-tab": {
+      "source": [
+        835,
+        175
+      ],
+      "safeInset": [
+        0.12,
+        0.22,
+        0.12,
+        0.22
+      ]
+    },
+    "ui83-row": {
+      "source": [
+        797,
+        176
+      ],
+      "safeInset": [
+        0.12,
+        0.22,
+        0.12,
+        0.22
+      ]
+    },
+    "ui83-tab-active": {
+      "source": [
+        835,
+        174
+      ],
+      "safeInset": [
+        0.12,
+        0.22,
+        0.12,
+        0.22
+      ]
+    }
+  },
+  "registration": "Equal atlas cells, largest opaque body crop, transparent padding; icons centered on square canvases without per-image resampling."
+}

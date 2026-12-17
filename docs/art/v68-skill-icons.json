@@ -1,0 +1,21 @@
+{
+  "source": "/workspace/generated_images/exec-42116aae-ea65-40be-92f8-858f5c281477.png",
+  "reference": "assets/painted/control-attack.png",
+  "outputs": [
+    "assets/painted/hud68-dragon-fireball.png",
+    "assets/painted/hud68-dragon-dash.png",
+    "assets/painted/hud68-dragon-icelance.png",
+    "assets/painted/hud68-dragon-lightning.png",
+    "assets/painted/hud68-dragon-clones.png",
+    "assets/painted/hud68-demon-fireball.png",
+    "assets/painted/hud68-demon-dash.png",
+    "assets/painted/hud68-demon-icelance.png",
+    "assets/painted/hud68-demon-lightning.png",
+    "assets/painted/hud68-demon-clones.png",
+    "assets/painted/hud68-slime-fireball.png",
+    "assets/painted/hud68-slime-dash.png",
+    "assets/painted/hud68-slime-icelance.png",
+    "assets/painted/hud68-slime-lightning.png",
+    "assets/painted/hud68-slime-clones.png"
+  ]
+}

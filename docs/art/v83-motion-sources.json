@@ -1,0 +1,24 @@
+{
+  "source": "/workspace/generated_images/exec-23f02dfc-0bf1-4de6-b217-dbc3ab34bc01.png",
+  "frames": [
+    "hero83-dragon-run-ready",
+    "hero83-dragon-run-push",
+    "hero83-dragon-punch-prepare",
+    "hero83-dragon-punch-recover",
+    "hero83-dragon-land-impact",
+    "hero83-dragon-land-recover",
+    "hero83-slime-run-ready",
+    "hero83-slime-run-push",
+    "hero83-slime-punch-prepare",
+    "hero83-slime-punch-recover",
+    "hero83-slime-land-impact",
+    "hero83-slime-land-recover",
+    "hero83-demon-run-ready",
+    "hero83-demon-run-push",
+    "hero83-demon-punch-prepare",
+    "hero83-demon-punch-recover",
+    "hero83-demon-land-impact",
+    "hero83-demon-land-recover"
+  ],
+  "registration": "Shared upright recovery unit per race; foot bounds per pose; no per-pose resampling."
+}
