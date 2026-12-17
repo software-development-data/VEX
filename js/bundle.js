@@ -1,4 +1,35 @@
 (() => {
+  // js/quests.js
+  var STARTER_QUESTS = [
+    { id: "explore", name: "B\u01B0\u1EDBc ch\xE2n \u0111\u1EA7u ti\xEAn", goal: 2, metric: (s) => new Set(s.visitedProvinces || []).size, hint: "B\u1EA5m \u0111\xE1 d\u1ECBch chuy\u1EC3n, ch\u1ECDn m\u1ED9t map \u0111\u1EE7 c\u1EA5p r\u1ED3i d\u1ECBch chuy\u1EC3n \u0111\u1EC3 kh\xE1m ph\xE1.", gold: 300, xp: 100 },
+    { id: "hunt", name: "R\xE8n luy\u1EC7n linh l\u1EF1c", goal: 10, metric: (s) => s.kills || 0, hint: "R\u1EDDi map ch\xEDnh, \u0111\xE1nh b\u1EA1i 10 qu\xE1i v\u1EADt.", gold: 700, xp: 300 },
+    { id: "boss", name: "Th\u1EED th\xE1ch th\u1EE7 l\u0129nh", goal: 1, metric: (s) => s.bossKills || 0, hint: "T\xECm v\xE0 \u0111\xE1nh b\u1EA1i m\u1ED9t boss ngo\xE0i map ch\xEDnh.", gold: 1200, xp: 800 },
+    { id: "farm-harvest", name: "Qu\u1EA3 qu\u1EF7 \u0111\u1EA7u m\xF9a", goal: 1, metric: (s) => s.farm?.devilTree?.totalHarvests || 0, hint: "\u0110\u1EBFn Trang Tr\u1EA1i, thu ho\u1EA1ch c\xE2y qu\u1EF7 khi c\xF3 qu\u1EA3.", gold: 150, xp: 150 },
+    { id: "farm-fruit", name: "H\u1ED3i ph\u1EE5c linh l\u1EF1c", goal: 1, metric: (s) => s.devilFruitUsed || 0, hint: "M\u1EDF Trang b\u1ECB \u2192 H\xE0nh trang, d\xF9ng m\u1ED9t qu\u1EA3 qu\u1EF7 \u0111\u1EC3 h\u1ED3i HP/MP.", gold: 150, xp: 200 },
+    { id: "equipment", name: "Trang b\u1ECB chi\u1EBFn l\u1EE3i ph\u1EA9m", goal: 1, metric: (s) => Object.values(s.wornGear || {}).filter(Boolean).length, hint: "Nh\u1EB7t trang b\u1ECB t\u1EEB qu\xE1i v\xE0 m\u1EB7c trong H\xE0nh trang.", gold: 200, xp: 250 }
+  ];
+  function currentQuest(state2) {
+    state2.questClaims ??= [];
+    const q = STARTER_QUESTS.find((q2) => !state2.questClaims.includes(q2.id));
+    return q ? { ...q, progress: Math.min(q.goal, q.metric(state2)), ready: q.metric(state2) >= q.goal } : null;
+  }
+  function acceptQuest(state2) {
+    const q = currentQuest(state2);
+    if (!q) return null;
+    state2.acceptedQuestId = q.id;
+    return q;
+  }
+  function claimQuest(state2) {
+    const q = currentQuest(state2);
+    if (!q?.ready || state2.acceptedQuestId !== q.id) return null;
+    state2.acceptedQuestId = null;
+    state2.inventory.potionsHp = (state2.inventory.potionsHp || 0) + 2;
+    state2.inventory.potionsMp = (state2.inventory.potionsMp || 0) + 2;
+    state2.questClaims.push(q.id);
+    state2.gold += q.gold;
+    return q;
+  }
+
   // js/data/provinceVisuals.js
   var PROVINCE_VISUALS = {
     hanoi: ["H\xE0 N\u1ED9i", "city", "Th\xE1p R\xF9a  -  H\u1ED3 Ho\xE0n Ki\u1EBFm", 21.03, 105.85],
@@ -98,7 +129,7 @@
       id: "haiphong",
       name: "H\u1EA3i Ph\xF2ng - H\u1EA3i D\u01B0\u01A1ng",
       regionId: 1,
-      minLevel: 5,
+      minLevel: 1,
       x: 56,
       y: 21,
       landmark: "\u0110\u1EA1i C\u1EA3ng Ph\xE1p Thu\u1EADt  -  \u0110\u1EA3o C\xE1t B\xE0",
@@ -511,6 +542,35 @@
   }
   function getRegion(regionId) {
     return REGIONS.find((r) => r.id === regionId) || REGIONS[0];
+  }
+
+  // js/villageNPCs.js
+  var VILLAGERS = [{ name: "M\u1ED9c An", role: "Th\u01B0\u01A1ng nh\xE2n", menu: "shop" }, { name: "H\u1EA3i Du", role: "D\u1EABn \u0111\u01B0\u1EDDng", menu: "map" }, { name: "R\xEAu Nh\u1ECF", role: "L\xE0m v\u01B0\u1EDDn", menu: "farm" }, { name: "Minh Th\u01B0", role: "B\u1EA3n \u0111\u1ED3", menu: "map" }, { name: "B\xE0 Di\u1EC7p", role: "D\u01B0\u1EE3c s\u01B0", menu: "disciple" }, { name: "H\u1ED3ng Luy\u1EC7n", role: "Th\u1EE3 r\xE8n", menu: "forge" }, { name: "T\u1EED V\xE2n", role: "Th\u1EA7y luy\u1EC7n", menu: "disciple" }, { name: "Lam Chi", role: "Ng\u01B0\u1EDDi h\u01B0\u1EDBng d\u1EABn", menu: "stats" }];
+  var HUB_MAPS = Object.freeze(["hanoi", "danang", "hcm", "quangtri"]);
+  var NPC_PLACEMENTS = { hanoi: [0, 1, 2], danang: [5, 7], hcm: [0, 4, 6], quangtri: [3, 5, 6], trangtrai: [2] };
+  function villagersFor(world2) {
+    const id = world2.province?.id, ids = NPC_PLACEMENTS[id] || [], list = ids.map((index, i) => ({ ...VILLAGERS[index], index, x: 445 + i * 180, y: 232 }));
+    if (HUB_MAPS.includes(id)) list.push({ name: { hanoi: "An B\xECnh", danang: "H\u1EA3i An", hcm: "Gia An", quangtri: "Th\xE0nh An" }[id], role: "Tr\u01B0\u1EDFng l\xE0ng \xB7 Nhi\u1EC7m v\u1EE5 & h\u1ED3i sinh", menu: "residence", index: 7, x: 220, y: 232 });
+    return list;
+  }
+
+  // js/questNavigation89.js
+  function questRoute89(s, province) {
+    const q = currentQuest(s);
+    if (!q) return null;
+    const base = { questId: q.id };
+    if (s.acceptedQuestId !== q.id) return { ...base, kind: "accept", map: HUB_MAPS.includes(province.id) ? province.id : "hanoi", x: 220 };
+    if (q.ready) return { ...base, kind: "reward" };
+    if (q.id === "farm-fruit") return { ...base, kind: "inventory", filter: "recovery" };
+    if (q.id === "equipment" && s.gearBag?.length) return { ...base, kind: "inventory", filter: "gear" };
+    if (q.id === "farm-harvest") return { ...base, kind: "harvest", map: "trangtrai", x: 1e3 };
+    if (q.id === "explore") {
+      const target2 = [FARM_MAP, ...PROVINCES].find((p) => p.minLevel <= s.level && !s.visitedProvinces.includes(p.id));
+      return target2 ? { ...base, kind: "travel", map: target2.id, x: 840 } : null;
+    }
+    const candidates = PROVINCES.filter((p) => !HUB_MAPS.includes(p.id) && p.minLevel <= s.level && (q.id !== "boss" || s.level <= p.minLevel + 5));
+    const target = candidates.find((p) => p.id === province.id) || candidates.sort((a, b) => Math.abs(a.minLevel - s.level) - Math.abs(b.minLevel - s.level))[0];
+    return target ? { ...base, kind: q.id === "boss" ? "boss" : "hunt", map: target.id, x: q.id === "boss" ? 1560 : 520 } : { ...base, kind: "blocked" };
   }
 
   // js/teleport88.js
@@ -1535,16 +1595,6 @@
 
   // assets/painted/terrain-geometry.js
   var terrain_geometry_default = { "cave": { "width": 433, "height": 343, "padding": 16, "surface": 0.65 }, "wood": { "width": 433, "height": 231, "padding": 16, "surface": 0.41 }, "karst": { "width": 433, "height": 323, "padding": 16, "surface": 0.58 }, "citadel": { "width": 437, "height": 213, "padding": 16, "surface": 0.46 }, "volcano": { "width": 433, "height": 249, "padding": 16, "surface": 0.34 }, "roof": { "width": 434, "height": 275, "padding": 16, "surface": 0.55 }, "dock": { "width": 432, "height": 289, "padding": 16, "surface": 0.56 }, "coast": { "width": 436, "height": 313, "padding": 16, "surface": 0.54 }, "stone": { "width": 2061, "height": 281, "padding": 16, "surface": 0.12 }, "bridge": { "width": 2133, "height": 344, "padding": 16, "surface": 0.62, "profile": [68, 44, 40.5, 37, 37, 45, 45, 43.5, 40.5, 36, 29, 22, 16.5, 14, 14, 15, 15, 13, 9, 5, 25, 23.5, 19.5, 13, 41.5, 36.5, 28.5, 25, 25, 200, 195, 160.5, 159, 162, 145, 130.5, 120, 130.5, 117.5, 107, 99.5, 95.5, 103.5, 96, 91, 87, 85, 96.5, 93.5, 92, 91, 91, 106, 106, 108, 111, 130, 133.5, 138.5, 145.5, 165, 172.5, 178, 161, 159, 208, 209, 208, 205.5, 164, 159, 179.5, 171.5, 154, 134.5, 117.5, 104, 111, 103, 88.5, 74.5, 63, 53.5, 49, 59.5, 49.5, 39.5, 32.5, 26.5, 22, 18, 33.5, 29, 24, 21, 18, 16, 16, 30.5, 29, 28, 28, 28.5, 30, 48, 49, 51, 53, 57, 78, 81, 85.5, 90.5, 106, 119, 125, 132, 156, 163, 170.5, 184.5, 161.5, 159.5, 210, 211, 211, 209, 164, 159, 185, 176.5, 160.5, 144.5, 132.5, 138.5, 128.5, 117, 108.5, 101.5, 110, 103.5, 96.5, 91, 87, 86, 98.5, 95, 93, 93, 94, 108, 109, 111, 115, 135, 139, 145, 152.5, 173.5, 181.5, 176.5, 160, 160, 209, 207.5, 202.5, 193.5, 180.5, 162, 144, 132.5, 126.5, 131.5, 121.5, 116, 114, 114, 112, 108, 102], "worldX": 1080, "worldWidth": 720 } };
-
-  // js/villageNPCs.js
-  var VILLAGERS = [{ name: "M\u1ED9c An", role: "Th\u01B0\u01A1ng nh\xE2n", menu: "shop" }, { name: "H\u1EA3i Du", role: "D\u1EABn \u0111\u01B0\u1EDDng", menu: "map" }, { name: "R\xEAu Nh\u1ECF", role: "L\xE0m v\u01B0\u1EDDn", menu: "farm" }, { name: "Minh Th\u01B0", role: "B\u1EA3n \u0111\u1ED3", menu: "map" }, { name: "B\xE0 Di\u1EC7p", role: "D\u01B0\u1EE3c s\u01B0", menu: "disciple" }, { name: "H\u1ED3ng Luy\u1EC7n", role: "Th\u1EE3 r\xE8n", menu: "forge" }, { name: "T\u1EED V\xE2n", role: "Th\u1EA7y luy\u1EC7n", menu: "disciple" }, { name: "Lam Chi", role: "Ng\u01B0\u1EDDi h\u01B0\u1EDBng d\u1EABn", menu: "stats" }];
-  var HUB_MAPS = Object.freeze(["hanoi", "danang", "hcm", "quangtri"]);
-  var NPC_PLACEMENTS = { hanoi: [0, 1, 2], danang: [5, 7], hcm: [0, 4, 6], quangtri: [3, 5, 6], trangtrai: [2] };
-  function villagersFor(world2) {
-    const id = world2.province?.id, ids = NPC_PLACEMENTS[id] || [], list = ids.map((index, i) => ({ ...VILLAGERS[index], index, x: 445 + i * 180, y: 232 }));
-    if (HUB_MAPS.includes(id)) list.push({ name: { hanoi: "An B\xECnh", danang: "H\u1EA3i An", hcm: "Gia An", quangtri: "Th\xE0nh An" }[id], role: "Tr\u01B0\u1EDFng l\xE0ng \xB7 Nhi\u1EC7m v\u1EE5 & h\u1ED3i sinh", menu: "residence", index: 7, x: 220, y: 232 });
-    return list;
-  }
 
   // js/vexWorld.js
   var VEX_RULES = Object.freeze({ initialCount: 3, respawnMs: 15 * 60 * 1e3, normalHp: 12e3, superHp: 36e3 });
@@ -2802,6 +2852,7 @@
     if (hp && (!Number.isFinite(maxHp) || maxHp <= 0) || mp && (!Number.isFinite(maxMp) || maxMp <= 0)) return false;
     if ((!hp || d.hp >= maxHp) && (!mp || (d.mp ?? maxMp) >= maxMp)) return false;
     stock[field]--;
+    if (fruit) s.devilFruitUsed = (s.devilFruitUsed || 0) + 1;
     if (hp) d.hp = Math.min(maxHp, d.hp + maxHp * (fruit ? lv * 0.1 : 0.5));
     if (mp) d.mp = Math.min(maxMp, (d.mp ?? maxMp) + maxMp * (fruit ? lv * 0.1 : 0.5));
     saveState(s);
@@ -2967,37 +3018,6 @@
         };
       });
     }).observe(body, { childList: true, subtree: true });
-  }
-
-  // js/quests.js
-  var STARTER_QUESTS = [
-    { id: "explore", name: "B\u01B0\u1EDBc ch\xE2n \u0111\u1EA7u ti\xEAn", goal: 2, metric: (s) => new Set(s.visitedProvinces || []).size, hint: "\u0110i t\u1EDBi cu\u1ED1i map \u0111\u1EC3 kh\xE1m ph\xE1 m\u1ED9t map kh\xE1c.", gold: 300, xp: 100 },
-    { id: "hunt", name: "R\xE8n luy\u1EC7n linh l\u1EF1c", goal: 10, metric: (s) => s.kills || 0, hint: "R\u1EDDi map ch\xEDnh, \u0111\xE1nh b\u1EA1i 10 qu\xE1i v\u1EADt.", gold: 700, xp: 300 },
-    { id: "boss", name: "Th\u1EED th\xE1ch th\u1EE7 l\u0129nh", goal: 1, metric: (s) => s.bossKills || 0, hint: "T\xECm v\xE0 \u0111\xE1nh b\u1EA1i m\u1ED9t boss ngo\xE0i map ch\xEDnh.", gold: 1200, xp: 800 },
-    { id: "farm-harvest", name: "Qu\u1EA3 qu\u1EF7 \u0111\u1EA7u m\xF9a", goal: 1, metric: (s) => s.farm?.devilTree?.totalHarvests || 0, hint: "\u0110\u1EBFn Trang Tr\u1EA1i, thu ho\u1EA1ch c\xE2y qu\u1EF7 khi c\xF3 qu\u1EA3.", gold: 150, xp: 150 },
-    { id: "farm-fruit", name: "H\u1ED3i ph\u1EE5c linh l\u1EF1c", goal: 1, metric: (s) => s.devilFruitUsed || 0, hint: "M\u1EDF Trang b\u1ECB \u2192 H\xE0nh trang, d\xF9ng m\u1ED9t qu\u1EA3 qu\u1EF7 \u0111\u1EC3 h\u1ED3i HP/MP.", gold: 150, xp: 200 },
-    { id: "equipment", name: "Trang b\u1ECB chi\u1EBFn l\u1EE3i ph\u1EA9m", goal: 1, metric: (s) => Object.keys(s.wornGear || {}).length, hint: "Nh\u1EB7t trang b\u1ECB t\u1EEB qu\xE1i v\xE0 m\u1EB7c trong H\xE0nh trang.", gold: 200, xp: 250 }
-  ];
-  function currentQuest(state2) {
-    state2.questClaims ??= [];
-    const q = STARTER_QUESTS.find((q2) => !state2.questClaims.includes(q2.id));
-    return q ? { ...q, progress: Math.min(q.goal, q.metric(state2)), ready: q.metric(state2) >= q.goal } : null;
-  }
-  function acceptQuest(state2) {
-    const q = currentQuest(state2);
-    if (!q) return null;
-    state2.acceptedQuestId = q.id;
-    return q;
-  }
-  function claimQuest(state2) {
-    const q = currentQuest(state2);
-    if (!q?.ready || state2.acceptedQuestId !== q.id) return null;
-    state2.acceptedQuestId = null;
-    state2.inventory.potionsHp = (state2.inventory.potionsHp || 0) + 2;
-    state2.inventory.potionsMp = (state2.inventory.potionsMp || 0) + 2;
-    state2.questClaims.push(q.id);
-    state2.gold += q.gold;
-    return q;
   }
 
   // js/farming.js
@@ -6695,7 +6715,7 @@
       }
       const journey = document.getElementById("hud-journey");
       if (journey) {
-        const q = currentQuest(state2), key2 = q ? q.id + ":" + q.progress : "complete";
+        const q = currentQuest(state2), accepted = q && state2.acceptedQuestId === q.id, key2 = q ? q.id + ":" + q.progress + ":" + accepted : "complete";
         if (journey.dataset.quest !== key2) {
           journey.dataset.quest = key2;
           journey.replaceChildren();
@@ -6704,24 +6724,9 @@
           journey.append(text);
           if (q) {
             journey.title = q.hint + ` Th\u01B0\u1EDFng ${q.gold} v\xE0ng, ${q.xp} XP.`;
-            if (q.ready && state2.acceptedQuestId === q.id) {
-              const button = document.createElement("button");
-              button.className = "btn-xs";
-              button.textContent = "Nh\u1EADn th\u01B0\u1EDFng";
-              button.onclick = () => {
-                const reward = claimQuest(state2);
-                if (reward) {
-                  grantExp(state2, reward.xp);
-                  addLog(state2, `Ho\xE0n th\xE0nh ${reward.name}: +${reward.gold} v\xE0ng, +${reward.xp} XP.`);
-                  saveState(state2);
-                }
-              };
-              journey.append(button);
-            } else {
-              const hint = document.createElement("small");
-              hint.textContent = state2.acceptedQuestId === q.id ? q.hint : "G\u1EB7p Tr\u01B0\u1EDFng l\xE0ng \u0111\u1EC3 nh\u1EADn nhi\u1EC7m v\u1EE5 n\xE0y.";
-              journey.append(hint);
-            }
+            const hint = document.createElement("small");
+            hint.textContent = accepted ? q.ready ? "Ho\xE0n th\xE0nh \xB7 t\u1EF1 nh\u1EADn th\u01B0\u1EDFng..." : q.hint : "B\u1EA5m \u0111\u1EC3 t\u1EF1 \u0111\u1EBFn Tr\u01B0\u1EDFng l\xE0ng v\xE0 nh\u1EADn nhi\u1EC7m v\u1EE5.";
+            journey.append(hint);
           }
         }
       }
@@ -7782,6 +7787,11 @@
         if (k === "escape") ui.closeModal();
         return;
       }
+      if (state.questNavigation && ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
+        state.questNavigation = null;
+        keys.a = false;
+        keys.d = false;
+      }
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
         e.preventDefault();
       }
@@ -7926,7 +7936,21 @@
       }
       keys.w = false;
       player.isFlying = false;
-      state.questNavigation = ["hanoi", "danang", "hcm", "quangtri"].includes(world.province.id) ? world.province.id : "hanoi";
+      const route = questRoute89(state, world.province);
+      if (!route) {
+        addLog(state, "\u0110\xE3 ho\xE0n th\xE0nh nhi\u1EC7m v\u1EE5 kh\u1EDFi \u0111\u1EA7u.");
+        return;
+      }
+      if (route.kind === "inventory") {
+        ui.bagFilter68 = route.filter;
+        ui.openModal("equipment", state, world);
+        return;
+      }
+      if (route.kind === "blocked") {
+        addLog(state, "Ch\u01B0a c\xF3 map ph\xF9 h\u1EE3p c\u1EA5p hi\u1EC7n t\u1EA1i. H\xE3y luy\u1EC7n c\u1EA5p tr\u01B0\u1EDBc.");
+        return;
+      }
+      if (route.kind !== "reward") state.questNavigation = route;
     };
     const questPanel = journeyControl.closest(".journey-panel");
     questPanel.onclick = journeyControl.onclick;
@@ -8222,18 +8246,31 @@
     state.auraMaintained = (combat.raceAuras || []).some((a) => !a.echo && a.actor === player);
     recoverParty(state, dt, player);
     if (state.questNavigation) {
-      const home = state.questNavigation;
-      if (world.province.id !== home) travelToProvince(home, false);
-      else {
-        const delta = 220 - player.x;
+      const route = typeof state.questNavigation === "string" ? { map: state.questNavigation, x: 220, kind: "accept" } : state.questNavigation;
+      if (route.questId && currentQuest(state)?.id !== route.questId) {
+        state.questNavigation = null;
+        keys.a = false;
+        keys.d = false;
+      } else if (world.province.id !== route.map) {
+        if (travelToProvince(route.map, true) === false) {
+          state.questNavigation = null;
+          keys.a = false;
+          keys.d = false;
+        }
+      } else {
+        const delta = route.x - player.x;
         keys.d = delta > 12;
         keys.a = delta < -12;
         if (Math.abs(delta) <= 12) {
           keys.a = false;
           keys.d = false;
-          acceptQuest(state);
           state.questNavigation = null;
-          ui.openModal("residence", state, world);
+          if (route.kind === "accept") {
+            const accepted = acceptQuest(state);
+            if (accepted) addLog(state, "\u0110\xE3 nh\u1EADn nhi\u1EC7m v\u1EE5: " + accepted.name);
+            ui.openModal("residence", state, world);
+          } else if (route.kind === "harvest") treeInteraction83?.activate();
+          else if (route.kind === "boss" || route.kind === "hunt") addLog(state, currentQuest(state)?.hint || "\u0110\xE3 t\u1EDBi khu v\u1EF1c nhi\u1EC7m v\u1EE5.");
           saveState(state);
         }
       }

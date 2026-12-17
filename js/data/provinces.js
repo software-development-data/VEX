@@ -20,7 +20,7 @@ export const PROVINCES = [
     boss: { name: "Cóc Tinh Đầm Sen", fx: "slime", hp: 520, atk: 24, exp: 260, gold: 220, jewel: 0 }
   },
   {
-    id: "haiphong", name: "Hải Phòng - Hải Dương", regionId: 1, minLevel: 5, x: 56, y: 21,
+    id: "haiphong", name: "Hải Phòng - Hải Dương", regionId: 1, minLevel: 1, x: 56, y: 21,
     landmark: "Đại Cảng Pháp Thuật  -  Đảo Cát Bà",
     neighbors: ["hanoi", "bacninh", "hungyen", "quangninh"],
     monsters: [{ name: "Thủy Quỷ Cảng Cổ", fx: "jellyfish", hp: 145, atk: 14, exp: 55, gold: 36 }, { name: "Dơi Đêm Bến Cảng", fx: "bat", hp: 130, atk: 16, exp: 50, gold: 34 }],

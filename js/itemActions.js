@@ -16,7 +16,7 @@ export function useRecoveryItem(s,key,kind='hero'){
  const maxHp=kind==='hero'?s.derived?.maxHp:d.maxHp||50,maxMp=kind==='hero'?s.derived?.maxMp:d.maxMp||50,hp=fruit||key==='potionsHp',mp=fruit||key==='potionsMp';
  if(hp&&(!Number.isFinite(maxHp)||maxHp<=0)||mp&&(!Number.isFinite(maxMp)||maxMp<=0))return false;
  if((!hp||d.hp>=maxHp)&&(!mp||(d.mp??maxMp)>=maxMp))return false;
- stock[field]--;
+ stock[field]--;if(fruit)s.devilFruitUsed=(s.devilFruitUsed||0)+1;
  if(hp)d.hp=Math.min(maxHp,d.hp+maxHp*(fruit?lv*.1:.5));
  if(mp)d.mp=Math.min(maxMp,(d.mp??maxMp)+maxMp*(fruit?lv*.1:.5));
  saveState(s);return true;
