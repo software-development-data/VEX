@@ -1,3 +1,4 @@
+import{uprightCombatPose87}from'./uprightCombat87.js';
 import {HERO_TRANSITION83_FILES,drawHeroTransition83} from './heroTransition83.js';
 import {COMPANION_ACTION72_FILES,drawCompanionAction72} from './companionAction72.js';
 import {COMPANION_ACTION_FILES,drawCompanionAction71} from './companionAction71.js';
@@ -44,6 +45,7 @@ export function loadPaintedAssets(){
 }
 export function drawPaintedPortrait(c,race='dragon'){if(race!=='dragon'&&assets['hero-'+race+'-portrait.png']){c.drawImage(assets['hero-'+race+'-portrait.png'],0,0,c.canvas.width,c.canvas.height);return true;}if(race!=='dragon'){c.clearRect(0,0,c.canvas.width,c.canvas.height);return true;}if(!assets['portrait.png'])return false;c.drawImage(assets['portrait.png'],0,0,c.canvas.width,c.canvas.height);return true;}
 export function drawPaintedFighter(c,x,y,o={}){
+ o=uprightCombatPose87(o);
  if(drawHeroTransition83(c,assets,x,y,o))return true;
  if(o.skin&&drawCompanionAction72(c,assets,x,y,o.skin,o))return true;
  if(o.skin&&drawCompanionAction71(c,assets,x,y,o.skin,o))return true;
@@ -69,6 +71,7 @@ export function drawPaintedCreature(c,x,y,type,t,o={}){
 }
 
 export function paintedSkillOrigin(player,rig){
+ player=uprightCombatPose87(player);
  if(!rig.mounted&&(player.race||'dragon')==='dragon'&&(!player.raceForm||player.raceForm==='human')&&dragonFlightActive(player)&&player.animState!=='attack')return dragonFlightOrigin(player);
  if(!rig.mounted&&['slime','demon'].includes(player.race)&&(!player.raceForm||player.raceForm==='human')&&dragonFlightActive(player)&&player.animState!=='attack')return raceFlightOrigin69(player);
  if(raceGeometry[player.race]){const kind=player.raceForm&&player.raceForm!=='human'?'form':rig.mounted?'riding':'human',g=raceGeometry[player.race][kind],hand=g.releaseHand||[g.pivot[0]+55,g.pivot[1]-85],dir=player.flip?-1:1;return{x:player.x+rig.rider.x+dir*(hand[0]-g.pivot[0])/g.worldScale,y:player.y+rig.rider.y+(hand[1]-g.pivot[1])/g.worldScale};}
@@ -118,7 +121,7 @@ export function drawWorldEffect(c,key,x,y,time,status='green'){
  c.restore();return true;
 }
 
-export function drawCatalogSprite(c,x,y,key,o={}){if(drawCompanionAction72(c,assets,x,y,key,o)||drawCompanionAction71(c,assets,x,y,key,o))return true;if(drawChildCompanion(c,assets,x,y,key,o))return true;if(drawCompanionFrame(c,assets,x,y,key,o))return true;if(transformGeometry[key])return drawTransformedSprite(c,x,y,key,o);const im=assets[key+'-atlas.png'];if(!im)return false;const row=o.animState==='walk'?1:o.animState==='attack'?2:o.animState==='cast'?3:0,frame=row*4+Math.floor((o.animTime||0)*7)%4;c.save();c.translate(x,y);c.scale(o.flip?-1:1,1);c.globalAlpha*=o.alpha??1;c.drawImage(im,frame%4*480,Math.floor(frame/4)*480,480,480,-40,-73.33,80,80);c.restore();return true;}
+export function drawCatalogSprite(c,x,y,key,o={}){o=uprightCombatPose87(o);if(drawCompanionAction72(c,assets,x,y,key,o)||drawCompanionAction71(c,assets,x,y,key,o))return true;if(drawChildCompanion(c,assets,x,y,key,o))return true;if(drawCompanionFrame(c,assets,x,y,key,o))return true;if(transformGeometry[key])return drawTransformedSprite(c,x,y,key,o);const im=assets[key+'-atlas.png'];if(!im)return false;const row=o.animState==='walk'?1:o.animState==='attack'?2:o.animState==='cast'?3:0,frame=row*4+Math.floor((o.animTime||0)*7)%4;c.save();c.translate(x,y);c.scale(o.flip?-1:1,1);c.globalAlpha*=o.alpha??1;c.drawImage(im,frame%4*480,Math.floor(frame/4)*480,480,480,-40,-73.33,80,80);c.restore();return true;}
 
 export function drawPaintedMonster(c,x,y,type,time,o={}){const types=['slime','flying-skull','ghost','wisp','bat','eyeball','jellyfish','snake','butterfly','spirit-flame','arcane-orb','iron-buffalo'],index=types.indexOf(type),im=assets['monsters-v29-atlas.png'];if(index<0||!im)return false;const frame=index*2+Math.floor(time*5)%2,size=o.isBoss?85:({'slime':30,'bat':24,'butterfly':18,'wisp':22,'eyeball':26,'snake':32,'iron-buffalo':70,'spirit-flame':26}[type]||40);c.save();c.translate(x,y);c.scale(o.flip?-1:1,1);if(o.hitFlash>0)c.filter='brightness(1.5)';c.drawImage(im,frame%4*384,Math.floor(frame/4)*384,384,384,-size/2,-size*.9375,size,size);c.restore();return true;}
 

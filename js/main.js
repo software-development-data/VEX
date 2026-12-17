@@ -1,3 +1,5 @@
+import{installTeleportStone88,teleportStoneX88,teleportDestination88}from'./teleport88.js';
+let teleportStone88=null;
 import {installDevilTreeInteraction83} from './treeInteraction83.js';
 let treeInteraction83=null;
 import {skillForKey82,ensureSkillLoadout82} from './skillLoadout82.js';
@@ -118,20 +120,20 @@ async function startGameWithState(loadedState) {
 
   document.getElementById("screen-title").classList.add("hidden");
   document.getElementById("screen-game").classList.remove("hidden");
-  runningGame = true;installCombatUtilities(state,world,player,ui);treeInteraction83=installDevilTreeInteraction83(state,world,ui,renderer);refreshCommunity(state);
+  runningGame = true;installCombatUtilities(state,world,player,ui);treeInteraction83=installDevilTreeInteraction83(state,world,ui,renderer);teleportStone88=installTeleportStone88(state,world,ui,renderer);refreshCommunity(state);
   combat.spawnFx(blinkInFx, player.x, player.y, {});
 }
 
 function travelToProvince(provinceId, viaPortal, entrySide=1) {
   state.lastAttacker=null;
   const prov = getProvince(provinceId);
-  const blocked=player.pendingRespawn?'':mapTravelBlock(state,world.province.id,prov.id);if(blocked){if(!state.travelHintAt||Date.now()-state.travelHintAt>3000){addLog(state,blocked);state.travelHintAt=Date.now();}return false;}
+  const blocked=player.pendingRespawn?'':state.level<prov.minLevel?`Cần Lv.${prov.minLevel} để vào ${prov.name}.`:viaPortal?(teleportDestination88(state,provinceId)?'':'Điểm đến không hợp lệ.'):mapTravelBlock(state,world.province.id,prov.id);if(blocked){if(!state.travelHintAt||Date.now()-state.travelHintAt>3000){addLog(state,blocked);state.travelHintAt=Date.now();}return false;}
   state.provinceId = prov.id;
   state.revivedUsedInMap = false;
   syncVexMap(state,world);
   world.loadProvince(prov.id);
   syncVexMap(state,world);
-  player.x = viaPortal ? 960 : entrySide<0 ? WORLD_W-110 : 110;
+  player.x = viaPortal ? teleportStoneX88(prov) : entrySide<0 ? WORLD_W-110 : 110;
   player.y = viaPortal ? MONOLITH_Y : GROUND_Y;
   player.vy = 0;
   player.isFlying = false;player.flightExhausted=false;player.flightNeedsRelease=false;player.flightArtActive=false;player.flightArtTime=0;player.flightLandingTimer=0;
@@ -150,32 +152,13 @@ function travelToProvince(provinceId, viaPortal, entrySide=1) {
   combat.blackHoles = [];
   combat.clones = [];combat.raceAuras=[];
   combat.spawnFx(blinkInFx, player.x, player.y, {});
-  addLog(state, `${viaPortal ? " Dịch chuyển tới" : " Đã đặt chân tới"} ${prov.name}! ${!state.visitedProvinces.includes(prov.id) ? "Hãy chạm Cột Đá Linh Mạch giữa map để mở Waypoint Xanh!" : ""}`);
-  saveState(state);
+  addLog(state, `${viaPortal ? " Dịch chuyển tới" : " Đã đặt chân tới"} ${prov.name}! ${!state.visitedProvinces.includes(prov.id) ? "Bấm đá dịch chuyển để chọn và lưu map." : ""}`);
+  if(!state.visitedProvinces.includes(prov.id))state.visitedProvinces.push(prov.id);state.mapArrival88={name:prov.name,until:Date.now()+2400};
+  saveState(state);return true;
 }
 
 function tryInteract() {
-  // 1. Gần Cột Đá Linh Mạch -> Chạm mở khóa Waypoint Xanh
-  if (Math.hypot(player.x - MONOLITH_X, player.y - MONOLITH_Y) < 48) {
-    const prov = world.province;
-    if (!state.visitedProvinces.includes(prov.id)) {
-      if (state.level >= prov.minLevel) {
-        state.visitedProvinces.push(prov.id);
-        combat.spawnFx(blinkInFx, MONOLITH_X, MONOLITH_Y, {});
-        addLog(state, ` Đã chạm Cột Đá Linh Mạch! Lưu tọa độ dịch chuyển ${prov.name}.`);
-        saveState(state);
-      } else {
-        addLog(state, ` Cần Lv.${prov.minLevel} để kích hoạt Cột Đá Linh Mạch tại ${prov.name}.`);
-      }
-    } else {
-      addLog(state, ` Waypoint ${prov.name} đã được kích hoạt sẵn.`);
-    }
-    return;
-  }
-
-  // Walking through the exit automatically changes map; E does the same.
-  const exit=player.x<LEFT_PORTAL_X+52?-1:player.x>PORTAL_X-52?1:0;
-  if(exit){const next=edgeDestination(world.province.id,exit);if(next)travelToProvince(next.id,false,exit);return;}
+  if(Math.hypot(player.x-teleportStoneX88(world.province),player.y-MONOLITH_Y)<48){ui.selectedMap88=world.province.id;ui.openModal('map',state,world);return;}
 
   if(world.province.isFarm){const spot=[[530,'chest',40],[700,'pasture',80],[1000,'tree',65],[1300,'mounts',100]].find(([x,,r])=>Math.abs(player.x-x)<r);if(spot){if(spot[1]==='tree'){treeInteraction83?.activate();return;}ui.farmTab=spot[1];ui.openModal('farm',state,world);return;}}
   const npc=villagersFor(world).find(n=>Math.hypot(n.x-player.x,n.y-player.y)<22);if(npc){ui.openModal(npc.menu,state,world);return;}
@@ -352,7 +335,7 @@ function setupControls() {
   document.getElementById("btn-mount-hud").title="Thú cưỡi · Tạm khóa";
   document.getElementById("btn-mount-hud").setAttribute("aria-label","Thú cưỡi · Tạm khóa");
   const journeyControl=document.getElementById('hud-journey');journeyControl.setAttribute('role','button');journeyControl.tabIndex=0;journeyControl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();journeyControl.click();}};
-  document.getElementById('hud-journey').onclick=()=>{if(autoFight){state.autoFightMode=2;toggleAutoFight();}keys.w=false;player.isFlying=false;state.questNavigation=['hanoi','danang','hcm','quangtri'].includes(world.province.id)?world.province.id:respawnPoint(state).provinceId;};
+  document.getElementById('hud-journey').onclick=()=>{if(autoFight){state.autoFightMode=2;toggleAutoFight();}keys.w=false;player.isFlying=false;state.questNavigation=['hanoi','danang','hcm','quangtri'].includes(world.province.id)?world.province.id:'hanoi';};
   const questPanel=journeyControl.closest('.journey-panel');questPanel.onclick=journeyControl.onclick;journeyControl.onclick=null;journeyControl.onkeydown=null;journeyControl.removeAttribute('role');journeyControl.removeAttribute('tabindex');questPanel.setAttribute('role','button');questPanel.setAttribute('aria-label','Tự tìm trưởng làng và nhận nhiệm vụ');questPanel.tabIndex=0;questPanel.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();questPanel.click();}};
   document.getElementById('btn-item-shop').onclick=()=>ui.openModal('shop',state,world);
   document.getElementById('btn-titles').onclick=()=>{ui.openModal('titles',state,world);};
@@ -478,8 +461,7 @@ function updatePlayer(dt) {
   if(player.isGrounded){if(player.flightArtActive)player.flightLandingTimer=.12;player.flightArtActive=false;player.flightArtTime=0;}
   else if(player.isFlying||actualLiftHeld&&liftAllowed){if(!player.flightArtActive)player.flightArtTime=0;player.flightArtActive=true;player.flightArtTime=(player.flightArtTime||0)+dt;}
   player.x = Math.max(20, Math.min(WORLD_W - 20, player.x));
-  const edge=crossedMapExit(player.x,mx,LEFT_PORTAL_X,PORTAL_X);
-  if(edge){const next=edgeDestination(world.province.id,edge);if(next){travelToProvince(next.id,false,edge);return;}}
+
 
 
 
@@ -504,9 +486,9 @@ function updatePlayer(dt) {
   // Chạm Cột Đá Linh Mạch tự động mở khóa Waypoint Xanh
   const prov = world.province;
   if (!state.visitedProvinces.includes(prov.id) && state.level >= prov.minLevel) {
-    if (Math.hypot(player.x - MONOLITH_X, player.y - MONOLITH_Y) < 32) {
+    if (Math.hypot(player.x - teleportStoneX88(world.province), player.y - MONOLITH_Y) < 32) {
       state.visitedProvinces.push(prov.id);
-      combat.spawnFx(blinkInFx, MONOLITH_X, MONOLITH_Y, {});
+      combat.spawnFx(blinkInFx,teleportStoneX88(world.province),MONOLITH_Y,{});
       addLog(state, ` Chạm Cột Đá Linh Mạch! Đã mở khóa Waypoint Xanh cho ${prov.name}.`);
       saveState(state);
     }
@@ -636,7 +618,7 @@ function loop(nowMs) {
     if(!document.hidden)refreshCommunity(state,'heartbeat');
   }
 
-  renderer.render(dt, timeSec, state, world, player, disciple, combat,zegion);treeInteraction83?.update();
+  renderer.render(dt, timeSec, state, world, player, disciple, combat,zegion);treeInteraction83?.update();teleportStone88?.update();
   // Text, cooldown decimals and radar need 12 Hz; actor motion keeps every frame.
   if(!ui.lastHudAt || nowMs-ui.lastHudAt>=80){ui.updateHud(state,world,player,combat);ui.lastHudAt=nowMs;}
   requestAnimationFrame(loop);

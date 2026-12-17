@@ -120,7 +120,7 @@ export function createInitialState(config = {}) {
       rageTimer:0,rageCooldown:0,formFlash:0
     },
 
-    secondDisciple:{name:'Zegion',characterId:'zegion',unlocked:false,level:1,mode:'defend'},
+    secondDisciple:{name:'Zegion',characterId:'zegion',unlocked:false,level:1,mode:'attack'},
 
     // Vườn Linh Thảo 8 Bước & Anti-Cheat Clock
     farm: {
@@ -188,19 +188,19 @@ export function computeDerivedStats(state) {
 
   const gear=gearBonuses(state);const training=Math.min(.18,Object.values(state.skillMastery||{}).reduce((n,r)=>n+Math.max(0,(r.level||1)-1)*.0025,0));
   const growth=0,base=racialBase(state);
-  const str = Math.floor((s.STR+growth) * allMul);
-  const agi = Math.floor((s.AGI+growth) * allMul);
-  const vit = Math.floor((s.VIT+growth) * allMul);
-  const intel = Math.floor((s.INT+growth) * allMul);
-  const spi = Math.floor((s.SPI+growth) * allMul);
+  const str = Math.floor((s.STR+growth));
+  const agi = Math.floor((s.AGI+growth));
+  const vit = Math.floor((s.VIT+growth));
+  const intel = Math.floor((s.INT+growth));
+  const spi = Math.floor((s.SPI+growth));
 
-  const maxHp = roundStat((base.hp*(1+vit*.01) + state.equip.hat * 95 + gear.hp)*(1+bonuses.hp));
-  const maxMp = roundStat((base.mp*(1+(intel+spi)*.01) + state.equip.ring * 55+gear.mp)*(1+bonuses.mp));
+  const maxHp = roundStat((base.hp*(1+vit*.01) + state.equip.hat * 95 + gear.hp)*(1+bonuses.hp)*allMul);
+  const maxMp = roundStat((base.mp*(1+(intel+spi)*.01) + state.equip.ring * 55+gear.mp)*(1+bonuses.mp)*allMul);
 
   const physAtk = roundStat(base.attack*(1+str*.01) + state.equip.staff * 16 + gear.attack);
   const spellAtk = roundStat(base.attack*(1+(intel+spi*.25)*.01) + state.equip.staff * 22 + gear.spell);
   const dragonAwakened=state.awakenedTimer>0&&heroRace(state).id==='dragon';
-  const def = roundStat((base.def*(1+vit*.01) + state.equip.robe * 10 + gear.def)*(1+(pet?.defBonus||0)))*(dragonAwakened?2:1);
+  const def = roundStat((base.def*(1+vit*.01) + state.equip.robe * 10 + gear.def)*(1+(pet?.defBonus||0))*allMul)*(dragonAwakened?2:1);
 
   const critRate = Math.min(0.09, base.crit+agi*.0005 + (pet?.critBonus || 0) + bonuses.crit+gear.crit);
   const dodgeRate = Math.min(0.09, 0.03 + agi * 0.0005);
@@ -209,8 +209,8 @@ export function computeDerivedStats(state) {
 
   const awakenMul = state.awakenedTimer > 0 && !dragonAwakened ? 1.65 : 1;
   const petAtkMul = 1 + (pet?.atkBonus || 0) + (pet?.spellBonus || 0);
-  const finalSpellAtk = roundStat(spellAtk * (1+training)*awakenMul * petAtkMul*(1+bonuses.damage))*(dragonAwakened?2:1);
-  const finalPhysAtk = roundStat(physAtk * (1+training)*awakenMul * (1 + (pet?.atkBonus || 0))*(1+bonuses.damage))*(dragonAwakened?2:1);
+  const finalSpellAtk = roundStat(spellAtk * (1+training)*awakenMul * petAtkMul*(1+bonuses.damage)*allMul)*(dragonAwakened?2:1);
+  const finalPhysAtk = roundStat(physAtk * (1+training)*awakenMul * (1 + (pet?.atkBonus || 0))*(1+bonuses.damage)*allMul)*(dragonAwakened?2:1);
 
   return {
     str, agi, vit, intel, spi,
@@ -226,8 +226,8 @@ export function recalcVitality(state, fillFull = false) {
     state.hp = d.maxHp;
     state.mp = d.maxMp;
   } else {
-    state.hp = Math.min(state.hp, d.maxHp);
-    state.mp = Math.min(state.mp, d.maxMp);
+    state.hp = Math.min(Math.max(0,Number.isFinite(state.hp)?state.hp:d.maxHp),d.maxHp);
+    state.mp = Math.min(Math.max(0,Number.isFinite(state.mp)?state.mp:d.maxMp),d.maxMp);
   }
   return d;
 }

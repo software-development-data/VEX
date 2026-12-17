@@ -1,0 +1,15 @@
+#teleport-stone-hit{position:absolute;left:0;top:0;z-index:14;background:none!important;border:0!important;padding:0!important;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+#teleport-stone-hit[hidden],#map-arrival88[hidden]{display:none!important}
+#teleport-stone-hit:focus-visible{outline:2px solid #ffdb88;border-radius:8px}
+#hud-overlay .map88-label{position:absolute;left:24px;top:45px;width:190px;z-index:6;text-align:center;pointer-events:none;background:#25170dc9;padding:3px 5px;box-sizing:border-box}
+#hud-overlay .map88-label #hud-map-title{font:700 12px/16px Georgia,serif!important;color:#ffe3a3;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#hud-overlay .map88-label #hud-map-sub{display:none!important}
+#map-arrival88{position:absolute;top:35%;left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:16px 28px;border:10px solid transparent;border-image:url('../assets/painted/ui83-row.png') 60 fill stretch;color:#ffe7b3;font:bold 22px Georgia,serif;text-align:center;z-index:12;pointer-events:none}
+.map88-panel>header p,.map88-panel p{font-size:12px;line-height:1.6}.map88-current,.map88-selection{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:12px 0;padding:12px;border:12px solid transparent;border-image:url('../assets/painted/ui83-row.png') 60 fill stretch;box-sizing:border-box;min-width:0}.map88-current>div,.map88-selection>div{min-width:0}.map88-panel .map-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:18px}.map88-panel .region-list{max-height:460px;overflow:auto;min-width:0}.map88-panel .prov-row{box-sizing:border-box;width:100%;white-space:normal;gap:6px;min-height:44px}.map88-panel .prov-row small{flex:none}.map88-panel .reg-provs{min-width:0}#map88-notice{min-height:18px;color:#ffda89}
+@media(max-width:650px){.map88-panel .map-layout{grid-template-columns:minmax(0,1fr)}.map88-current,.map88-selection{flex-wrap:wrap}.map88-panel .region-list{max-height:330px}}
+#game-modal .map88-panel .prov-row{background:none!important;border:9px solid transparent!important;border-image:url('../assets/painted/ui83-field.png') 48 fill stretch!important;border-radius:0!important;padding:4px 6px!important;color:#ffe1a5!important}
+#game-modal .map88-panel .prov-row.current{outline:1px solid #ffd57e;outline-offset:-2px}
+#game-modal .map88-panel .prov-row.gray{opacity:.5}
+@media(max-width:480px) and (orientation:portrait){#map-arrival88{top:40%}}
+.map88-current small{display:block;margin-top:4px;color:#d7b67a}
+@media(max-width:480px) and (orientation:portrait){#hud-overlay .map88-label #hud-map-title{font-size:18px!important;line-height:22px!important}}

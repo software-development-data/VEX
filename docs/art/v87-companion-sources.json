@@ -1,0 +1,389 @@
+{
+  "registration": "Largest connected opaque body with 10px source padding; proportional fit to 216px; centered on 256px transparent canvas. No repainting or silhouette stretching.",
+  "assets": {
+    "party87-basic": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        0,
+        0,
+        314,
+        314
+      ],
+      "bodyCrop": [
+        4,
+        7,
+        313,
+        314
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        215
+      ],
+      "paddingMin": 20
+    },
+    "party87-fireball": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        314,
+        0,
+        627,
+        314
+      ],
+      "bodyCrop": [
+        2,
+        6,
+        312,
+        314
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        215
+      ],
+      "paddingMin": 20
+    },
+    "party87-icelance": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        627,
+        0,
+        940,
+        314
+      ],
+      "bodyCrop": [
+        3,
+        6,
+        312,
+        314
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        215
+      ],
+      "paddingMin": 20
+    },
+    "party87-lightning": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        940,
+        0,
+        1254,
+        314
+      ],
+      "bodyCrop": [
+        2,
+        7,
+        312,
+        314
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        214
+      ],
+      "paddingMin": 20
+    },
+    "party87-mist": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        0,
+        314,
+        314,
+        627
+      ],
+      "bodyCrop": [
+        4,
+        4,
+        313,
+        313
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "party87-clones": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        314,
+        314,
+        627,
+        627
+      ],
+      "bodyCrop": [
+        3,
+        4,
+        311,
+        313
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        215,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "party87-transform-ifrit": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        627,
+        314,
+        940,
+        627
+      ],
+      "bodyCrop": [
+        3,
+        4,
+        312,
+        313
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "party87-transform-zegion": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        940,
+        314,
+        1254,
+        627
+      ],
+      "bodyCrop": [
+        2,
+        4,
+        312,
+        313
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        215
+      ],
+      "paddingMin": 20
+    },
+    "party87-transform-lam_diem": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        0,
+        627,
+        314,
+        940
+      ],
+      "bodyCrop": [
+        4,
+        5,
+        313,
+        313
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        215
+      ],
+      "paddingMin": 20
+    },
+    "party87-transform-hai_lam": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        314,
+        627,
+        627,
+        940
+      ],
+      "bodyCrop": [
+        3,
+        5,
+        311,
+        313
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "party87-xp": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        627,
+        627,
+        940,
+        940
+      ],
+      "bodyCrop": [
+        3,
+        5,
+        312,
+        313
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        215
+      ],
+      "paddingMin": 20
+    },
+    "ui87-boss": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        940,
+        627,
+        1254,
+        940
+      ],
+      "bodyCrop": [
+        3,
+        5,
+        312,
+        313
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        215
+      ],
+      "paddingMin": 20
+    },
+    "ticket87-recruit": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        0,
+        940,
+        314,
+        1254
+      ],
+      "bodyCrop": [
+        6,
+        24,
+        306,
+        305
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        202
+      ],
+      "paddingMin": 20
+    },
+    "ticket87-exchange": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        314,
+        940,
+        627,
+        1254
+      ],
+      "bodyCrop": [
+        6,
+        24,
+        306,
+        305
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        202
+      ],
+      "paddingMin": 20
+    },
+    "ticket87-skill": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        627,
+        940,
+        940,
+        1254
+      ],
+      "bodyCrop": [
+        6,
+        24,
+        306,
+        306
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        203
+      ],
+      "paddingMin": 20
+    },
+    "ticket87-exchangeSkill": {
+      "source": "/workspace/generated_images/exec-3457177c-bb4e-4819-a584-5962ef47769f.png",
+      "cell": [
+        940,
+        940,
+        1254,
+        1254
+      ],
+      "bodyCrop": [
+        7,
+        24,
+        307,
+        305
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        202
+      ],
+      "paddingMin": 20
+    }
+  }
+}

@@ -40,7 +40,7 @@ function stepActor(dt,a,kind,state,world,combat,target,echo=false){
  if(!target){if(a.actionTimer<=0)a.animState='idle';return;}
  if(a.actionTimer<=0)a.flip=target.x<a.x;const distance=Math.hypot(target.x-a.x,target.y-a.y),kit=actorKit(state,kind);
  if(a.actionTimer<=0){a.animState='idle';let chosen;
-  for(let i=0;i<kit.length;i++){const index=(a.skillCursor+i)%kit.length,s=kit[index];if((a.cooldowns[s.id]||0)>0)continue;if(s.id==='basic'&&distance>42||s.id==='mist'&&distance>120||s.id==='lightning'&&distance>210)continue;if(echo&&s.id==='clones'&&(a.cooldowns.clones||0)>0)continue;chosen=s;a.skillCursor=(index+1)%kit.length;break;}
+  for(let i=0;i<kit.length;i++){const index=(a.skillCursor+i)%kit.length,s=kit[index];if((a.cooldowns[s.id]||0)>0)continue;if(kind!=='hero'&&!echo&&s.id!=='basic'&&((kind==='ifrit'?state.disciple:state.secondDisciple).mp??50)<6)continue;if(s.id==='basic'&&distance>42||s.id==='mist'&&distance>120||s.id==='lightning'&&distance>210)continue;if(echo&&s.id==='clones'&&(a.cooldowns.clones||0)>0)continue;chosen=s;a.skillCursor=(index+1)%kit.length;break;}
   if(chosen&&distance<=310){a.cooldowns[chosen.id]=skillCooldown(state,kind,chosen.id,chosen.cd)/(1+(kind==='hero'?0:((kind==='ifrit'?state.disciple:state.secondDisciple).autoStats?.SPI||0)+companionGearStats(kind==='ifrit'?state.disciple:state.secondDisciple).SPI)*.002);a.animState=chosen.id==='basic'?'attack':'cast';a.skillId=['fireball','icelance','lightning'].includes(chosen.id)?chosen.id:'fireball';a.actionTime=0;a.actionDuration=.42;a.actionTimer=.55;a.pendingAbility={id:chosen.id,target,remaining:.16};}
   else if(distance>32&&move(a,target.x+(target.x>a.x?-26:26),target.y,dt))a.animState='walk';
  }
@@ -54,12 +54,13 @@ export function updateAbilityCompanion(dt,a,kind,player,state,world,combat){
  a.level=config.level;a.companionId=selectedCompanion(state,kind).id;
  a.moveSpeed=115+((config.autoStats?.AGI||0)+companionGearStats(config).AGI)*.15;
  const mode=config.mode,gap=state.awakenedTimer>0?125:state.activeMount!=='none'?90:54,sign=(player.flip?-1:1)*(kind==='ifrit'?-1:1),tx=Math.max(20,Math.min(1900,player.x+gap*sign));
- if(mode!=='attack'&&Math.hypot(a.x-player.x,a.y-player.y)>360){a.x=tx;a.y=player.y;a.vy=0;a.isGrounded=false;a.pendingAbility=null;}
+ if(['defend','follow'].includes(mode)&&Math.hypot(a.x-player.x,a.y-player.y)>360){a.x=tx;a.y=player.y;a.vy=0;a.isGrounded=false;a.pendingAbility=null;}
  const range=mode==='attack'?Infinity:mode==='defend'?160:mode==='follow'?330:0;
  const target=world.enemies.filter(e=>e.hp>0&&(!e.isBoss||bossEligible(Math.max(state.level,config.level),world.province,e))&&Math.hypot(e.x-player.x,e.y-player.y)<range).sort((x,y)=>Math.hypot(x.x-a.x,x.y-a.y)-Math.hypot(y.x-a.x,y.y-a.y))[0];
  if(mode==='rest'){if(!a.pendingAbility?.manual)a.pendingAbility=null;stepActor(dt,a,kind,state,world,combat,null);if(a.actionTimer<=0)a.animState='idle';}
- else{stepActor(dt,a,kind,state,world,combat,target);if(!target&&a.actionTimer<=0)a.animState=move(a,tx,player.y,dt)?'walk':'idle';}
- if(mode==='rest')a.desiredY=a.y;
- settleCompanionFeet(a,dt,world.platforms||PLATFORMS,mode!=='rest'?player:null);
+ else{stepActor(dt,a,kind,state,world,combat,target);if(!target&&a.actionTimer<=0)a.animState=mode==='attack'?'idle':move(a,tx,player.y,dt)?'walk':'idle';}
+ if(mode==='rest'||mode==='attack'&&!target)a.desiredY=a.y;
+ const guide=mode==='attack'?(target?.isFlying?{isFlying:true,isGrounded:false,y:target.y}:null):mode!=='rest'?player:null;
+ settleCompanionFeet(a,dt,world.platforms||PLATFORMS,guide);
  a.clones=updateEchoes(dt,a.clones,kind,state,world,combat,a);
 }

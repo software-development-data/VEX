@@ -309,8 +309,7 @@ export class CombatManager {
 
     const pet = getActivePet(state);
     const goldMul = 1 + (pet?.goldBonus || 0);
-    const normalGold=Math.max(1,Math.floor((world.province?.monsters||[]).reduce((n,m)=>n+(m.gold||0),0)/Math.max(1,world.province?.monsters?.length||1)*goldMul*.18));
-    const goldGain = e.isBoss?normalGold*2:Math.max(1,Math.floor((Number(e.gold)||0)*goldMul*.18));
+    const goldGain=Math.max(1,Math.floor((Number(e.gold)||1)*goldMul));
 
     if(Math.random()/firstBonus<(e.isBoss?DROP_RATES.bossGold:DROP_RATES.gold))world.spawnDrop(e.x,e.y,"gold",goldGain,`${goldGain}V`);
     if(Math.random()/firstBonus<(e.isBoss?DROP_RATES.bossGear:DROP_RATES.gear))world.spawnDrop(e.x,e.y,"gear",rollGear(world.province),"Trang bị");

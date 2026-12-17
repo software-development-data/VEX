@@ -9,8 +9,8 @@ export const COMPANION_SKILLS=Object.freeze({
 });
 export const companionXpForNext=companionXpCurve;
 export function ensureCompanionProgression(state){
- if(!state.secondDisciple)state.secondDisciple={name:'Zegion',unlocked:false,level:1,mode:'defend'};
- for(const d of [state.disciple,state.secondDisciple]){ensureCompanionEquipment(d);d.level=Math.max(1,Math.min(120,Math.floor(d.level||1)));if(!Number.isFinite(d.exp)||d.exp<0)d.exp=0;}
+ if(!state.secondDisciple)state.secondDisciple={name:'Zegion',unlocked:false,level:1,mode:'attack'};
+ for(const d of [state.disciple,state.secondDisciple]){if(!['attack','defend','follow','rest'].includes(d.mode))d.mode='attack';ensureCompanionEquipment(d);d.level=Math.max(1,Math.min(120,Math.floor(d.level||1)));if(!Number.isFinite(d.exp)||d.exp<0)d.exp=0;}
  for(const kind of ['ifrit','zegion']){const d=kind==='ifrit'?state.disciple:state.secondDisciple;companionAutoStats(d,selectedCompanion(state,kind).profile);}
  ensureCollection(state);return state;
 }

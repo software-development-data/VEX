@@ -12,7 +12,7 @@ export function mapMonsterProfile(province={},template={},level=province.minLeve
  return{level:lv,hp:Math.ceil((100+50*n)*growth*species.hp),atk:Math.ceil((10+3*n)*growth*species.atk),exp:Math.ceil(25*lv**1.65*species.exp),gold:Math.max(1,Math.floor(1+lv/8))};
 }
 export function mapBossProfile(province={}){
- const normal=mapMonsterProfile(province),lv=normal.level;
+ const normal=mapMonsterProfile(province,province.boss||{}),lv=normal.level;
  return{level:lv,hp:normal.hp*4,mp:Math.ceil(50*1.05**(lv-1)),atk:Math.ceil(normal.atk*2.3),exp:normal.exp*6,gold:normal.gold*2};
 }
 export function relativeMonsterXp(enemyLevel,attackerLevel){const gap=Math.floor(enemyLevel)-Math.floor(attackerLevel);return gap>=0?Math.min(3,1+gap*.15):Math.max(.01,.85**-gap);}

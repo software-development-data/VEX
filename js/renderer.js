@@ -1,3 +1,4 @@
+import{teleportStoneX88}from'./teleport88.js';
 import {companionHeight70} from './visualScale70.js';
 import {displayTitle69,rankIdentity} from './rankVisual69.js';
 import {mapTravelBlock} from './mapProgression.js';
@@ -262,8 +263,6 @@ export class PixelRenderer {
     ctx.save();
     ctx.scale(this.rasterScale,this.rasterScale);
     ctx.translate(-ox, -VIEW_OY);
-    if(LEFT_PORTAL_X>ox-40&&LEFT_PORTAL_X<ox+680)drawWorldEffect(ctx,'portal',LEFT_PORTAL_X,LEFT_PORTAL_Y,timeSec);
-    if(PORTAL_X>ox-40&&PORTAL_X<ox+680)drawWorldEffect(ctx,'portal',PORTAL_X,PORTAL_Y,timeSec);
     drawSmoothMagic(ctx, combat, timeSec);
     for(const fx of combat.fxList){const age=fx.age||0;if(fx.text){ctx.save();ctx.globalAlpha=Math.max(0,1-age/1.2);ctx.font=fx.crit?'bold 8px sans-serif':'bold 7px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#18202c';ctx.lineWidth=2;ctx.strokeText(fx.text,fx.x,fx.y-age*22);ctx.fillStyle=fx.crit?'#ffe27a':'#fff3df';ctx.fillText(fx.text,fx.x,fx.y-age*22);ctx.restore();}else if(fx.art==='impact'){if(age<.14)drawPaintedSkillVFX(ctx,'impact',fx.x,fx.y,{w:14,h:14,alpha:1-age/.14});}else if(age<.45)drawPaintedSkillVFX(ctx,fx.art||'basic',fx.x,fx.y,{w:fx.size||28+age*35,h:fx.size||28+age*35,alpha:Math.max(0,1-age/.45)});}
 
@@ -366,19 +365,20 @@ export class PixelRenderer {
   drawFarmPlots2D(ctx,state,timeSec){for(const pos of FARM_PLOT_POSITIONS)drawFarmAsset(ctx,pos.x,pos.y,state.farm.plots[pos.id],timeSec);}
 
   drawMonolith2D(ctx, state, province, timeSec) {
+    const stoneX=teleportStoneX88(province);
     const status = getWaypointStatus(state, province);
-    if(drawWorldEffect(ctx,'stone',MONOLITH_X,MONOLITH_Y,timeSec,status))return;
+    if(drawWorldEffect(ctx,'stone',teleportStoneX88(province),MONOLITH_Y,timeSec,status))return;
     const col = status === "green" ? "#4ade80" : status === "yellow" ? "#facc15" : "#64748b";
     ctx.save();
     ctx.strokeStyle = "#161224";
     ctx.lineWidth = 1.4;
     ctx.fillStyle = "#475569";
     ctx.beginPath();
-    ctx.moveTo(MONOLITH_X - 8, MONOLITH_Y);
-    ctx.lineTo(MONOLITH_X - 5, MONOLITH_Y - 34);
-    ctx.lineTo(MONOLITH_X, MONOLITH_Y - 40);
-    ctx.lineTo(MONOLITH_X + 5, MONOLITH_Y - 34);
-    ctx.lineTo(MONOLITH_X + 8, MONOLITH_Y);
+    ctx.moveTo(stoneX - 8, MONOLITH_Y);
+    ctx.lineTo(stoneX - 5, MONOLITH_Y - 34);
+    ctx.lineTo(stoneX, MONOLITH_Y - 40);
+    ctx.lineTo(stoneX + 5, MONOLITH_Y - 34);
+    ctx.lineTo(stoneX + 8, MONOLITH_Y);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -386,7 +386,7 @@ export class PixelRenderer {
     ctx.fillStyle = col;
     ctx.shadowColor = col;
     ctx.shadowBlur = status !== "gray" ? 8 + Math.sin(timeSec * 4) * 3 : 0;
-    ctx.fillRect(MONOLITH_X - 2.2, MONOLITH_Y - 26, 4.4, 14);
+    ctx.fillRect(stoneX - 2.2, MONOLITH_Y - 26, 4.4, 14);
     ctx.restore();
   }
 
@@ -419,10 +419,7 @@ export class PixelRenderer {
     };
 
     const st = getWaypointStatus(state, world.province);
-    drawLbl(MONOLITH_X, MONOLITH_Y - 42, st === "green" ? "Cột Linh Mạch [Xanh]" : "Chạm Mở Khóa [E]", st === "green" ? "#4ade80" : st === "yellow" ? "#facc15" : "#cbd5e1", 12);
-    drawLbl(LEFT_PORTAL_X, LEFT_PORTAL_Y - 34, "← "+edgeDestination(world.province.id,-1).name.split(" (")[0], "#93c5fd", 11);
-    if(mapTravelBlock(state,world.province.id,edgeDestination(world.province.id,1).id))drawLbl(PORTAL_X,PORTAL_Y-56,'Cần hạ boss map', '#ffcf8f',9);
-    drawLbl(PORTAL_X, PORTAL_Y - 40, edgeDestination(world.province.id,1).name.split(" (")[0]+" →", "#d8b4fe", 12);
+    drawLbl(teleportStoneX88(world.province),MONOLITH_Y-56,'Đá dịch chuyển · Bấm / E','#ffe1a3',10);
     if(world.province.isFarm){drawLbl(325,GROUND_Y+20,'Vườn Linh Thảo [E]','#86efac',12);drawLbl(530,GROUND_Y-25,'Rương đồ [E]','#d7d69e',12);drawLbl(1000,GROUND_Y-(62+(state.farm.devilTree?.level||1)*10)-12,'Cây Quỷ Lv.'+(state.farm.devilTree?.level||1)+' [E]','#d7d69e',12);drawLbl(700,GROUND_Y-30,'Pet giữ vườn [E]','#d7d69e',12);drawLbl(1300,GROUND_Y-58,'Chuồng thú cưỡi [E]','#d7d69e',12);}
 
     this.canvas.dataset.targetArrow='';

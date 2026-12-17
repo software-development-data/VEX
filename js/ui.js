@@ -1,3 +1,6 @@
+import{renderTeleportMap88}from'./mapPanel88.js';
+import{companionSkillArtwork87}from'./companionArtwork87.js';
+import{renderCompanionShop87}from'./companionShopPanel87.js';
 import{herbArtwork86}from'./materialArtwork86.js';
 import {updateSkillLoadoutHUD82,renderSkillLoadout82} from './skillLoadout82.js';
 function setHudText(id,text){const el=document.getElementById(id),value=String(text);if(el&&el.textContent!==value)el.textContent=value;}
@@ -43,7 +46,7 @@ import { SKILLS } from "./combat.js";
 import { drawPixelFighter } from "./pixelCharacter.js";
 import { EVOLUTIONS, getEvolution, nextEvolution } from "./evolution.js";
 
-function companionCards(state,kind){const d=kind==='ifrit'?state.disciple:state.secondDisciple;const auto=companionAutoStats(d,selectedCompanion(state,kind).profile);return `<div class="auto-potential"><b>Tiềm năng tự cộng: ${(d.level-1)*5} điểm</b><small>STR +${auto.STR} · AGI +${auto.AGI} · VIT +${auto.VIT} · INT +${auto.INT} · SPI +${auto.SPI}</small></div><div class="companion-xp"><img src="assets/painted/party-companion-xp.jpg" alt="XP"><span>Lv.${d.level} · XP ${d.exp||0}/${companionXpForNext(d.level)}</span><progress max="${companionXpForNext(d.level)}" value="${d.exp||0}"></progress></div><div class="party-skills">${companionSkillCatalog(state,kind).map(s=>{const unlocked=d.level>=s.level,asset=s.id==='transform'?kind+'-transform':s.id==='clones'?'zegion-clones':s.id;const dmg=Math.round(companionPower(state,kind)*s.mult*({fireball:1.65,icelance:1.15,lightning:1.85}[s.id]||1));return `<button class="party-skill ${unlocked?'':'locked'}" data-party-kind="${kind}" data-party-skill="${s.id}" ${unlocked?'':'disabled'}><img src="assets/painted/party-${asset}.jpg" alt=""><b>${s.name}</b><small>Lv.${s.level} · ${unlocked?'Đã mở':'Khóa'}</small><small>${s.id==='transform'?'Biến hình 10s':s.id==='clones'?'2 bản sao · 5,5s':s.id==='mist'?'Làm chậm 4s':'Sát thương ~'+dmg+(s.id==='icelance'?' / mũi':'')}</small><small>Hồi ${skillCooldown(state,kind,s.id,s.cd).toFixed(1)}s · Luyện Lv.${masteryRecord(state,kind,s.id).level}/9 (${masteryRecord(state,kind,s.id).exp} XP)</small></button>`;}).join('')}</div>`;}
+function companionCards(state,kind){const d=kind==='ifrit'?state.disciple:state.secondDisciple;const auto=companionAutoStats(d,selectedCompanion(state,kind).profile);return `<div class="auto-potential"><b>Tiềm năng tự cộng: ${(d.level-1)*5} điểm</b><small>STR +${auto.STR} · AGI +${auto.AGI} · VIT +${auto.VIT} · INT +${auto.INT} · SPI +${auto.SPI}</small></div><div class="companion-xp"><img src="assets/painted/party87-xp.png" alt="XP"><span>Lv.${d.level} · XP ${d.exp||0}/${companionXpForNext(d.level)}</span><progress max="${companionXpForNext(d.level)}" value="${d.exp||0}"></progress></div><div class="party-skills">${companionSkillCatalog(state,kind).map(s=>{const unlocked=d.level>=s.level,asset=companionSkillArtwork87(state,kind,s.id);const dmg=Math.round(companionPower(state,kind)*s.mult*({fireball:1.65,icelance:1.15,lightning:1.85}[s.id]||1));return `<button class="party-skill ${unlocked?'':'locked'}" data-party-kind="${kind}" data-party-skill="${s.id}" ${unlocked?'':'disabled'}><img src="assets/painted/${asset}" alt=""><b>${s.name}</b><small>Lv.${s.level} · ${unlocked?'Đã mở':'Khóa'}</small><small>${s.id==='transform'?'Biến hình 10s':s.id==='clones'?'2 bản sao · 5,5s':s.id==='mist'?'Làm chậm 4s':'Sát thương ~'+dmg+(s.id==='icelance'?' / mũi':'')}</small><small>Hồi ${skillCooldown(state,kind,s.id,s.cd).toFixed(1)}s · Luyện Lv.${masteryRecord(state,kind,s.id).level}/9 (${masteryRecord(state,kind,s.id).exp} XP)</small></button>`;}).join('')}</div>`;}
 
 const DISCIPLE_MODES = [
   { id: "attack", label: " Tự Đánh" },
@@ -179,7 +182,7 @@ export class UIManager {
 
     const prov = world.province;
     const reg = world.region;
-    setHudText("hud-map-title",`${prov.name}`);
+    setHudText("hud-map-title",`${prov.name}`);const arrival=document.getElementById("map-arrival88");if(arrival){arrival.hidden=!(state.mapArrival88?.until>Date.now());if(!arrival.hidden&&arrival.textContent!==state.mapArrival88.name)arrival.textContent=state.mapArrival88.name;}
     setHudText("hud-map-sub",`${reg.name}  -  ${prov.landmark}`);
 
     const modeObj = DISCIPLE_MODES.find(m => m.id === state.disciple.mode) || DISCIPLE_MODES[0];
@@ -450,62 +453,7 @@ export class UIManager {
       };
     }
 
-    else if (this.activeModal === "map") {
-      titleEl.textContent = "Thế Giới · 35 map (34 tỉnh + Trang Trại)";
-      const curProv = world.province;
-      bodyEl.innerHTML = `
-        <button class="btn-sm primary" id="map-open-farm">Trang Trại Linh Thảo · Map thứ 35</button><div class="map-legend">
-          <span class="leg green"> Xanh: Đã lưu tọa độ & đủ cấp (Bấm dịch chuyển ngay)</span>
-          <span class="leg yellow"> Vàng: Đủ cấp nhưng chưa chạm Cột Đá (Đi từ tỉnh lân cận tới)</span>
-          <span class="leg gray"> Xám: Chưa đủ cấp độ yêu cầu</span>
-        </div>
-        <div class="map-layout">
-          <div class="vn-map-board">
-            ${renderProvinceMap(PROVINCES, state, curProv, getWaypointStatus)}
-          </div>
-          <div class="region-list">
-            ${REGIONS.map(r => `
-              <div class="reg-block">
-                <div class="reg-title" style="color:${r.color}">${r.name} <small>(${r.levelRange})</small></div>
-                <div class="reg-provs">
-                  ${PROVINCES.filter(p => p.regionId === r.id).map(p => {
-                    const st = getWaypointStatus(state, p);
-                    const isNeighbor = curProv.neighbors.includes(p.id);
-                    const canWalk = st === "yellow" && isNeighbor;
-                    const label = st === "green" ? "Dịch chuyển" : canWalk ? "Đi bộ sang" : `Lv.${p.minLevel}`;
-                    return `
-                      <button class="prov-row ${st} ${p.id === curProv.id ? "current" : ""}" data-prov="${p.id}">
-                        <span>${PROVINCES.indexOf(p)+1}. ${p.name}</span>
-                        <small>${label}</small>
-                      </button>`;
-                  }).join("")}
-                </div>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      `;
-
-      bodyEl.querySelector('#map-open-farm').onclick=()=>{this.closeModal();window.dispatchEvent(new CustomEvent('travel-farm'));};
-      bodyEl.querySelectorAll("[data-prov]").forEach(btn => {
-        btn.onclick = () => {
-          const target = getProvince(btn.dataset.prov);
-          const st = getWaypointStatus(state, target);
-          const isNeighbor = curProv.neighbors.includes(target.id);
-          if (st === "green") {
-            this.cb.travelToProvince(target.id, true);
-            this.closeModal();
-          } else if (st === "yellow" && isNeighbor) {
-            this.cb.travelToProvince(target.id, false);
-            this.closeModal();
-          } else if (st === "yellow") {
-            addLog(state, ` ${target.name} chưa chạm Cột Đá Linh Mạch! Hãy di chuyển qua các tỉnh lân cận (${target.neighbors.map(n => getProvince(n).name).join(", ")}) để tới mở khóa.`);
-          } else {
-            addLog(state, ` Cần đạt Lv.${target.minLevel} để vào ${target.name}.`);
-          }
-        };
-      });
-    }
+    else if(this.activeModal==='map'){titleEl.textContent='Bản đồ · Dịch chuyển & lưu map';renderTeleportMap88(this,bodyEl,state,world);}
 
     else if (this.activeModal === "pets") {
       titleEl.textContent = " Linh Thú · F → E → D → C → B → A → S → SS → SSR";
@@ -774,55 +722,7 @@ export class UIManager {
       bodyEl.querySelector('#save-residence').onclick=()=>{if(saveRespawnPoint(state,world.province.id)){addLog(state,'Đã lưu điểm hồi sinh tại '+world.province.name);saveState(state);this.renderModal(state,world);}};
     }
     else if(this.activeModal==='disciple'){titleEl.textContent='Đệ Tử · Hồ sơ cá nhân';renderCompanionPanel(this,bodyEl,state,world,companionCards,DISCIPLE_MODES);}
-    else if (["discipleShop"].includes(this.activeModal)) {
-      ensureZegion(state);ensureCollection(state);
-      titleEl.textContent=this.activeModal==='discipleShop'?'Shop Đệ Tử':'Quản Lý Đệ Tử';
-      bodyEl.innerHTML = `
-        <section class="pet-card"><h3>Tiệm vé đệ tử</h3><p>Săn Vex → Super Vex để nhận đệ tử. Đổi đội giữ nguyên cấp và XP. Vé kỹ năng: +30 điểm luyện, tối đa Lv.9.</p>${Object.entries(TICKET_PRICES).map(([id,cost])=>`<button class="btn-sm" data-ticket="${id}"><img src="assets/painted/${({recruit:'item-disciple-ticket',exchange:'ui-reset',skill:'loot-xp',exchangeSkill:'ui-reset'})[id]}.png" width="36" height="36" alt="">${({recruit:'Vé nhận đệ tử',exchange:'Vé đổi đệ tử',skill:'Vé luyện kỹ năng',exchangeSkill:'Vé đổi kỹ năng'})[id]} · ${cost} vàng (${state.companionTickets?.[id]||0})</button>`).join('')}<button class="btn-sm" id="hunt-recruit-boss">Tìm Vex → Super Vex · Nhận đệ tử</button><p>${Object.values(state.companionRoster).filter(r=>r.owned).map(r=>`<span>${r.name} Lv.${r.level} <button class="btn-xs" data-roster="${r.id}" data-slot="ifrit">Đổi vào ô 1</button><button class="btn-xs" data-roster="${r.id}" data-slot="zegion">Đổi vào ô 2</button></span>`).join(' · ')}</p><div>${['ifrit','zegion'].map(kind=>`<label>${kind==='ifrit'?'Đệ tử 1':'Đệ tử 2'}<select id="train-${kind}">${companionSkillCatalog(state,kind).map(sk=>`<option value="${sk.id}">${sk.name}</option>`).join('')}</select><button class="btn-xs" data-train="${kind}">Dùng vé luyện</button><select id="swap-${kind}"><option value="fireball">Chưởng lửa</option><option value="icelance">Băng tiễn</option><option value="lightning">Chưởng sấm</option></select><button class="btn-xs" data-swap-skill="${kind}">Đổi chưởng (Lv.6)</button></label>`).join('')}</div></section>
-        <div class="disciple-panel"><section class="zegion-panel"><img class="zegion-portrait" src="assets/painted/${['lumier','azur'].includes(selectedCompanion(state,'zegion').skin)?'companions/'+selectedCompanion(state,'zegion').skin+'/runtime/idle.png':'zegion-01.png'}" alt="${selectedCompanion(state,'zegion').name}"><h4>Đệ tử 2 · ${state.secondDisciple.name} · Lv.${state.secondDisciple.level}</h4><p>Tự đánh tìm quái toàn map. Đi theo hỗ trợ chưởng tầm xa. Kỹ năng và XP riêng cho từng đệ tử.</p>${companionCards(state,'zegion')}<div class="mode-row">${DISCIPLE_MODES.map(m=>`<button class="btn-sm ${state.secondDisciple.mode===m.id?'primary':''}" data-zmode="${m.id}">${m.label}</button>`).join('')}</div></section><h4>Đệ tử 1 · ${state.disciple.name}</h4>${companionCards(state,'ifrit')}<p>Hình thái: <b>${selectedCompanion(state,'ifrit').id==='ifrit'?(discipleForm(state)==='rage'?'Ifrit nam · Cuồng nộ':'Ifrit nữ · Bình thường'):selectedCompanion(state,'ifrit').name}</b>. Cuồng nộ 12 giây, hồi 45 giây; kích hoạt bằng nút Cuồng nộ hoặc khi sư phụ thức tỉnh/gặp nguy hiểm. Tăng sát thương và tốc độ đánh.</p>
-          <p>Đệ tử <b>${state.disciple.name}</b> (Lv.${state.disciple.level}) tự động nhặt Vàng, Đá Cường Hóa, Ngọc Linh rơi trên đất và tự bơm máu/MP cho sư phụ!</p>
-          <div class="mode-row">
-            ${DISCIPLE_MODES.map(m => `
-              <button class="btn-sm ${state.disciple.mode === m.id ? "primary" : ""}" data-dmode="${m.id}">${m.label}</button>
-            `).join("")}
-          </div>
-          <div class="disciple-toggles">
-            <label><input type="checkbox" id="chk-auto-loot" ${state.disciple.autoLoot ? "checked" : ""}> Tự động nhặt đồ rơi trên đất</label>
-            <label>Ngưỡng bơm bình HP (%): <input type="number" id="inp-heal-hp" value="${state.disciple.autoHealHpPct}" min="10" max="90" style="width:60px"> (Còn ${state.inventory.potionsHp} bình)</label>
-            <label>Ngưỡng bơm bình MP (%): <input type="number" id="inp-heal-mp" value="${state.disciple.autoHealMpPct}" min="10" max="90" style="width:60px"> (Còn ${state.inventory.potionsMp} bình)</label>
-          </div>
-          <div class="potion-buy">
-            <button class="btn-sm" id="btn-buy-pots"> Mua 5 Bình HP + 5 Bình MP (800 Vàng)</button>
-          </div>
-        </div>
-      `;
-      if(this.activeModal==='discipleShop'){bodyEl.querySelector('.disciple-panel').remove();
-      bodyEl.querySelectorAll('[data-ticket]').forEach(b=>b.onclick=()=>{if(!buyTicket(state,b.dataset.ticket))addLog(state,'Không đủ vàng mua vé.');saveState(state);this.renderModal(state,world);});
-
-      bodyEl.querySelector('#hunt-recruit-boss').onclick=()=>window.dispatchEvent(new CustomEvent('hunt-recruit-boss'));
-      bodyEl.querySelectorAll('[data-roster]').forEach(b=>b.onclick=()=>{if(!useExchangeTicket(state,b.dataset.roster,b.dataset.slot))addLog(state,'Cần vé đổi; không thể xếp cùng một đệ tử vào cả hai ô.');else window.dispatchEvent(new CustomEvent('party-changed'));saveState(state);this.renderModal(state,world);});
-      bodyEl.querySelectorAll('[data-swap-skill]').forEach(b=>b.onclick=()=>{const kind=b.dataset.swapSkill;if(!exchangeRangedSkill(state,kind,bodyEl.querySelector('#swap-'+kind).value))addLog(state,'Cần Lv.5, vé đổi kỹ năng và chọn chưởng khác.');saveState(state);this.renderModal(state,world);});
-      bodyEl.querySelectorAll('[data-train]').forEach(b=>b.onclick=()=>{const kind=b.dataset.train;if(!useSkillTicket(state,kind,bodyEl.querySelector('#train-'+kind).value))addLog(state,'Cần vé luyện, đủ cấp mở kỹ năng và chưa đạt Lv.9.');saveState(state);this.renderModal(state,world);});
-      }else{bodyEl.querySelector('.pet-card').remove();bodyEl.insertAdjacentHTML('afterbegin',`<div class="companion-portraits"><div><canvas id="party-first-preview" width="128" height="160"></canvas><b>${state.disciple.name} · Lv.${state.disciple.level}</b></div><div><canvas id="party-second-preview" width="128" height="160"></canvas><b>${state.secondDisciple.name} · Lv.${state.secondDisciple.level}</b></div></div>`);for(const [id,key]of [['party-first-preview','ifrit'],['party-second-preview','zegion']]){const c=bodyEl.querySelector('#'+id).getContext('2d');c.translate(64,150);c.scale(2,2);drawPixelFighter(c,0,0,{skin:selectedCompanion(state,key).skin,level:(key==='ifrit'?state.disciple:state.secondDisciple).level,disciple:true,animState:'idle',animTime:0});}
-      bodyEl.querySelectorAll("[data-dmode]").forEach(b => {
-        b.onclick = () => { state.disciple.mode = b.dataset.dmode; saveState(state); this.renderModal(state, world); };
-      });
-      bodyEl.querySelectorAll('[data-party-skill]').forEach(b=>b.onclick=()=>window.dispatchEvent(new CustomEvent('companion-skill',{detail:{kind:b.dataset.partyKind,id:b.dataset.partySkill}})));
-      bodyEl.querySelectorAll('[data-zmode]').forEach(b=>{b.onclick=()=>{state.secondDisciple.mode=b.dataset.zmode;saveState(state);this.renderModal(state,world);};});
-      document.getElementById("chk-auto-loot").onchange = (e) => { state.disciple.autoLoot = e.target.checked; saveState(state); };
-      document.getElementById("inp-heal-hp").onchange = (e) => { state.disciple.autoHealHpPct = Math.max(10, Math.min(90, Number(e.target.value) || 45)); saveState(state); };
-      document.getElementById("inp-heal-mp").onchange = (e) => { state.disciple.autoHealMpPct = Math.max(10, Math.min(90, Number(e.target.value) || 35)); saveState(state); };
-      document.getElementById("btn-buy-pots").onclick = () => {
-        if (state.gold < 800) return addLog(state, "Không đủ 800 Vàng!");
-        state.gold -= 800;
-        state.inventory.potionsHp += 5;
-        state.inventory.potionsMp += 5;
-        saveState(state);
-        this.renderModal(state, world);
-      };
-      }
-      const nav=document.createElement('button');nav.className='btn-sm';nav.textContent=this.activeModal==='disciple'?'Mở Shop Đệ Tử':'Quản Lý Đệ Tử';nav.onclick=()=>this.openModal(this.activeModal==='disciple'?'discipleShop':'disciple',state,world);bodyEl.prepend(nav);
-    }
+    else if(this.activeModal==='discipleShop'){titleEl.textContent='Đệ tử · Vé & huấn luyện';renderCompanionShop87(this,bodyEl,state,world);}
     if(['equipment','stats','titles'].includes(this.activeModal)){const nav=document.createElement('nav');nav.className='character69-nav';nav.innerHTML=[['equipment','Nhân vật & Hành trang'],['stats','Tiềm năng'],['titles','Danh hiệu']].map(([id,name])=>`<button class="btn-sm ${this.activeModal===id?'primary':''}" data-character-tab="${id}">${name}</button>`).join('');bodyEl.prepend(nav);nav.querySelectorAll('button').forEach(b=>b.onclick=()=>this.openModal(b.dataset.characterTab,state,world));}
 
   }

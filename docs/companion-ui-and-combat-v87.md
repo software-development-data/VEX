@@ -1,0 +1,9 @@
+# Companion UI and upright combat (V87, shipped with V88)
+
+Added 16 registered painted PNGs for common companion skills, four identity-specific transformation icons, companion XP, the Vex menu and four distinct voucher types. Replaced old companion JPG icon references. The transformation icon resolves the selected companion identity, including Lumier and Azur, rather than the occupied slot. All runtime icons are padded 256px transparent squares; source and crop metadata are recorded in docs/art/v87-companion-sources.json.
+
+Companion panels use the same painted row/tab/button components as the character UI. The voucher shop now separates purchase, roster exchange and training, provides inline action feedback, disables invalid duplicate placements and keeps purchase distinct from spending a voucher. Selecting the already effective default ranged skill no longer consumes a retune voucher. Removed the dead duplicate legacy management markup from the shop renderer.
+
+Airborne humanoid attack and cast drawings now match their grounded action frames at the same action time. A copied drawing context suppresses flight/landing art selection; the real actor's coordinates, velocity, flight state and timers remain untouched. Projectile release markers use the same upright hands. Mounted and transformed creatures retain their own animation sets. Browser pixel comparisons cover 90 hero/companion/action/phase combinations and confirm exact ground/air image equality.
+
+Portrait layout previously let the full-width status art intersect the minimap and the Vex notification intersect the quest frame. Registered scaling now assigns separate occupied regions while preserving complete asset aspect ratios. The menu retains a 44px target in portrait layouts. Scoped painted surface rules prevent old button IDs from restoring flat legacy surfaces.
