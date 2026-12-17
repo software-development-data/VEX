@@ -174,12 +174,12 @@ export class WorldManager {
       const dist = Math.hypot(dx, dy);
 
       if (dist < (e.isBoss ? 250 : 175) && player.x > 420) {
-        e.flip = dx < 0;
+        if(Math.abs(dx)>4)e.flip = dx < 0;
         if (dist > 24) {
           const spd = (e.isBoss ? 44 : 34) * speedMul;
-          e.x += Math.sign(dx) * spd * dt;
+          if(Math.abs(dx)>8)e.x += Math.sign(dx) * Math.min(Math.abs(dx)-8,spd*dt);
           if (e.isFlying) {
-            e.y += Math.sign(dy) * spd * 0.75 * dt;
+            if(Math.abs(dy)>8)e.y += Math.sign(dy)*Math.min(Math.abs(dy)-8,spd*.75*dt);
           } else if (player.y < e.y - 24 && e.y >= GROUND_Y - 1) {
             e.vy = -175;
           }

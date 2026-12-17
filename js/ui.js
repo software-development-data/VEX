@@ -1,3 +1,4 @@
+import{normalizeItemIcons91}from'./itemGeometry91.js';
 import{renderGameSettings90}from'./gameSettings90.js';
 import{renderTeleportMap88}from'./mapPanel88.js';
 import{companionSkillArtwork87}from'./companionArtwork87.js';
@@ -267,6 +268,8 @@ export class UIManager {
   }
 
   openModal(name, state, world) {
+    document.querySelectorAll('.item-action-menu').forEach(e=>e.remove());
+    document.querySelector('.skills-dock')?.classList.remove('tray-open');document.getElementById('btn-skill-tray')?.setAttribute('aria-expanded','false');
     this.cb.onModalOpen?.();
     if(name==='map'){this.selectedMap88=world.province.id;this.mapNotice88='';}
     if(name==='farm'&&!world.province.isFarm){window.dispatchEvent(new CustomEvent('travel-farm'));return;}
@@ -281,6 +284,7 @@ export class UIManager {
   }
 
   closeModal() {
+    document.querySelectorAll('.item-action-menu').forEach(e=>e.remove());
     this.activeModal = null;
     document.getElementById("game-modal").classList.add("hidden");
   }
@@ -710,7 +714,7 @@ export class UIManager {
     else if(this.activeModal==='inventory'){titleEl.textContent='Hành trang';bodyEl.innerHTML='';appendHeroBag(this,bodyEl,state,world);}
     else if(this.activeModal==='equipment'){
       titleEl.textContent='Nhân vật & Hành trang';const d=state.derived;
-      bodyEl.innerHTML=`<div class="equipment-layout"><div class="equipment-surface"><canvas id="equipment-hero" width="240" height="300"></canvas>${EQUIP_SLOTS.map((slot,i)=>`<div class="equipment-slot item-${i}"><img src="assets/painted/equip-${slot.id}.png" alt=""><b style="color:${GEAR_COLORS[state.wornGear?.[slot.id]?.rarity||0]}!important" title="${state.wornGear?.[slot.id]?gearName(state.wornGear[slot.id]):slot.name}">${state.wornGear?.[slot.id]?gearName(state.wornGear[slot.id]):slot.name}</b><small>${state.wornGear?.[slot.id]?'Cường hóa +'+state.wornGear[slot.id].enhance:'Nền +'+(state.equip[slot.id]||0)}</small></div>`).join('')}</div><div class="equipment-details"><h3>${state.playerName} · Lv.${state.level}</h3><p>HP ${Math.ceil(d.maxHp).toLocaleString()} · MP ${Math.ceil(d.maxMp).toLocaleString()}</p><p>Công ${Math.round(d.physAtk)} · Phép ${Math.round(d.spellAtk)} · Thủ ${Math.round(d.def)}</p><p>Chí mạng ${(d.critRate*100).toFixed(2)}%</p><p>Chỉ số nền tăng theo % của tộc; mỗi cấp +3 tiềm năng. Điểm tiềm năng cộng tay còn ${state.statPoints}.</p><button class="btn-sm primary" id="equipment-forge">Cường hóa trang bị</button><button class="btn-sm" id="equipment-stats">Tiềm năng nhân vật</button></div></div>`;
+      bodyEl.innerHTML=`<div class="equipment-layout"><div class="equipment-surface"><canvas id="equipment-hero" width="240" height="300"></canvas>${EQUIP_SLOTS.map((slot,i)=>`<div class="equipment-slot item-${i} ${state.wornGear?.[slot.id]?'occupied':'empty'}"><img src="assets/painted/equip-${slot.id}.png" alt=""><b style="color:${GEAR_COLORS[state.wornGear?.[slot.id]?.rarity||0]}!important" title="${state.wornGear?.[slot.id]?gearName(state.wornGear[slot.id]):slot.name}">${state.wornGear?.[slot.id]?gearName(state.wornGear[slot.id]):slot.name}</b><small>${state.wornGear?.[slot.id]?'Cường hóa +'+state.wornGear[slot.id].enhance:'Trống'}</small></div>`).join('')}</div><div class="equipment-details"><h3>${state.playerName} · Lv.${state.level}</h3><p>HP ${Math.ceil(d.maxHp).toLocaleString()} · MP ${Math.ceil(d.maxMp).toLocaleString()}</p><p>Công ${Math.round(d.physAtk)} · Phép ${Math.round(d.spellAtk)} · Thủ ${Math.round(d.def)}</p><p>Chí mạng ${(d.critRate*100).toFixed(2)}%</p><p>Chỉ số nền tăng theo % của tộc; mỗi cấp +3 tiềm năng. Điểm tiềm năng cộng tay còn ${state.statPoints}.</p><button class="btn-sm primary" id="equipment-forge">Cường hóa trang bị</button><button class="btn-sm" id="equipment-stats">Tiềm năng nhân vật</button></div></div>`;
       const cv=bodyEl.querySelector('#equipment-hero'),c=cv.getContext('2d');c.translate(120,280);c.scale(3.3,3.3);drawPixelFighter(c,0,0,{race:heroRace(state).id,level:state.level,academy:state.academy,animState:'idle',animTime:0});
       appendHeroBag(this,bodyEl,state,world);
       bodyEl.querySelector('#equipment-forge').onclick=()=>this.openModal('forge',state,world);bodyEl.querySelector('#equipment-stats').onclick=()=>this.openModal('stats',state,world);
@@ -730,8 +734,10 @@ export class UIManager {
     if(['equipment','disciple'].includes(this.activeModal)){
       const owners=document.createElement('nav');owners.className='character69-nav owner90-nav';owners.setAttribute('aria-label','Chọn nhân vật xem hành trang');owners.innerHTML=[['equipment','Sư phụ'],['disciple','Đệ tử']].map(([id,label])=>`<button class="btn-sm ${this.activeModal===id?'primary':''}" aria-pressed="${this.activeModal===id}" data-owner90="${id}">${label}</button>`).join('');bodyEl.prepend(owners);owners.querySelectorAll('button').forEach(b=>b.onclick=()=>this.openModal(b.dataset.owner90,state,world));
     }
-    if(['equipment','stats','titles'].includes(this.activeModal)){const nav=document.createElement('nav');nav.className='character69-nav';nav.innerHTML=[['equipment','Nhân vật & Hành trang'],['stats','Tiềm năng'],['titles','Danh hiệu']].map(([id,name])=>`<button class="btn-sm ${this.activeModal===id?'primary':''}" data-character-tab="${id}">${name}</button>`).join('');bodyEl.prepend(nav);nav.querySelectorAll('button').forEach(b=>b.onclick=()=>this.openModal(b.dataset.characterTab,state,world));}
+    if(['equipment','stats','titles'].includes(this.activeModal)){const nav=document.createElement('nav');nav.className='character69-nav';nav.innerHTML=[['equipment','Nhân vật'],['stats','Tiềm năng'],['titles','Danh hiệu']].map(([id,name])=>`<button class="btn-sm ${this.activeModal===id?'primary':''}" data-character-tab="${id}">${name}</button>`).join('');bodyEl.prepend(nav);nav.querySelectorAll('button').forEach(b=>b.onclick=()=>this.openModal(b.dataset.characterTab,state,world));}
 
+    const ownerNav91=bodyEl.querySelector('.owner90-nav');if(ownerNav91)bodyEl.prepend(ownerNav91);
+    normalizeItemIcons91(bodyEl);
   }
 }
 

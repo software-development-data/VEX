@@ -1824,12 +1824,12 @@
         const dy = player2.y - e.y;
         const dist = Math.hypot(dx, dy);
         if (dist < (e.isBoss ? 250 : 175) && player2.x > 420) {
-          e.flip = dx < 0;
+          if (Math.abs(dx) > 4) e.flip = dx < 0;
           if (dist > 24) {
             const spd = (e.isBoss ? 44 : 34) * speedMul;
-            e.x += Math.sign(dx) * spd * dt;
+            if (Math.abs(dx) > 8) e.x += Math.sign(dx) * Math.min(Math.abs(dx) - 8, spd * dt);
             if (e.isFlying) {
-              e.y += Math.sign(dy) * spd * 0.75 * dt;
+              if (Math.abs(dy) > 8) e.y += Math.sign(dy) * Math.min(Math.abs(dy) - 8, spd * 0.75 * dt);
             } else if (player2.y < e.y - 24 && e.y >= GROUND_Y - 1) {
               e.vy = -175;
             }
@@ -2022,13 +2022,13 @@
     if (a.pendingAbility) {
       a.pendingAbility.remaining -= dt;
       if (a.pendingAbility.remaining <= 0) {
-        const pending3 = a.pendingAbility;
+        const pending4 = a.pendingAbility;
         a.pendingAbility = null;
-        if (world2.enemies.includes(pending3.target) && pending3.target.hp > 0) {
-          castActorAbility(pending3.id, a, kind, state2, world2, combat2, pending3.target, { echo });
+        if (world2.enemies.includes(pending4.target) && pending4.target.hp > 0) {
+          castActorAbility(pending4.id, a, kind, state2, world2, combat2, pending4.target, { echo });
           a.castCount = (a.castCount || 0) + 1;
           a.castHistory ??= [];
-          a.castHistory.push(pending3.id);
+          a.castHistory.push(pending4.id);
           if (a.castHistory.length > 12) a.castHistory.shift();
         }
       }
@@ -2488,6 +2488,7 @@
   // js/gameSettings90.js
   var options = [["companionLoot", "\u0110\u1EC7 t\u1EED t\u1EF1 nh\u1EB7t v\u1EADt ph\u1EA9m", "\u0110\u1EC7 t\u1EED \u0111ang ho\u1EA1t \u0111\u1ED9ng s\u1EBD h\xFAt v\u1EADt ph\u1EA9m g\u1EA7n \u0111\u01B0\u1EDDng \u0111i."], ["edgeTravel", "T\u1EF1 sang map khi \u0111i s\xE1t m\xE9p", "T\u1EAFt \u0111\u1EC3 \u1EDF l\u1EA1i map hi\u1EC7n t\u1EA1i. \u0110\xE1 d\u1ECBch chuy\u1EC3n v\u1EABn s\u1EED d\u1EE5ng b\xECnh th\u01B0\u1EDDng."], ["damageNumbers", "Hi\u1EC7n s\u1ED1 s\xE1t th\u01B0\u01A1ng", "Ch\u1EC9 thay \u0111\u1ED5i c\xE1ch hi\u1EC3n th\u1ECB, kh\xF4ng thay \u0111\u1ED5i s\xE1t th\u01B0\u01A1ng."], ["supportHp", "\u0110\u1EC7 t\u1EED t\u1EF1 d\xF9ng b\xECnh HP cho s\u01B0 ph\u1EE5", "C\u1EA7n \u0111\u1EC7 t\u1EED \u0111ang ho\u1EA1t \u0111\u1ED9ng v\xE0 c\xF3 b\xECnh trong h\xE0nh trang."], ["supportMp", "\u0110\u1EC7 t\u1EED t\u1EF1 d\xF9ng b\xECnh MP cho s\u01B0 ph\u1EE5", "Kh\xF4ng d\xF9ng b\xECnh khi \u0111\u1EC7 t\u1EED \u0111ang ngh\u1EC9, h\u1EE3p th\u1EC3 ho\u1EB7c ch\u1EDD h\u1ED3i sinh."]];
   function gameOption90(s, key2) {
+    if (key2 === "companionLoot" && s.gameSettings?.[key2] === void 0) return s.disciple?.autoLoot !== false;
     return s.gameSettings?.[key2] !== false;
   }
   function supportReady90(s) {
@@ -3277,9 +3278,9 @@
     }).then(async () => {
       let data = await requestCommunity(s, action, id);
       if (!data.error && ["view", "heartbeat"].includes(action)) {
-        const pending3 = (data.mail || []).filter((m) => !m.claimed && m.id.startsWith("offline-"));
+        const pending4 = (data.mail || []).filter((m) => !m.claimed && m.id.startsWith("offline-"));
         let xp = 0, gold = 0, count = 0;
-        for (const m of pending3) {
+        for (const m of pending4) {
           const result = await requestCommunity(s, "claim", m.id);
           if (result.error) break;
           data = result;
@@ -3835,7 +3836,7 @@
   var HERO_TRANSITION83_FILES = Object.keys(hero83_geometry_default).map((k) => k + ".png");
   function heroTransitionKey83(o) {
     const a = o.actor || o;
-    if (o.disciple || o.skin || o.mounted || o.form && o.form !== "human" || a.isFlying || o.inAir || o.hitFlash > 0) return null;
+    if (o.disciple || o.skin || o.mounted || o.form && o.form !== "human" || a.isFlying || o.inAir) return null;
     let pose;
     if (o.animState === "attack") {
       const phase = (o.actionTime || 0) / (o.actionDuration || 0.32);
@@ -3855,6 +3856,7 @@
     c.translate(x, y);
     c.scale(o.flip ? -1 : 1, 1);
     c.globalAlpha *= o.alpha ?? 1;
+    if (o.hitFlash > 0) c.filter = "brightness(1.4)";
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = "high";
     c.drawImage(im, -g.pivot[0] * scale, -g.pivot[1] * scale, im.width * scale, im.height * scale);
@@ -4561,6 +4563,18 @@
     installSkillArtwork();
   }
 
+  // js/rewardPersistence91.js
+  var pending3 = /* @__PURE__ */ new WeakSet();
+  function saveRewards91(s) {
+    if (pending3.has(s)) return;
+    pending3.add(s);
+    queueMicrotask(() => {
+      pending3.delete(s);
+      saveState(s);
+      if (typeof window !== "undefined") window.dispatchEvent(new Event("loot-updated91"));
+    });
+  }
+
   // js/mapProgression.js
   function recordMapBossVictory(s, provinceId, enemy) {
     if (!enemy.isBoss || (enemy.vexStage || enemy.isRecruitBoss)) return false;
@@ -4981,6 +4995,7 @@
       }
     }
     handleEnemyKilled(e, state2, world2, player2, ownerKind = "hero") {
+      const dropsBefore91 = world2.drops?.length || 0;
       world2.enemies = world2.enemies.filter((x) => x !== e);
       state2.kills += 1;
       state2.firstBossLoot ??= {};
@@ -4995,7 +5010,7 @@
         recordMapBossVictory(state2, world2.province.id, e);
       }
       const pet = getActivePet(state2);
-      const goldMul = 1 + (pet?.goldBonus || 0);
+      const goldMul = 1;
       const goldGain = Math.max(1, Math.floor((Number(e.gold) || 1) * goldMul));
       if (Math.random() / firstBonus < (e.isBoss ? DROP_RATES.bossGold : DROP_RATES.gold)) world2.spawnDrop(e.x, e.y, "gold", goldGain, `${goldGain}V`);
       if (Math.random() / firstBonus < (e.isBoss ? DROP_RATES.bossGear : DROP_RATES.gear)) world2.spawnDrop(e.x, e.y, "gear", rollGear(world2.province), "Trang b\u1ECB");
@@ -5015,6 +5030,7 @@
       const reward = killXpAward(Math.max(1, Math.floor(e.exp * relativeXp + 1e-9)), ownerKind);
       if (reward.companion) grantCompanionXP(state2, reward.companion, ownerKind);
       const leveled = grantExp(state2, reward.hero);
+      addLog(state2, `+${reward.hero} XP \xB7 ${(world2.drops?.length || 0) > dropsBefore91 ? "Chi\u1EBFn l\u1EE3i ph\u1EA9m r\u01A1i t\u1EA1i v\u1ECB tr\xED qu\xE1i; \u0111i t\u1EDBi \u0111\u1EC3 nh\u1EB7t." : "Qu\xE1i kh\xF4ng r\u01A1i v\u1EADt ph\u1EA9m l\u1EA7n n\xE0y."}`);
       if (e.encounterId) {
         if (state2.vexShared && typeof window !== "undefined") {
           state2.vexPending ??= [];
@@ -5034,6 +5050,7 @@
       if (leveled > 0) {
         this.triggerLevelUp(player2.x, player2.y);
       }
+      saveRewards91(state2);
       this.spawnFx(smallExplFx, e.x, e.y - 10, { art: "impact", size: 16 });
     }
     update(dt, player2, state2, world2) {
@@ -5193,6 +5210,7 @@
         state2.inventory.jewels[drop.value] = true;
         addLog(state2, ` Nh\u1EB7t \u0111\u01B0\u1EE3c ${DRAGON_JEWELS[drop.value]}!`);
       }
+      saveRewards91(state2);
     }
   };
 
@@ -5518,9 +5536,10 @@
       this.rasterScale = this.canvas.width / VIEW_W;
       const portrait = this.viewport.width / this.viewport.height < 1;
       const targetCam = portrait ? player2.x - VIEW_W / 2 : Math.max(0, Math.min(WORLD_W - VIEW_W, player2.x - VIEW_W / 2));
-      if (this.wasPortrait !== portrait) {
+      if (this.wasPortrait !== portrait || this.cameraProvince91 !== world2.province.id) {
         this.camX = targetCam;
         this.wasPortrait = portrait;
+        this.cameraProvince91 = world2.province.id;
       }
       this.camX += (targetCam - this.camX) * (1 - Math.exp(-dt * 8));
       const ox = this.camX;
@@ -6019,6 +6038,36 @@
     }
   };
 
+  // assets/painted/item91-geometry.js
+  var item91_geometry_default = { "devil-fruit.png": [512, 512, 126, 98, 391, 420], "equip-hat.png": [256, 256, 16, 20, 240, 235], "equip-ring.png": [256, 256, 23, 16, 233, 240], "equip-robe.png": [256, 256, 32, 16, 223, 240], "equip-staff.png": [256, 256, 37, 16, 218, 240], "item-disciple-ticket.png": [1536, 1024, 245, 196, 1297, 872], "item-herbs.png": [512, 512, 121, 100, 414, 417], "item-mount-feed.png": [1254, 1254, 212, 182, 1039, 1100], "item-pet-food.png": [1254, 1254, 301, 227, 927, 1030], "item-seeds.png": [512, 512, 141, 118, 361, 395], "item-xp-scroll.png": [512, 512, 103, 120, 411, 388], "loot-coin.png": [160, 160, 23, 19, 143, 143], "loot-diamond.png": [256, 256, 16, 32, 240, 224], "loot-gold.png": [256, 256, 24, 16, 231, 240], "loot-hp.png": [256, 256, 48, 16, 208, 240], "loot-mp.png": [256, 256, 48, 16, 208, 240], "loot-xp.png": [256, 256, 57, 16, 198, 240], "material86-herb-hoa_bang.png": [256, 256, 26, 25, 229, 228], "material86-herb-huyet_nguyet.png": [256, 256, 40, 27, 215, 230], "material86-herb-nam_tim.png": [256, 256, 35, 27, 221, 229], "material86-seed-hoa_bang.png": [256, 256, 37, 26, 218, 229], "material86-seed-huyet_nguyet.png": [256, 256, 27, 27, 228, 229], "material86-seed-nam_tim.png": [256, 256, 30, 26, 225, 229], "material86-stone-1.png": [256, 256, 55, 28, 201, 228], "material86-stone-2.png": [256, 256, 54, 27, 201, 229], "material86-stone-3.png": [256, 256, 46, 27, 210, 229], "material86-stone-4.png": [256, 256, 56, 27, 200, 230], "material86-stone-5.png": [256, 256, 50, 27, 206, 230], "material86-stone-6.png": [256, 256, 46, 26, 210, 229], "material86-stone-7.png": [256, 256, 35, 26, 220, 230], "material86-stone-8.png": [256, 256, 20, 42, 229, 212], "material86-stone-9.png": [256, 256, 39, 22, 217, 234] };
+
+  // js/itemGeometry91.js
+  function iconBox91(name, w, h) {
+    const g = item91_geometry_default[name];
+    if (!g) return null;
+    const [sw, sh, l, t, r, b] = g, scale = 0.9 * Math.min(w / (r - l), h / (b - t));
+    return { width: sw * scale, height: sh * scale, left: (w - (r - l) * scale) / 2 - l * scale, top: (h - (b - t) * scale) / 2 - t * scale };
+  }
+  function normalizeItemIcons91(root) {
+    for (const im of root.querySelectorAll("img")) {
+      const name = im.getAttribute("src")?.split("/").pop()?.split("?")[0];
+      if (!item91_geometry_default[name] || im.dataset.registered91 === name) continue;
+      let box = im.closest(".item91-art");
+      if (!box) {
+        const style = getComputedStyle(im), w = parseFloat(style.width) || 48, h = parseFloat(style.height) || 48;
+        box = document.createElement("span");
+        box.className = "item91-art";
+        box.style.width = w + "px";
+        box.style.height = h + "px";
+        im.before(box);
+        box.append(im);
+      }
+      const r = iconBox91(name, parseFloat(getComputedStyle(box).width), parseFloat(getComputedStyle(box).height));
+      for (const [k, v] of Object.entries(r)) im.style.setProperty(k, v + "px", "important");
+      im.dataset.registered91 = name;
+    }
+  }
+
   // js/mapView.js
   function mapPins(provinces) {
     const pins = provinces.map((p) => ({ id: p.id, x: p.x, y: p.y, ax: p.x, ay: p.y }));
@@ -6299,7 +6348,7 @@
     for (const [id, n] of Object.entries(s.inventory.herbs || {})) if (n > 0) add(HERBS[id]?.name || id, herbArtwork86(id), n, "material", "", "Linh th\u1EA3o thu ho\u1EA1ch t\u1EEB n\xF4ng tr\u1EA1i.");
     for (const [id, n] of Object.entries(s.inventory.seeds || {})) if (n > 0) add("H\u1EA1t " + (HERBS[id]?.name || id), herbArtwork86(id, true), n, "material", "", "D\xF9ng gieo tr\u1ED3ng t\u1EA1i Trang Tr\u1EA1i.");
     const filter = ["all", "gear", "recovery", "material"].includes(ui2.bagFilter68) ? ui2.bagFilter68 : "all";
-    root.innerHTML = `<header class="inventory68-head"><div><small>KHO V\u1EACT PH\u1EA8M</small><h3>H\xE0nh trang</h3><p>${s.gearBag.length} trang b\u1ECB \xB7 ${s.gold.toLocaleString()} v\xE0ng</p></div>${ui2.activeModal === "inventory" ? '<button class="btn-sm" id="bag-open-equipment68">Trang b\u1ECB</button>' : ""}<button class="btn-sm primary" id="bag-quick-equip62">M\u1EB7c nhanh</button></header><nav class="inventory68-tabs" aria-label="L\u1ECDc h\xE0nh trang">${[["all", "T\u1EA5t c\u1EA3"], ["gear", "Trang b\u1ECB"], ["recovery", "H\u1ED3i ph\u1EE5c"], ["material", "Nguy\xEAn li\u1EC7u"]].map(([id, label]) => `<button class="btn-chip ${id === filter ? "active" : ""}" data-bag-filter="${id}">${label}</button>`).join("")}</nav><div class="inventory68-layout"><div><div class="inventory68-grid">${items.filter((x) => filter === "all" || filter === x.group).map((x, i) => `<button class="inventory68-item" ${x.attrs} data-bag-inspect="${items.indexOf(x)}" title="${esc3(x.name + " \xB7 " + x.desc)}" ${x.color ? `style="--rarity:${x.color}"` : ""}><img src="assets/painted/${x.image}" alt=""><span>${esc3(x.name)}</span><b>\xD7${x.count || 0}</b></button>`).join("") || '<p class="inventory68-empty">Ch\u01B0a c\xF3 v\u1EADt ph\u1EA9m thu\u1ED9c nh\xF3m n\xE0y.</p>'}</div><h4>Trang b\u1ECB \u0111ang m\u1EB7c</h4><div class="inventory68-worn">${Object.values(s.wornGear).map((g) => `<button class="btn-sm" data-unequip-hero="${g.slot}"><img src="assets/painted/equip-${g.slot}.png" alt="">${esc3(gearName(g))}<small>Ch\u1ECDn \u0111\u1EC3 th\xE1o</small></button>`).join("") || "<p>Ch\u01B0a m\u1EB7c trang b\u1ECB nh\u1EB7t \u0111\u01B0\u1EE3c.</p>"}</div></div><aside class="inventory68-detail"><img id="bag-detail-image68" src="assets/painted/ui86-inventory.png" alt=""><h4 id="bag-detail-title68">Th\xF4ng tin v\u1EADt ph\u1EA9m</h4><p id="bag-detail-text68">Tr\u1ECF ho\u1EB7c ch\u1ECDn m\u1ED9t \xF4 \u0111\u1EC3 xem. B\xECnh v\xE0 qu\u1EA3 c\xF3 th\u1EC3 k\xE9o v\xE0o \xF4 d\xF9ng nhanh; trang b\u1ECB c\xF3 th\u1EC3 k\xE9o v\xE0o nh\xE2n v\u1EADt.</p><small>${(s.xpBoostUntil || 0) > Date.now() ? "EXP +25% c\xF2n " + Math.ceil((s.xpBoostUntil - Date.now()) / 6e4) + " ph\xFAt" : "Ch\u01B0a d\xF9ng cu\u1ED9n t\u0103ng EXP"}</small></aside></div>`;
+    root.innerHTML = `<header class="inventory68-head"><div><small>KHO V\u1EACT PH\u1EA8M</small><h3>H\xE0nh trang</h3><p>${s.gearBag.length} trang b\u1ECB \xB7 ${s.gold.toLocaleString()} v\xE0ng</p></div>${ui2.activeModal === "inventory" ? '<button class="btn-sm" id="bag-open-equipment68">Trang b\u1ECB</button>' : ""}<button class="btn-sm primary" id="bag-quick-equip62">M\u1EB7c nhanh</button></header><nav class="inventory68-tabs" aria-label="L\u1ECDc h\xE0nh trang">${[["all", "T\u1EA5t c\u1EA3"], ["gear", "Trang b\u1ECB"], ["recovery", "H\u1ED3i ph\u1EE5c"], ["material", "Nguy\xEAn li\u1EC7u"]].map(([id, label]) => `<button class="btn-chip ${id === filter ? "active" : ""}" data-bag-filter="${id}">${label}</button>`).join("")}</nav><div class="inventory68-layout"><div><div class="inventory68-grid">${items.filter((x) => filter === "all" || filter === x.group).map((x, i) => `<button class="inventory68-item" ${x.attrs} data-bag-inspect="${items.indexOf(x)}" title="${esc3(x.name + " \xB7 " + x.desc)}" ${x.color ? `style="--rarity:${x.color}"` : ""}><img src="assets/painted/${x.image}" alt=""><span>${esc3(x.name)}</span><b>\xD7${x.count || 0}</b></button>`).join("") || '<p class="inventory68-empty">Ch\u01B0a c\xF3 v\u1EADt ph\u1EA9m thu\u1ED9c nh\xF3m n\xE0y.</p>'}</div><h4>Trang b\u1ECB \u0111ang m\u1EB7c</h4><div class="inventory68-worn">${Object.values(s.wornGear || {}).filter(Boolean).map((g) => `<button class="btn-sm" data-unequip-hero="${g.slot}"><img src="assets/painted/equip-${g.slot}.png" alt="">${esc3(gearName(g))}<small>Ch\u1ECDn \u0111\u1EC3 th\xE1o</small></button>`).join("") || "<p>Ch\u01B0a m\u1EB7c trang b\u1ECB nh\u1EB7t \u0111\u01B0\u1EE3c.</p>"}</div></div><aside class="inventory68-detail"><img id="bag-detail-image68" src="assets/painted/ui86-inventory.png" alt=""><h4 id="bag-detail-title68">Th\xF4ng tin v\u1EADt ph\u1EA9m</h4><p id="bag-detail-text68">Tr\u1ECF ho\u1EB7c ch\u1ECDn m\u1ED9t \xF4 \u0111\u1EC3 xem. B\xECnh v\xE0 qu\u1EA3 c\xF3 th\u1EC3 k\xE9o v\xE0o \xF4 d\xF9ng nhanh; trang b\u1ECB c\xF3 th\u1EC3 k\xE9o v\xE0o nh\xE2n v\u1EADt.</p><small>${(s.xpBoostUntil || 0) > Date.now() ? "EXP +25% c\xF2n " + Math.ceil((s.xpBoostUntil - Date.now()) / 6e4) + " ph\xFAt" : "Ch\u01B0a d\xF9ng cu\u1ED9n t\u0103ng EXP"}</small></aside></div>`;
     body.append(root);
     root.querySelectorAll("[data-bag-filter]").forEach((b) => b.onclick = () => {
       ui2.bagFilter68 = b.dataset.bagFilter;
@@ -6311,6 +6360,7 @@
       root.querySelector("#bag-detail-image68").src = "assets/painted/" + x.image;
       root.querySelector("#bag-detail-title68").textContent = x.name;
       root.querySelector("#bag-detail-text68").textContent = x.desc + " \xB7 S\u1ED1 l\u01B0\u1EE3ng " + (x.count || 0);
+      normalizeItemIcons91(root);
     };
     root.querySelectorAll("[data-bag-inspect]").forEach((b) => {
       b.onmouseenter = () => inspect(b);
@@ -6965,6 +7015,9 @@
       addLog(state2, ` \u0110\u1EC7 t\u1EED chuy\u1EC3n sang ch\u1EBF \u0111\u1ED9: ${next.label}`);
     }
     openModal(name, state2, world2) {
+      document.querySelectorAll(".item-action-menu").forEach((e) => e.remove());
+      document.querySelector(".skills-dock")?.classList.remove("tray-open");
+      document.getElementById("btn-skill-tray")?.setAttribute("aria-expanded", "false");
       this.cb.onModalOpen?.();
       if (name === "map") {
         this.selectedMap88 = world2.province.id;
@@ -6985,6 +7038,7 @@
       this.renderModal(state2, world2);
     }
     closeModal() {
+      document.querySelectorAll(".item-action-menu").forEach((e) => e.remove());
       this.activeModal = null;
       document.getElementById("game-modal").classList.add("hidden");
     }
@@ -7452,7 +7506,7 @@
       } else if (this.activeModal === "equipment") {
         titleEl.textContent = "Nh\xE2n v\u1EADt & H\xE0nh trang";
         const d = state2.derived;
-        bodyEl.innerHTML = `<div class="equipment-layout"><div class="equipment-surface"><canvas id="equipment-hero" width="240" height="300"></canvas>${EQUIP_SLOTS.map((slot, i) => `<div class="equipment-slot item-${i}"><img src="assets/painted/equip-${slot.id}.png" alt=""><b style="color:${GEAR_COLORS[state2.wornGear?.[slot.id]?.rarity || 0]}!important" title="${state2.wornGear?.[slot.id] ? gearName(state2.wornGear[slot.id]) : slot.name}">${state2.wornGear?.[slot.id] ? gearName(state2.wornGear[slot.id]) : slot.name}</b><small>${state2.wornGear?.[slot.id] ? "C\u01B0\u1EDDng h\xF3a +" + state2.wornGear[slot.id].enhance : "N\u1EC1n +" + (state2.equip[slot.id] || 0)}</small></div>`).join("")}</div><div class="equipment-details"><h3>${state2.playerName} \xB7 Lv.${state2.level}</h3><p>HP ${Math.ceil(d.maxHp).toLocaleString()} \xB7 MP ${Math.ceil(d.maxMp).toLocaleString()}</p><p>C\xF4ng ${Math.round(d.physAtk)} \xB7 Ph\xE9p ${Math.round(d.spellAtk)} \xB7 Th\u1EE7 ${Math.round(d.def)}</p><p>Ch\xED m\u1EA1ng ${(d.critRate * 100).toFixed(2)}%</p><p>Ch\u1EC9 s\u1ED1 n\u1EC1n t\u0103ng theo % c\u1EE7a t\u1ED9c; m\u1ED7i c\u1EA5p +3 ti\u1EC1m n\u0103ng. \u0110i\u1EC3m ti\u1EC1m n\u0103ng c\u1ED9ng tay c\xF2n ${state2.statPoints}.</p><button class="btn-sm primary" id="equipment-forge">C\u01B0\u1EDDng h\xF3a trang b\u1ECB</button><button class="btn-sm" id="equipment-stats">Ti\u1EC1m n\u0103ng nh\xE2n v\u1EADt</button></div></div>`;
+        bodyEl.innerHTML = `<div class="equipment-layout"><div class="equipment-surface"><canvas id="equipment-hero" width="240" height="300"></canvas>${EQUIP_SLOTS.map((slot, i) => `<div class="equipment-slot item-${i} ${state2.wornGear?.[slot.id] ? "occupied" : "empty"}"><img src="assets/painted/equip-${slot.id}.png" alt=""><b style="color:${GEAR_COLORS[state2.wornGear?.[slot.id]?.rarity || 0]}!important" title="${state2.wornGear?.[slot.id] ? gearName(state2.wornGear[slot.id]) : slot.name}">${state2.wornGear?.[slot.id] ? gearName(state2.wornGear[slot.id]) : slot.name}</b><small>${state2.wornGear?.[slot.id] ? "C\u01B0\u1EDDng h\xF3a +" + state2.wornGear[slot.id].enhance : "Tr\u1ED1ng"}</small></div>`).join("")}</div><div class="equipment-details"><h3>${state2.playerName} \xB7 Lv.${state2.level}</h3><p>HP ${Math.ceil(d.maxHp).toLocaleString()} \xB7 MP ${Math.ceil(d.maxMp).toLocaleString()}</p><p>C\xF4ng ${Math.round(d.physAtk)} \xB7 Ph\xE9p ${Math.round(d.spellAtk)} \xB7 Th\u1EE7 ${Math.round(d.def)}</p><p>Ch\xED m\u1EA1ng ${(d.critRate * 100).toFixed(2)}%</p><p>Ch\u1EC9 s\u1ED1 n\u1EC1n t\u0103ng theo % c\u1EE7a t\u1ED9c; m\u1ED7i c\u1EA5p +3 ti\u1EC1m n\u0103ng. \u0110i\u1EC3m ti\u1EC1m n\u0103ng c\u1ED9ng tay c\xF2n ${state2.statPoints}.</p><button class="btn-sm primary" id="equipment-forge">C\u01B0\u1EDDng h\xF3a trang b\u1ECB</button><button class="btn-sm" id="equipment-stats">Ti\u1EC1m n\u0103ng nh\xE2n v\u1EADt</button></div></div>`;
         const cv = bodyEl.querySelector("#equipment-hero"), c = cv.getContext("2d");
         c.translate(120, 280);
         c.scale(3.3, 3.3);
@@ -7521,10 +7575,13 @@
       if (["equipment", "stats", "titles"].includes(this.activeModal)) {
         const nav = document.createElement("nav");
         nav.className = "character69-nav";
-        nav.innerHTML = [["equipment", "Nh\xE2n v\u1EADt & H\xE0nh trang"], ["stats", "Ti\u1EC1m n\u0103ng"], ["titles", "Danh hi\u1EC7u"]].map(([id, name]) => `<button class="btn-sm ${this.activeModal === id ? "primary" : ""}" data-character-tab="${id}">${name}</button>`).join("");
+        nav.innerHTML = [["equipment", "Nh\xE2n v\u1EADt"], ["stats", "Ti\u1EC1m n\u0103ng"], ["titles", "Danh hi\u1EC7u"]].map(([id, name]) => `<button class="btn-sm ${this.activeModal === id ? "primary" : ""}" data-character-tab="${id}">${name}</button>`).join("");
         bodyEl.prepend(nav);
         nav.querySelectorAll("button").forEach((b) => b.onclick = () => this.openModal(b.dataset.characterTab, state2, world2));
       }
+      const ownerNav91 = bodyEl.querySelector(".owner90-nav");
+      if (ownerNav91) bodyEl.prepend(ownerNav91);
+      normalizeItemIcons91(bodyEl);
     }
   };
   function pTierMatches(state2, selected, uid) {
@@ -7791,6 +7848,9 @@
     addLog(state, autoFight ? " \u0110\xE3 B\u1EACT ch\u1EBF \u0111\u1ED9 T\u1EF1 \u0110\u1ED9ng Bay & S\u0103n Qu\xE1i!" : " \u0110\xE3 T\u1EAET ch\u1EBF \u0111\u1ED9 Auto \u0110\xE1nh.");
   }
   function setupControls() {
+    window.addEventListener("loot-updated91", () => {
+      if (["equipment", "disciple"].includes(ui.activeModal)) ui.renderModal(state, world);
+    });
     window.addEventListener("travel-farm", () => {
       document.querySelector(".hud-right-col")?.classList.remove("menu-open");
       document.getElementById("btn-menu-tray")?.setAttribute("aria-expanded", "false");

@@ -1,0 +1,30 @@
+/* One icon box uses the painted content bounds, independent of source padding. */
+.item91-art{display:inline-block;position:relative;flex:none;vertical-align:middle;overflow:hidden;box-sizing:content-box;max-width:none!important;margin:auto}
+.item91-art>img{position:absolute!important;object-fit:fill!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;transform:none!important;pointer-events:none}
+#game-modal .equipment-layout{grid-template-columns:minmax(0,.9fr) minmax(0,1fr)}
+#game-modal .equipment-layout>*,#game-modal .inventory68-layout>*{min-width:0}
+#game-modal .equipment-details{overflow-wrap:anywhere}
+#game-modal .equipment-slot{height:78px;min-width:0;font-size:10px;overflow:hidden;gap:2px;align-content:center}
+#game-modal .equipment-slot>b{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:9px}
+#game-modal .equipment-slot small{font-size:9px}
+#game-modal .equipment-slot .item91-art{width:38px!important;height:38px!important}
+#game-modal .character69-equipment .equipment-surface{background:url('../assets/painted/equipment91.png') center/contain no-repeat!important;border:0!important;border-radius:0!important;aspect-ratio:1;height:auto!important;min-height:0!important;max-width:360px;margin:auto}
+#game-modal .equipment-surface canvas{width:46%;left:27%;height:76%;top:16%}
+#game-modal .equipment-slot.item-0,#game-modal .equipment-slot.item-2{top:20%}
+#game-modal .equipment-slot.item-1,#game-modal .equipment-slot.item-3{top:54%}
+@media(max-width:760px){#game-modal .equipment-layout{grid-template-columns:minmax(0,1fr)}.inventory68-layout{grid-template-columns:minmax(0,1fr)}.inventory68-detail{position:static}#game-modal .equipment-surface{width:100%}}
+@media(max-width:380px){#game-modal .equipment-slot{height:66px}#game-modal .equipment-slot .item91-art{width:30px!important;height:30px!important}}
+
+@media(max-width:760px){.inventory68-detail>.item91-art{grid-row:1/4;margin:0}}
+
+#game-modal .equipment-slot{background:url('../assets/painted/ui68-slot.png') center/100% 100% no-repeat;padding:7px 3px;box-sizing:border-box}#game-modal .companion-stage{background:url('../assets/painted/equipment91.png') center/contain no-repeat!important;border:0!important;border-radius:0!important}
+#game-modal .inventory68-item .item91-art{display:inline-block!important;max-height:none!important;-webkit-line-clamp:unset!important;line-height:0!important;flex-shrink:0}
+#game-modal .character69-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px!important;padding:0!important}
+#game-modal .character69-nav .btn-sm{min-height:40px!important;white-space:nowrap!important;line-height:18px!important;padding:3px 8px!important;font-size:12px!important;min-width:0!important;background:none!important;border:9px solid transparent!important;border-image:url('../assets/painted/ui83-button.png') 60 fill stretch!important;border-radius:0!important}
+#game-modal .owner90-nav .btn-sm{min-width:100px!important}
+#game-modal .equipment-slot{display:grid!important;grid-template-rows:32px 12px 10px;gap:0;align-content:center;line-height:12px}
+#game-modal .equipment-slot.empty img{opacity:.3}
+#game-modal .equipment-slot small{white-space:nowrap;line-height:10px;font-size:8px}
+#game-modal .equipment-slot .item91-art{width:32px!important;height:32px!important}
+#game-modal .equipment-details p{font-size:12px;margin:7px 0;line-height:1.4}
+@media(max-width:480px){#game-modal .character69-nav:not(.owner90-nav){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#game-modal .character69-nav .btn-sm{font-size:10px!important;padding:2px!important}#game-modal .owner90-nav{display:grid;grid-template-columns:1fr 1fr}#game-modal .owner90-nav .btn-sm{min-width:0!important}}

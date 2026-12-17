@@ -209,6 +209,7 @@ function toggleAutoFight() {
 }
 
 function setupControls() {
+  window.addEventListener('loot-updated91',()=>{if(['equipment','disciple'].includes(ui.activeModal))ui.renderModal(state,world);});
   window.addEventListener('travel-farm',()=>{document.querySelector('.hud-right-col')?.classList.remove('menu-open');document.getElementById('btn-menu-tray')?.setAttribute('aria-expanded','false');ui.closeModal();cancelNavigation90();state.autoReturn=null;travelToProvince('trangtrai',false);});
   setInterval(pullVexWorld,5000);
   window.addEventListener('vex-defeat',async e=>{const detail=e.detail,reportState=state;try{const r=await fetch('api/world/vex/defeat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:detail.id,stage:detail.stage})}),data=await r.json();if(state!==reportState)return;if(data.world)state.vexWorld=data.world;if(r.ok)applyVexReward(data.outcome);else addLog(state,data.error||'Chưa xác nhận hạ boss');state.vexPending=(state.vexPending||[]).filter(id=>id!==detail.id);syncVexMap(state,world);saveState(state);}catch{if(!detail.retry)addLog(state,'Chưa kết nối được máy chủ xác nhận boss; đang thử lại.');setTimeout(()=>{if(runningGame&&state===reportState)window.dispatchEvent(new CustomEvent('vex-defeat',{detail:{...detail,retry:true}}));},5000);}});

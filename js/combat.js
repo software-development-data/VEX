@@ -1,3 +1,4 @@
+import{saveRewards91}from'./rewardPersistence91.js';
 import {relativeMonsterXp} from './bossBalance.js';
 import {fireballFx,smallExplFx,iceLanceFx,freezeFx,chainLightFx,blackHoleFx,meteorFx,magicCircleFx,blinkOutFx,blinkInFx,healAoeFx,blessingFx,poofFx,hitSparkFx,damageNumFx,critNumFx,levelUpFx} from './paintedEffectTypes.js';
 import{useRecoveryItem}from'./itemActions.js';
@@ -301,6 +302,7 @@ export class CombatManager {
   }
 
   handleEnemyKilled(e, state, world, player,ownerKind='hero') {
+    const dropsBefore91=world.drops?.length||0;
     world.enemies = world.enemies.filter(x => x !== e);
     state.kills += 1;
     state.firstBossLoot??={};const bossKey=e.isRecruitBoss?'vex-'+e.vexStage:world.province?.id;const firstBoss=e.isBoss&&!state.firstBossLoot[bossKey];const firstBonus=firstBoss?1.5:1;if(firstBoss)state.firstBossLoot[bossKey]=true;
@@ -308,7 +310,7 @@ export class CombatManager {
     if (e.isBoss) {state.bossKills += 1;recordMapBossVictory(state,world.province.id,e);}
 
     const pet = getActivePet(state);
-    const goldMul = 1 + (pet?.goldBonus || 0);
+    const goldMul = 1;
     const goldGain=Math.max(1,Math.floor((Number(e.gold)||1)*goldMul));
 
     if(Math.random()/firstBonus<(e.isBoss?DROP_RATES.bossGold:DROP_RATES.gold))world.spawnDrop(e.x,e.y,"gold",goldGain,`${goldGain}V`);
@@ -326,6 +328,7 @@ export class CombatManager {
 
     const attackerLevel=ownerKind==='ifrit'?state.disciple.level:ownerKind==='zegion'?state.secondDisciple.level:state.level,relativeXp=relativeMonsterXp(e.level||world.province?.minLevel||1,attackerLevel);const reward=killXpAward(Math.max(1,Math.floor(e.exp*relativeXp+1e-9)),ownerKind);if(reward.companion)grantCompanionXP(state,reward.companion,ownerKind);
     const leveled = grantExp(state,reward.hero);
+    addLog(state,`+${reward.hero} XP · ${(world.drops?.length||0)>dropsBefore91?'Chiến lợi phẩm rơi tại vị trí quái; đi tới để nhặt.':'Quái không rơi vật phẩm lần này.'}`);
     if(e.encounterId){
       if(state.vexShared&&typeof window!=='undefined'){state.vexPending??=[];state.vexPending.push(e.encounterId);window.dispatchEvent(new CustomEvent('vex-defeat',{detail:{id:e.encounterId,stage:e.vexStage}}));}
       else {const outcome=defeatVexEncounter(state.vexWorld,e.encounterId,e.vexStage);if(outcome.completed){const result=awardVexCompanion(state,outcome.companionId);state.lastRecruitResult=result;addLog(state,result.duplicate?'Đã có '+result.name+': nhận 1 vé đổi đệ tử.':'Đã hạ Super Vex và nhận '+result.name+'!');}else if(outcome.transformed)addLog(state,e.name+' đã hóa Super Vex! Hạ dạng này để nhận đệ tử.');syncVexMap(state,world);saveState(state);}
@@ -335,6 +338,7 @@ export class CombatManager {
       this.triggerLevelUp(player.x, player.y);
     }
 
+    saveRewards91(state);
     this.spawnFx(smallExplFx, e.x, e.y - 10, {art:'impact',size:16});
   }
 
@@ -468,5 +472,6 @@ export class CombatManager {
       state.inventory.jewels[drop.value] = true;
       addLog(state, ` Nhặt được ${DRAGON_JEWELS[drop.value]}!`);
     }
+    saveRewards91(state);
   }
 }

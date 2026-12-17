@@ -78,7 +78,7 @@ export class PixelRenderer {
     this.rasterScale=this.canvas.width/VIEW_W;
     const portrait = this.viewport.width / this.viewport.height < 1;
     const targetCam = portrait ? player.x - VIEW_W / 2 : Math.max(0, Math.min(WORLD_W - VIEW_W, player.x - VIEW_W / 2));
-    if(this.wasPortrait!==portrait){this.camX=targetCam;this.wasPortrait=portrait;}
+    if(this.wasPortrait!==portrait||this.cameraProvince91!==world.province.id){this.camX=targetCam;this.wasPortrait=portrait;this.cameraProvince91=world.province.id;}
     this.camX += (targetCam - this.camX) * (1-Math.exp(-dt*8));
     const ox = this.camX;
     const visibleWidth=portrait?VIEW_H*this.viewport.width/this.viewport.height:VIEW_W;
