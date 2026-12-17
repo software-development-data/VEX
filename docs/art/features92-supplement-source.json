@@ -1,0 +1,27 @@
+{
+  "source": "/workspace/generated_images/exec-17bc6863-fe62-44a2-bb26-7075a628efd5.png",
+  "sha256": "d48ec024756e7e2b179c34c5398886537637c742e23fb5ecbd8d9a4aa24d8f18",
+  "grid": [
+    4,
+    3
+  ],
+  "canvas": [
+    256,
+    256
+  ],
+  "contentMax": 216,
+  "keys": [
+    "attendance",
+    "jewels",
+    "boss",
+    "recruit",
+    "titles",
+    "reset",
+    "jump",
+    "potion",
+    "interact",
+    "mount",
+    "gold",
+    "diamond"
+  ]
+}

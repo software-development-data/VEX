@@ -3312,7 +3312,7 @@
       if (["mail", "rank", "attendance", "titles", "community"].includes(ui2.activeModal)) ui2.renderModal(s, world2);
       return;
     }
-    const labels = { mail: "H\xF2m th\u01B0", rank: "B\u1EA3ng x\u1EBFp h\u1EA1ng tu\u1EA7n", attendance: "\u0110i\u1EC3m danh 7 ng\xE0y", titles: "Danh hi\u1EC7u nh\xE2n v\u1EADt" }, icon2 = tab === "mail" ? "ui83-mail" : tab === "rank" ? "ui83-rank" : tab === "attendance" ? "ui83-attendance" : "ui68-icon-titles";
+    const labels = { mail: "H\xF2m th\u01B0", rank: "B\u1EA3ng x\u1EBFp h\u1EA1ng tu\u1EA7n", attendance: "\u0110i\u1EC3m danh 7 ng\xE0y", titles: "Danh hi\u1EC7u nh\xE2n v\u1EADt" }, icon2 = tab === "mail" ? "feature92-mail" : tab === "rank" ? "feature92-rank" : tab === "attendance" ? "feature92-attendance" : "feature92-titles";
     body.innerHTML = `<section class="community-panel"><header><img src="assets/painted/${icon2}.png" alt=""><div><h3>${labels[tab]}</h3><p>Ch\u1ED1t tu\u1EA7n: ${new Date(data.endsAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</p></div></header><div id="community-content"></div></section>`;
     document.getElementById("game-modal").dataset.communityTab = tab;
     const content = body.querySelector("#community-content");
@@ -4543,15 +4543,52 @@
     return true;
   }
 
+  // js/featureArtwork92.js
+  var FEATURE_KEYS92 = Object.freeze(["inventory", "character", "disciple", "skills", "map", "quest", "forge", "fusion", "chest", "market", "shop", "pets", "mail", "rank", "settings", "farm", "attendance", "jewels", "boss", "recruit", "titles", "reset", "jump", "potion", "interact", "mount", "gold", "diamond"]);
+  var known = new Set(FEATURE_KEYS92);
+  var aliases = { stats: "character", equipment: "inventory", residence: "quest", discipleShop: "recruit", vexWorld: "boss", return: "reset" };
+  function featureArtwork92(key2) {
+    const id = aliases[key2] || key2;
+    return known.has(id) ? "feature92-" + id + ".png" : null;
+  }
+  function decorateFeaturePanel92(title, body, ui2) {
+    const file = featureArtwork92(ui2.activeModal === "farm" && ui2.farmTab === "chest" ? "chest" : ui2.activeModal);
+    if (file) {
+      const name = document.createElement("span");
+      name.textContent = title.textContent;
+      const image = document.createElement("img");
+      image.className = "feature92-title-icon";
+      image.src = "assets/painted/" + file;
+      image.alt = "";
+      image.setAttribute("aria-hidden", "true");
+      title.replaceChildren(image, name);
+    }
+    for (const heading of body.querySelectorAll("h3,h4")) {
+      const text = heading.textContent.toLocaleLowerCase("vi"), key2 = text.includes("dung h\u1EE3p") ? "fusion" : text.includes("c\u01B0\u1EDDng h\xF3a") ? "forge" : text.includes("h\xE0nh trang") ? "inventory" : null;
+      if (!key2) continue;
+      const image = document.createElement("img");
+      image.src = "assets/painted/" + featureArtwork92(key2);
+      image.className = "feature92-section-icon";
+      image.alt = "";
+      image.setAttribute("aria-hidden", "true");
+      heading.prepend(image);
+    }
+  }
+
   // js/icons.js
   var artwork = { boss: "ui87-boss.png", recruit: "ticket87-recruit.png", inventory: "ui86-inventory.png", chest: "ui86-chest.png", jump: "ui68-icon-jump.png", potion: "ui68-icon-potion.png", interact: "ui68-icon-interact.png", mount: "ui68-icon-mount.png", stats: "ui68-icon-stats.png", farm: "ui68-icon-farm.png", map: "ui68-icon-map.png", pets: "ui68-icon-pets.png", market: "ui68-icon-market.png", forge: "ui68-icon-forge.png", jewels: "ui68-icon-jewels.png", disciple: "ui68-icon-disciple.png", mail: "ui83-mail.png", rank: "ui83-rank.png", attendance: "ui83-attendance.png", skills: "ui83-skills.png", titles: "ui68-icon-titles.png", shop: "ui68-icon-shop.png", reset: "ui68-icon-reset.png", gold: "ui83-gold.png", diamond: "ui83-diamond.png", lotus: "ui-lotus.png", fusion: "ui-fusion.png", none: "ui-none.png", hat: "equip-hat.png", auto: "auto-off.png", quest: "ui68-icon-stats.png", settings: "ui83-settings.png", sound: "ui83-sound.png", return: "ui68-icon-reset.png" };
   function icon(name, cls = "ui-icon") {
-    const skill = SKILL_ART_KEYS.includes(name), file = skill ? "skill-" + name + ".png" : artwork[name] || "ui-none.png";
+    const skill = SKILL_ART_KEYS.includes(name), file = skill ? "skill-" + name + ".png" : featureArtwork92(name) || artwork[name] || "ui-none.png";
     return `<img class="${cls} ${skill ? "skill-art" : "painted-ui-icon"}" src="assets/painted/${file}" alt="" aria-hidden="true">`;
   }
   function installIcons() {
     document.querySelectorAll("[data-icon]").forEach((el) => {
-      el.innerHTML = icon(el.dataset.icon) + `<span>${el.textContent.trim()}</span>`;
+      if (el.dataset.iconInstalled92) return;
+      const label = document.createElement("span");
+      while (el.firstChild) label.append(el.firstChild);
+      el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon));
+      el.append(label);
+      el.dataset.iconInstalled92 = "true";
     });
     for (const key2 of ["basic", "fireball", "icelance", "lightning", "clones", "dash", "meteor", "blackhole", "awaken"]) {
       const b = document.getElementById("skill-btn-" + key2);
@@ -6182,7 +6219,7 @@
       saveState(s);
       ui2.renderModal(s, world2);
     };
-    body.innerHTML = `<div class="companion-shop87"><nav class="shop87-nav"><button class="btn-sm" id="shop87-profile">H\u1ED3 s\u01A1 \u0111\u1EC7 t\u1EED</button><button class="btn-sm" id="hunt-recruit-boss">T\xECm Vex \u2192 Super Vex</button></nav><div class="shop87-hunt"><img src="assets/painted/ticket87-recruit.png" alt=""><p><b>Nh\u1EADn \u0111\u1EC7 t\u1EED qua s\u0103n boss</b><br>H\u1EA1 Vex r\u1ED3i Super Vex c\xF9ng s\u1ED1. V\xE9 b\xEAn d\u01B0\u1EDBi d\xF9ng \u0111\u1EC3 \u0111\u1ED5i \u0111\u1ED9i v\xE0 hu\u1EA5n luy\u1EC7n; mua v\xE9 ch\u01B0a s\u1EED d\u1EE5ng v\xE9.</p></div><p class="shop87-notice" role="status" aria-live="polite" data-error="${Boolean(notice?.error)}"></p>
+    body.innerHTML = `<div class="companion-shop87"><nav class="shop87-nav"><button class="btn-sm" id="shop87-profile">H\u1ED3 s\u01A1 \u0111\u1EC7 t\u1EED</button><button class="btn-sm" id="hunt-recruit-boss">T\xECm Vex \u2192 Super Vex</button></nav><div class="shop87-hunt"><img src="assets/painted/feature92-recruit.png" alt=""><p><b>Nh\u1EADn \u0111\u1EC7 t\u1EED qua s\u0103n boss</b><br>H\u1EA1 Vex r\u1ED3i Super Vex c\xF9ng s\u1ED1. V\xE9 b\xEAn d\u01B0\u1EDBi d\xF9ng \u0111\u1EC3 \u0111\u1ED5i \u0111\u1ED9i v\xE0 hu\u1EA5n luy\u1EC7n; mua v\xE9 ch\u01B0a s\u1EED d\u1EE5ng v\xE9.</p></div><p class="shop87-notice" role="status" aria-live="polite" data-error="${Boolean(notice?.error)}"></p>
  <section><h3>1. Mua v\xE9</h3><div class="shop87-tickets">${Object.entries(TICKET_PRICES).map(([id, cost]) => `<article><img src="assets/painted/ticket87-${id}.png" alt=""><h4>${names3[id]}</h4><p>${cost.toLocaleString("vi-VN")} v\xE0ng \xB7 \u0110ang c\xF3 <b data-ticket-stock="${id}">${tickets[id] || 0}</b></p><button class="btn-sm" data-ticket="${id}" ${s.gold < cost ? "disabled" : ""}>Mua 1 v\xE9</button></article>`).join("")}</div></section>
  <section><h3>2. \u0110\u1ED5i \u0111\u1ED9i</h3><p>Ch\u1ECDn \u0111\u1EC7 t\u1EED \u0111\xE3 s\u1EDF h\u1EEFu v\xE0 \xF4 mu\u1ED1n x\u1EBFp v\xE0o. M\u1ED7i l\u1EA7n \u0111\u1ED5i d\xF9ng 1 v\xE9; gi\u1EEF c\u1EA5p, XP v\xE0 trang b\u1ECB. M\u1ED9t \u0111\u1EC7 t\u1EED ch\u1EC9 \u1EDF m\u1ED9t \xF4.</p><div class="shop87-roster">${owned.map((e) => `<article><b>${e.name} \xB7 Lv.${s.companionRoster[e.id].level}</b><div class="shop87-actions">${["ifrit", "zegion"].map((kind, i) => {
       const current = kind === "ifrit" ? s.disciple : s.secondDisciple, other = kind === "ifrit" ? s.secondDisciple : s.disciple, selected = current.unlocked && current.characterId === e.id, blocked = other.unlocked && other.characterId === e.id;
@@ -6229,7 +6266,7 @@
     if (group === "stoneTiers") return stoneArtwork86(id);
     if (group === "herbs" || group === "seeds") return herbArtwork86(id, group === "seeds");
     if (group === "devilFruit") return "devil-fruit.png";
-    return { potionsHp: "loot-hp.png", potionsMp: "loot-mp.png", xpScrolls: "item-xp-scroll.png" }[key2] || "ui86-inventory.png";
+    return { potionsHp: "loot-hp.png", potionsMp: "loot-mp.png", xpScrolls: "item-xp-scroll.png" }[key2] || "feature92-inventory.png";
   }
 
   // js/equipmentPanel.js
@@ -6348,7 +6385,7 @@
     for (const [id, n] of Object.entries(s.inventory.herbs || {})) if (n > 0) add(HERBS[id]?.name || id, herbArtwork86(id), n, "material", "", "Linh th\u1EA3o thu ho\u1EA1ch t\u1EEB n\xF4ng tr\u1EA1i.");
     for (const [id, n] of Object.entries(s.inventory.seeds || {})) if (n > 0) add("H\u1EA1t " + (HERBS[id]?.name || id), herbArtwork86(id, true), n, "material", "", "D\xF9ng gieo tr\u1ED3ng t\u1EA1i Trang Tr\u1EA1i.");
     const filter = ["all", "gear", "recovery", "material"].includes(ui2.bagFilter68) ? ui2.bagFilter68 : "all";
-    root.innerHTML = `<header class="inventory68-head"><div><small>KHO V\u1EACT PH\u1EA8M</small><h3>H\xE0nh trang</h3><p>${s.gearBag.length} trang b\u1ECB \xB7 ${s.gold.toLocaleString()} v\xE0ng</p></div>${ui2.activeModal === "inventory" ? '<button class="btn-sm" id="bag-open-equipment68">Trang b\u1ECB</button>' : ""}<button class="btn-sm primary" id="bag-quick-equip62">M\u1EB7c nhanh</button></header><nav class="inventory68-tabs" aria-label="L\u1ECDc h\xE0nh trang">${[["all", "T\u1EA5t c\u1EA3"], ["gear", "Trang b\u1ECB"], ["recovery", "H\u1ED3i ph\u1EE5c"], ["material", "Nguy\xEAn li\u1EC7u"]].map(([id, label]) => `<button class="btn-chip ${id === filter ? "active" : ""}" data-bag-filter="${id}">${label}</button>`).join("")}</nav><div class="inventory68-layout"><div><div class="inventory68-grid">${items.filter((x) => filter === "all" || filter === x.group).map((x, i) => `<button class="inventory68-item" ${x.attrs} data-bag-inspect="${items.indexOf(x)}" title="${esc3(x.name + " \xB7 " + x.desc)}" ${x.color ? `style="--rarity:${x.color}"` : ""}><img src="assets/painted/${x.image}" alt=""><span>${esc3(x.name)}</span><b>\xD7${x.count || 0}</b></button>`).join("") || '<p class="inventory68-empty">Ch\u01B0a c\xF3 v\u1EADt ph\u1EA9m thu\u1ED9c nh\xF3m n\xE0y.</p>'}</div><h4>Trang b\u1ECB \u0111ang m\u1EB7c</h4><div class="inventory68-worn">${Object.values(s.wornGear || {}).filter(Boolean).map((g) => `<button class="btn-sm" data-unequip-hero="${g.slot}"><img src="assets/painted/equip-${g.slot}.png" alt="">${esc3(gearName(g))}<small>Ch\u1ECDn \u0111\u1EC3 th\xE1o</small></button>`).join("") || "<p>Ch\u01B0a m\u1EB7c trang b\u1ECB nh\u1EB7t \u0111\u01B0\u1EE3c.</p>"}</div></div><aside class="inventory68-detail"><img id="bag-detail-image68" src="assets/painted/ui86-inventory.png" alt=""><h4 id="bag-detail-title68">Th\xF4ng tin v\u1EADt ph\u1EA9m</h4><p id="bag-detail-text68">Tr\u1ECF ho\u1EB7c ch\u1ECDn m\u1ED9t \xF4 \u0111\u1EC3 xem. B\xECnh v\xE0 qu\u1EA3 c\xF3 th\u1EC3 k\xE9o v\xE0o \xF4 d\xF9ng nhanh; trang b\u1ECB c\xF3 th\u1EC3 k\xE9o v\xE0o nh\xE2n v\u1EADt.</p><small>${(s.xpBoostUntil || 0) > Date.now() ? "EXP +25% c\xF2n " + Math.ceil((s.xpBoostUntil - Date.now()) / 6e4) + " ph\xFAt" : "Ch\u01B0a d\xF9ng cu\u1ED9n t\u0103ng EXP"}</small></aside></div>`;
+    root.innerHTML = `<header class="inventory68-head"><div><small>KHO V\u1EACT PH\u1EA8M</small><h3>H\xE0nh trang</h3><p>${s.gearBag.length} trang b\u1ECB \xB7 ${s.gold.toLocaleString()} v\xE0ng</p></div>${ui2.activeModal === "inventory" ? '<button class="btn-sm" id="bag-open-equipment68">Trang b\u1ECB</button>' : ""}<button class="btn-sm primary" id="bag-quick-equip62">M\u1EB7c nhanh</button></header><nav class="inventory68-tabs" aria-label="L\u1ECDc h\xE0nh trang">${[["all", "T\u1EA5t c\u1EA3"], ["gear", "Trang b\u1ECB"], ["recovery", "H\u1ED3i ph\u1EE5c"], ["material", "Nguy\xEAn li\u1EC7u"]].map(([id, label]) => `<button class="btn-chip ${id === filter ? "active" : ""}" data-bag-filter="${id}">${label}</button>`).join("")}</nav><div class="inventory68-layout"><div><div class="inventory68-grid">${items.filter((x) => filter === "all" || filter === x.group).map((x, i) => `<button class="inventory68-item" ${x.attrs} data-bag-inspect="${items.indexOf(x)}" title="${esc3(x.name + " \xB7 " + x.desc)}" ${x.color ? `style="--rarity:${x.color}"` : ""}><img src="assets/painted/${x.image}" alt=""><span>${esc3(x.name)}</span><b>\xD7${x.count || 0}</b></button>`).join("") || '<p class="inventory68-empty">Ch\u01B0a c\xF3 v\u1EADt ph\u1EA9m thu\u1ED9c nh\xF3m n\xE0y.</p>'}</div><h4>Trang b\u1ECB \u0111ang m\u1EB7c</h4><div class="inventory68-worn">${Object.values(s.wornGear || {}).filter(Boolean).map((g) => `<button class="btn-sm" data-unequip-hero="${g.slot}"><img src="assets/painted/equip-${g.slot}.png" alt="">${esc3(gearName(g))}<small>Ch\u1ECDn \u0111\u1EC3 th\xE1o</small></button>`).join("") || "<p>Ch\u01B0a m\u1EB7c trang b\u1ECB nh\u1EB7t \u0111\u01B0\u1EE3c.</p>"}</div></div><aside class="inventory68-detail"><img id="bag-detail-image68" src="assets/painted/feature92-inventory.png" alt=""><h4 id="bag-detail-title68">Th\xF4ng tin v\u1EADt ph\u1EA9m</h4><p id="bag-detail-text68">Tr\u1ECF ho\u1EB7c ch\u1ECDn m\u1ED9t \xF4 \u0111\u1EC3 xem. B\xECnh v\xE0 qu\u1EA3 c\xF3 th\u1EC3 k\xE9o v\xE0o \xF4 d\xF9ng nhanh; trang b\u1ECB c\xF3 th\u1EC3 k\xE9o v\xE0o nh\xE2n v\u1EADt.</p><small>${(s.xpBoostUntil || 0) > Date.now() ? "EXP +25% c\xF2n " + Math.ceil((s.xpBoostUntil - Date.now()) / 6e4) + " ph\xFAt" : "Ch\u01B0a d\xF9ng cu\u1ED9n t\u0103ng EXP"}</small></aside></div>`;
     body.append(root);
     root.querySelectorAll("[data-bag-filter]").forEach((b) => b.onclick = () => {
       ui2.bagFilter68 = b.dataset.bagFilter;
@@ -6407,7 +6444,7 @@
     const gardener = gardenerStatus(s);
     const bar = document.createElement("section");
     bar.className = "gardener-card";
-    bar.innerHTML = `<img src="assets/painted/ui-farm.png" width="64" alt="Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn"><div><b>Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn</b><p>Nhi\u1EC7m v\u1EE5: tr\u1ED3ng c\xE2y ${gardener.planted ? "1/1" : "0/1"} \xB7 h\xE1i c\xE2y qu\u1EF7 ${gardener.tree ? "1/1" : "0/1"}. ${gardener.unlocked ? "\u0110\xE3 m\u1EDF kh\xF3a. Thu ho\u1EA1ch t\u1EF1 v\xE0o h\xE0nh trang; tr\u1ED3ng l\u1EA1i d\xF9ng h\u1EA1t trong t\xFAi." : "Ho\xE0n th\xE0nh c\u1EA3 hai \u0111\u1EC3 m\u1EDF kh\xF3a."}</p><button class="btn-sm" id="toggle-gardener" ${gardener.unlocked ? "" : "disabled"}>${gardener.enabled ? "T\u1EAFt t\u1EF1 l\xE0m v\u01B0\u1EDDn" : "B\u1EADt t\u1EF1 l\xE0m v\u01B0\u1EDDn"}</button></div>`;
+    bar.innerHTML = `<img src="assets/painted/feature92-farm.png" width="64" alt="Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn"><div><b>Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn</b><p>Nhi\u1EC7m v\u1EE5: tr\u1ED3ng c\xE2y ${gardener.planted ? "1/1" : "0/1"} \xB7 h\xE1i c\xE2y qu\u1EF7 ${gardener.tree ? "1/1" : "0/1"}. ${gardener.unlocked ? "\u0110\xE3 m\u1EDF kh\xF3a. Thu ho\u1EA1ch t\u1EF1 v\xE0o h\xE0nh trang; tr\u1ED3ng l\u1EA1i d\xF9ng h\u1EA1t trong t\xFAi." : "Ho\xE0n th\xE0nh c\u1EA3 hai \u0111\u1EC3 m\u1EDF kh\xF3a."}</p><button class="btn-sm" id="toggle-gardener" ${gardener.unlocked ? "" : "disabled"}>${gardener.enabled ? "T\u1EAFt t\u1EF1 l\xE0m v\u01B0\u1EDDn" : "B\u1EADt t\u1EF1 l\xE0m v\u01B0\u1EDDn"}</button></div>`;
     queueMicrotask(() => {
       body.prepend(bar);
       bar.querySelector("button").onclick = () => {
@@ -6429,7 +6466,7 @@
     } else {
       const rows = [["stones", s.inventory.stones], ["potionsHp", s.inventory.potionsHp], ["potionsMp", s.inventory.potionsMp], ["xpScrolls", s.inventory.xpScrolls], ...["herbs", "seeds", "devilFruit", "stoneTiers"].flatMap((group) => Object.entries(s.inventory[group] || {}).map(([k, n]) => [group + "." + k, n]))];
       const keys2 = [.../* @__PURE__ */ new Set([...rows.map((r) => r[0]), ...Object.keys(f.chest.stacks)])];
-      body.innerHTML = `<section class="farm-extension"><h3><img src="assets/painted/ui86-chest.png" width="48" alt="R\u01B0\u01A1ng"> R\u01B0\u01A1ng \u0111\u1ED3 ri\xEAng</h3><p>V\xE0ng trong t\xFAi ${s.gold.toLocaleString()} \xB7 trong r\u01B0\u01A1ng ${f.chest.gold.toLocaleString()}</p><input id="chest-amount" type="number" min="1" value="100"><button class="btn-sm" data-chest-gold="in">G\u1EEDi v\xE0ng</button><button class="btn-sm" data-chest-gold="out">R\xFAt v\xE0ng</button><div class="chest-rows">${keys2.map((k) => `<article><img width="36" src="assets/painted/${stackArtwork86(k)}" alt=""><b>${esc4(stackName(k))}</b><span>T\xFAi ${rows.find((r) => r[0] === k)?.[1] || 0} \xB7 R\u01B0\u01A1ng ${f.chest.stacks[k] || 0}</span><button class="btn-xs" data-stack="${k}" data-to="in">G\u1EEDi 1</button><button class="btn-xs" data-stack="${k}" data-to="out">R\xFAt 1</button></article>`).join("")}</div><h4>Trang b\u1ECB</h4>${s.gearBag.map((g) => `<button class="btn-sm" data-gear-store="${g.uid}" data-to="in"><img width="32" src="assets/painted/equip-${g.slot}.png" alt="">G\u1EEDi ${esc4(gearName(g))}</button>`).join("")}${f.chest.gear.map((g) => `<button class="btn-sm" data-gear-store="${g.uid}" data-to="out"><img width="32" src="assets/painted/equip-${g.slot}.png" alt="">R\xFAt ${esc4(gearName(g))}</button>`).join("")}</section>`;
+      body.innerHTML = `<section class="farm-extension"><h3><img src="assets/painted/feature92-chest.png" width="48" alt="R\u01B0\u01A1ng"> R\u01B0\u01A1ng \u0111\u1ED3 ri\xEAng</h3><p>V\xE0ng trong t\xFAi ${s.gold.toLocaleString()} \xB7 trong r\u01B0\u01A1ng ${f.chest.gold.toLocaleString()}</p><input id="chest-amount" type="number" min="1" value="100"><button class="btn-sm" data-chest-gold="in">G\u1EEDi v\xE0ng</button><button class="btn-sm" data-chest-gold="out">R\xFAt v\xE0ng</button><div class="chest-rows">${keys2.map((k) => `<article><img width="36" src="assets/painted/${stackArtwork86(k)}" alt=""><b>${esc4(stackName(k))}</b><span>T\xFAi ${rows.find((r) => r[0] === k)?.[1] || 0} \xB7 R\u01B0\u01A1ng ${f.chest.stacks[k] || 0}</span><button class="btn-xs" data-stack="${k}" data-to="in">G\u1EEDi 1</button><button class="btn-xs" data-stack="${k}" data-to="out">R\xFAt 1</button></article>`).join("")}</div><h4>Trang b\u1ECB</h4>${s.gearBag.map((g) => `<button class="btn-sm" data-gear-store="${g.uid}" data-to="in"><img width="32" src="assets/painted/equip-${g.slot}.png" alt="">G\u1EEDi ${esc4(gearName(g))}</button>`).join("")}${f.chest.gear.map((g) => `<button class="btn-sm" data-gear-store="${g.uid}" data-to="out"><img width="32" src="assets/painted/equip-${g.slot}.png" alt="">R\xFAt ${esc4(gearName(g))}</button>`).join("")}</section>`;
       body.querySelectorAll("[data-stack]").forEach((b) => b.onclick = () => finish(ui2, s, world2, moveChestStack(s, b.dataset.stack, b.dataset.to === "in") ? "\u0110\xE3 chuy\u1EC3n v\u1EADt ph\u1EA9m." : "Kh\xF4ng \u0111\u1EE7 v\u1EADt ph\u1EA9m."));
       body.querySelectorAll("[data-gear-store]").forEach((b) => b.onclick = () => finish(ui2, s, world2, moveChestGear(s, b.dataset.gearStore, b.dataset.to === "in") ? "\u0110\xE3 chuy\u1EC3n trang b\u1ECB." : "Kh\xF4ng th\u1EC3 chuy\u1EC3n."));
       body.querySelectorAll("[data-chest-gold]").forEach((b) => b.onclick = () => finish(ui2, s, world2, moveChestGold(s, b.dataset.chestGold === "in", Number(body.querySelector("#chest-amount").value)) ? "\u0110\xE3 chuy\u1EC3n v\xE0ng." : "S\u1ED1 v\xE0ng kh\xF4ng h\u1EE3p l\u1EC7."));
@@ -6541,7 +6578,7 @@
     });
     body.querySelector("#companion-shop").onclick = () => ui2.openModal("discipleShop", state2, world2);
     if (!d.unlocked) {
-      body.insertAdjacentHTML("beforeend", `<section class="companion-empty"><img src="assets/painted/ui87-boss.png" alt="Boss Vex"><h3>Ch\u01B0a c\xF3 \u0111\u1EC7 t\u1EED trong \xF4 n\xE0y</h3><p>Nh\xE2n v\u1EADt m\u1EDBi b\u1EAFt \u0111\u1EA7u m\u1ED9t m\xECnh. T\xECm Vex, h\u1EA1 Vex r\u1ED3i Super Vex c\xF9ng s\u1ED1 \u0111\u1EC3 nh\u1EADn \u0111\u1EC7 t\u1EED \u0111i theo.</p><button class="btn-sm primary" id="companion-hunt">T\xECm boss s\u0103n \u0111\u1EC7 t\u1EED</button></section>`);
+      body.insertAdjacentHTML("beforeend", `<section class="companion-empty"><img src="assets/painted/feature92-boss.png" alt="Boss Vex"><h3>Ch\u01B0a c\xF3 \u0111\u1EC7 t\u1EED trong \xF4 n\xE0y</h3><p>Nh\xE2n v\u1EADt m\u1EDBi b\u1EAFt \u0111\u1EA7u m\u1ED9t m\xECnh. T\xECm Vex, h\u1EA1 Vex r\u1ED3i Super Vex c\xF9ng s\u1ED1 \u0111\u1EC3 nh\u1EADn \u0111\u1EC7 t\u1EED \u0111i theo.</p><button class="btn-sm primary" id="companion-hunt">T\xECm boss s\u0103n \u0111\u1EC7 t\u1EED</button></section>`);
       body.querySelector("#companion-hunt").onclick = () => ui2.openModal("vexWorld", state2, world2);
       return;
     }
@@ -7582,6 +7619,7 @@
       const ownerNav91 = bodyEl.querySelector(".owner90-nav");
       if (ownerNav91) bodyEl.prepend(ownerNav91);
       normalizeItemIcons91(bodyEl);
+      decorateFeaturePanel92(titleEl, bodyEl, this);
     }
   };
   function pTierMatches(state2, selected, uid) {

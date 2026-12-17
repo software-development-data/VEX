@@ -1,3 +1,4 @@
+import{decorateFeaturePanel92}from'./featureArtwork92.js';
 import{normalizeItemIcons91}from'./itemGeometry91.js';
 import{renderGameSettings90}from'./gameSettings90.js';
 import{renderTeleportMap88}from'./mapPanel88.js';
@@ -738,6 +739,7 @@ export class UIManager {
 
     const ownerNav91=bodyEl.querySelector('.owner90-nav');if(ownerNav91)bodyEl.prepend(ownerNav91);
     normalizeItemIcons91(bodyEl);
+    decorateFeaturePanel92(titleEl,bodyEl,this);
   }
 }
 

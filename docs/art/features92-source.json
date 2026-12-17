@@ -1,0 +1,31 @@
+{
+  "source": "/workspace/generated_images/exec-10545c25-a3e4-4733-affa-966e5c827c9b.png",
+  "sha256": "7eedd108d49eacee97fe13aea6cbc0797977fd900d1f3ec385d8add651cba6a2",
+  "grid": [
+    4,
+    4
+  ],
+  "canvas": [
+    256,
+    256
+  ],
+  "contentMax": 216,
+  "keys": [
+    "inventory",
+    "character",
+    "disciple",
+    "skills",
+    "map",
+    "quest",
+    "forge",
+    "fusion",
+    "chest",
+    "market",
+    "shop",
+    "pets",
+    "mail",
+    "rank",
+    "settings",
+    "farm"
+  ]
+}
