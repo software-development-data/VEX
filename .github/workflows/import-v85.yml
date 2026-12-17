@@ -1,0 +1,22 @@
+name: Import tested VEX build
+on:
+  push:
+    branches: [codex/import-v85]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Verify and import tested source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .migration85/part-* > "$RUNNER_TEMP/vex.bundle"
+          git bundle verify "$RUNNER_TEMP/vex.bundle"
+          git fetch "$RUNNER_TEMP/vex.bundle" refs/heads/vex-upload:refs/remotes/import/current
+          git push origin refs/remotes/import/current:refs/heads/main
+          git push origin --delete codex/import-v85
