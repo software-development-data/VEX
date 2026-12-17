@@ -1,0 +1,413 @@
+{
+  "registration": "Largest connected opaque body with 10px source padding; proportional fit to 216px; centered on 256px transparent canvas. No repainting or silhouette stretching.",
+  "assets": {
+    "material86-stone-1": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        0,
+        0,
+        314,
+        314
+      ],
+      "bodyCrop": [
+        73,
+        57,
+        256,
+        303
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        161,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "material86-stone-2": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        314,
+        0,
+        627,
+        314
+      ],
+      "bodyCrop": [
+        57,
+        36,
+        253,
+        298
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        162,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "material86-stone-3": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        627,
+        0,
+        940,
+        314
+      ],
+      "bodyCrop": [
+        38,
+        28,
+        269,
+        309
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        178,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "material86-stone-4": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        940,
+        0,
+        1254,
+        314
+      ],
+      "bodyCrop": [
+        48,
+        28,
+        252,
+        310
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        156,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "material86-stone-5": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        0,
+        314,
+        314,
+        627
+      ],
+      "bodyCrop": [
+        53,
+        16,
+        270,
+        291
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        170,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "material86-stone-6": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        314,
+        314,
+        627,
+        627
+      ],
+      "bodyCrop": [
+        32,
+        13,
+        269,
+        301
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        178,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "material86-stone-7": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        627,
+        314,
+        940,
+        627
+      ],
+      "bodyCrop": [
+        8,
+        12,
+        267,
+        293
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        199,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "material86-stone-8": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        940,
+        314,
+        1254,
+        627
+      ],
+      "bodyCrop": [
+        0,
+        46,
+        288,
+        290
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        183
+      ],
+      "paddingMin": 20
+    },
+    "material86-herb-huyet_nguyet": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        0,
+        627,
+        314,
+        940
+      ],
+      "bodyCrop": [
+        32,
+        2,
+        279,
+        284
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        189,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "material86-herb-nam_tim": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        314,
+        627,
+        627,
+        940
+      ],
+      "bodyCrop": [
+        17,
+        0,
+        277,
+        281
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        200,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "material86-herb-hoa_bang": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        627,
+        627,
+        940,
+        940
+      ],
+      "bodyCrop": [
+        2,
+        0,
+        287,
+        282
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        214
+      ],
+      "paddingMin": 20
+    },
+    "material86-seed-huyet_nguyet": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        940,
+        627,
+        1254,
+        940
+      ],
+      "bodyCrop": [
+        8,
+        12,
+        278,
+        283
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        215,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "material86-seed-nam_tim": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        0,
+        940,
+        314,
+        1254
+      ],
+      "bodyCrop": [
+        18,
+        0,
+        286,
+        278
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        208,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "material86-seed-hoa_bang": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        314,
+        940,
+        627,
+        1254
+      ],
+      "bodyCrop": [
+        16,
+        0,
+        266,
+        277
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        195,
+        216
+      ],
+      "paddingMin": 20
+    },
+    "ui86-inventory": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        627,
+        940,
+        940,
+        1254
+      ],
+      "bodyCrop": [
+        0,
+        0,
+        288,
+        280
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        210
+      ],
+      "paddingMin": 20
+    },
+    "ui86-chest": {
+      "source": "/workspace/generated_images/exec-aed7833c-681a-46b0-8488-bc583fbd40a4.png",
+      "cell": [
+        940,
+        940,
+        1254,
+        1254
+      ],
+      "bodyCrop": [
+        1,
+        8,
+        302,
+        275
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        216,
+        192
+      ],
+      "paddingMin": 20
+    },
+    "material86-stone-9": {
+      "source": "/workspace/generated_images/exec-7b524b49-6a0b-4d48-b79b-398f60f68055.png",
+      "cell": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "bodyCrop": [
+        204,
+        95,
+        1047,
+        1102
+      ],
+      "runtime": [
+        256,
+        256
+      ],
+      "contentSize": [
+        181,
+        216
+      ],
+      "paddingMin": 20
+    }
+  }
+}

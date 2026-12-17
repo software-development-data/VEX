@@ -1,3 +1,4 @@
+import{herbArtwork86}from'./materialArtwork86.js';
 import {updateSkillLoadoutHUD82,renderSkillLoadout82} from './skillLoadout82.js';
 function setHudText(id,text){const el=document.getElementById(id),value=String(text);if(el&&el.textContent!==value)el.textContent=value;}
 import{gearName,GEAR_COLORS}from'./equipmentSystem.js';
@@ -349,7 +350,7 @@ export class UIManager {
             <span> Hạt giống:</span>
             ${Object.values(HERBS).map(h => `
               <button class="btn-chip ${this.selectedSeed === h.id ? "active" : ""}" data-pick-seed="${h.id}">
-                ${h.name} (${state.inventory.seeds[h.id] || 0})
+                <img class="material86-seed-icon" src="assets/painted/${herbArtwork86(h.id,true)}" alt="">${h.name} (${state.inventory.seeds[h.id] || 0})
               </button>
             `).join("")}
           </div>

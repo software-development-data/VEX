@@ -41,3 +41,7 @@
 @media(max-width:480px){#game-modal .loadout84 .loadout82-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.loadout84-actions>*{flex:1}}
 
 .loadout84-icon.advanced-round-art{padding:6px;object-fit:cover;clip-path:circle(38%);border-radius:50%}
+/* Item art is registered on 256px squares; constrain the image box in every panel. */
+.forge86-material{display:flex;align-items:center;gap:12px;margin:12px 0;color:#ffe0a0}
+.forge86-material img{display:block;width:64px;height:64px;object-fit:contain;flex:none}
+.material86-seed-icon{width:30px;height:30px;object-fit:contain;vertical-align:middle;margin-right:6px;flex:none}
