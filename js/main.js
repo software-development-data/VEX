@@ -1,3 +1,4 @@
+import{installGroupedMenu98}from'./panelLayout98.js';
 import{tickAutoRecovery95}from'./autoRecovery95.js';
 import{gameOption90,supportReady90}from'./gameSettings90.js';
 import{questRoute89}from'./questNavigation89.js';
@@ -306,7 +307,7 @@ function setupControls() {
   }
 
   document.getElementById("btn-modal-close").onclick = () => ui.closeModal();
-  const portrait=document.querySelector('.portrait-medallion');portrait.setAttribute('role','button');portrait.tabIndex=0;portrait.setAttribute('aria-label','Mở bảng nhân vật và hành trang');portrait.onclick=()=>ui.openModal('equipment',state,world);portrait.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();portrait.click();}};
+  const portrait=document.querySelector('.portrait-medallion');portrait.setAttribute('role','button');portrait.tabIndex=0;portrait.setAttribute('aria-label','Mở bảng nhân vật và hành trang');portrait.onclick=()=>{ui.equipmentPane98='profile';ui.openModal('equipment',state,world);};portrait.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();portrait.click();}};
   document.getElementById("btn-open-stats").onclick = () => ui.openModal("stats", state, world);
   document.getElementById("btn-open-farm").onclick = () => ui.openModal("farm", state, world);
   document.getElementById("btn-open-map").onclick = () => ui.openModal("map", state, world);
@@ -651,6 +652,7 @@ function loop(nowMs) {
 async function initApp() {
   const authenticated=await accountReady;
   installIcons();
+  installGroupedMenu98();
   const menu=document.getElementById('btn-menu-tray');menu.addEventListener('click',()=>{const open=document.querySelector('.hud-right-col').classList.toggle('menu-open');menu.setAttribute('aria-expanded',String(open));});
   const tray=document.getElementById('btn-skill-tray');
   tray.addEventListener('click',()=>{const open=document.querySelector('.skills-dock').classList.toggle('tray-open');tray.setAttribute('aria-expanded',String(open));});

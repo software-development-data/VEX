@@ -1,4 +1,85 @@
 (() => {
+  // js/panelLayout98.js
+  function installEquipmentLayout98(ui2, body) {
+    delete body.dataset.equipmentPane98;
+    if (ui2.activeModal !== "equipment") return;
+    const profile = body.querySelector(":scope > .equipment-layout"), bag = body.querySelector(":scope > .inventory68");
+    if (!profile || !bag) return;
+    const nav = document.createElement("nav");
+    nav.className = "equipment98-switch";
+    nav.setAttribute("aria-label", "V\xF9ng nh\xE2n v\u1EADt v\xE0 h\xE0nh trang");
+    const selected = ui2.equipmentPane98 === "profile" ? "profile" : "bag";
+    body.dataset.equipmentPane98 = selected;
+    for (const [id, label] of [["profile", "Nh\xE2n v\u1EADt"], ["bag", "H\xE0nh trang"]]) {
+      const b = document.createElement("button");
+      b.className = "btn-sm";
+      b.type = "button";
+      b.dataset.equipmentPane98 = id;
+      b.textContent = label;
+      b.setAttribute("aria-pressed", String(selected === id));
+      b.onclick = () => {
+        ui2.equipmentPane98 = id;
+        body.dataset.equipmentPane98 = id;
+        nav.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        body.scrollTop = 0;
+      };
+      nav.append(b);
+    }
+    const top = body.querySelector(":scope > .character97-navigation");
+    if (top) top.after(nav);
+    else body.prepend(nav);
+  }
+  function installGroupedMenu98() {
+    const menu = document.querySelector(".quick-menu");
+    if (!menu || menu.dataset.grouped98) return;
+    menu.dataset.grouped98 = "true";
+    menu.setAttribute("aria-label", "Ch\u1EE9c n\u0103ng game");
+    const dismiss = document.createElement("button");
+    dismiss.type = "button";
+    dismiss.className = "menu98-dismiss";
+    dismiss.setAttribute("aria-label", "\u0110\xF3ng menu");
+    const close = () => {
+      document.querySelector(".hud-right-col")?.classList.remove("menu-open");
+      document.getElementById("btn-menu-tray")?.setAttribute("aria-expanded", "false");
+    };
+    dismiss.onclick = close;
+    menu.before(dismiss);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close();
+    });
+    const groups = [["Nh\xE2n v\u1EADt & \u0111\u1ED3ng h\xE0nh", ["btn-open-inventory", "btn-open-skill-loadout", "btn-open-disciple", "btn-open-pets", "btn-open-jewels", "btn-open-mount-hud"]], ["Th\u1EBF gi\u1EDBi & ho\u1EA1t \u0111\u1ED9ng", ["btn-open-map", "btn-open-farm", "btn-open-vex-world", "btn-community", "btn-rank69", "btn-attendance69"]], ["Ch\u1EBF t\u1EA1o & c\u1EEDa h\xE0ng", ["btn-open-forge", "btn-item-shop", "btn-open-market", "btn-open-disciple-shop"]], ["H\u1EC7 th\u1ED1ng", ["btn-open-settings90", "btn-reset-save"]]];
+    const assigned = /* @__PURE__ */ new Set();
+    for (const [label, ids] of groups) {
+      const section = document.createElement("section");
+      section.className = "menu98-group";
+      const heading = document.createElement("h4");
+      heading.textContent = label;
+      section.append(heading);
+      const grid = document.createElement("div");
+      grid.className = "menu98-grid";
+      for (const id of ids) {
+        const b = menu.querySelector("#" + id);
+        if (!b) continue;
+        grid.append(b);
+        assigned.add(b);
+      }
+      section.append(grid);
+      if (grid.children.length) menu.append(section);
+    }
+    const rest2 = [...menu.querySelectorAll(":scope > button")].filter((b) => !assigned.has(b) && !["btn-open-stats", "btn-titles"].includes(b.id));
+    if (rest2.length) {
+      const section = document.createElement("section");
+      section.className = "menu98-group";
+      const title = document.createElement("h4");
+      title.textContent = "Ti\u1EC7n \xEDch kh\xE1c";
+      const grid = document.createElement("div");
+      grid.className = "menu98-grid";
+      rest2.forEach((b) => grid.append(b));
+      section.append(title, grid);
+      menu.append(section);
+    }
+  }
+
   // js/equipmentSystem.js
   var GEAR_RARITIES = ["Tr\u1EAFng", "L\u1EE5c", "Lam", "T\xEDm", "Cam", "\u0110\u1ECF"];
   var GEAR_COLORS = ["#eee7da", "#86cf7b", "#80bfff", "#c59bff", "#ffbe65", "#ff7974"];
@@ -7190,7 +7271,10 @@
         window.dispatchEvent(new CustomEvent("travel-farm"));
         return;
       }
-      if (name === "inventory") name = "equipment";
+      if (name === "inventory") {
+        this.equipmentPane98 = "bag";
+        name = "equipment";
+      }
       if (name === "community") name = "mail";
       this.activeModal = name;
       document.querySelector(".hud-right-col")?.classList.remove("menu-open");
@@ -7751,6 +7835,7 @@
         characterNav97.forEach((nav) => group.append(nav));
         bodyEl.prepend(group);
       }
+      installEquipmentLayout98(this, bodyEl);
       normalizeItemIcons91(bodyEl);
       decorateFeaturePanel92(titleEl, bodyEl, this);
     }
@@ -8174,7 +8259,10 @@
     portrait.setAttribute("role", "button");
     portrait.tabIndex = 0;
     portrait.setAttribute("aria-label", "M\u1EDF b\u1EA3ng nh\xE2n v\u1EADt v\xE0 h\xE0nh trang");
-    portrait.onclick = () => ui.openModal("equipment", state, world);
+    portrait.onclick = () => {
+      ui.equipmentPane98 = "profile";
+      ui.openModal("equipment", state, world);
+    };
     portrait.onkeydown = (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -8661,6 +8749,7 @@
   async function initApp() {
     const authenticated = await accountReady;
     installIcons();
+    installGroupedMenu98();
     const menu = document.getElementById("btn-menu-tray");
     menu.addEventListener("click", () => {
       const open = document.querySelector(".hud-right-col").classList.toggle("menu-open");

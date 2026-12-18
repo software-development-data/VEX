@@ -1,0 +1,9 @@
+# V98 — Structural panel layout
+
+Inventory on narrow screens previously followed the entire equipment/profile column, forcing a long scroll before the first item. The shared character/inventory window now has two mobile panes: Character and Inventory. The inventory menu opens the bag; clicking the hero portrait opens the character. Potential and Titles remain in the character pane. Switching panes does not alter gear, stats or saved state. Desktop keeps profile and bag side by side. Filters are two columns on phones so Vietnamese labels are readable.
+
+The quick menu now groups existing action buttons under Character & Companions, World & Activities, Crafting & Stores, and System. Existing button IDs and handlers are preserved. Optional actions are retained. The menu has an opaque backing and one scroll area, closes with Escape or outside click, and fits landscape screens without covering its toggle. Desktop uses a tall side panel instead of a short overflowing popover. Hidden duplicate Stats/Titles actions stay hidden; those functions are available through Character.
+
+Settings use two columns on sufficiently wide screens and one on phones. Headings span both columns; threshold inputs stay with labels. Short landscape uses compact spacing. Select dropdowns use the warm panel palette. Approved combat controls, companion sprites and map art are unchanged.
+
+Verification: 251 unit tests; browser checks across 1280×720, 844×390, 390×844 and 320×740 for menu grouping/Escape, mobile pane switching and access to titles, portrait entry, item row separation, desktop bag width, and five panel overflow checks. Existing use-item, shortcut assignment/persistence and independent mail/rank/attendance checks also pass. Screenshots were reviewed for menu, inventory and settings. This is a layout repair for these areas, not a claim that every interface defect is resolved.

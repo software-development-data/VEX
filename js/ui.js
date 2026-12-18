@@ -1,3 +1,4 @@
+import{installEquipmentLayout98}from'./panelLayout98.js';
 import{decorateFeaturePanel92}from'./featureArtwork92.js';
 import{normalizeItemIcons91}from'./itemGeometry91.js';
 import{renderGameSettings90}from'./gameSettings90.js';
@@ -275,7 +276,7 @@ export class UIManager {
     this.cb.onModalOpen?.();
     if(name==='map'){this.selectedMap88=world.province.id;this.mapNotice88='';}
     if(name==='farm'&&!world.province.isFarm){window.dispatchEvent(new CustomEvent('travel-farm'));return;}
-    if(name==='inventory')name='equipment';if(name==='community')name='mail';
+    if(name==='inventory'){this.equipmentPane98='bag';name='equipment';}if(name==='community')name='mail';
     this.activeModal = name;
     document.querySelector('.hud-right-col')?.classList.remove('menu-open');
     document.getElementById('btn-menu-tray')?.setAttribute('aria-expanded','false');
@@ -740,6 +741,7 @@ export class UIManager {
 
     const ownerNav91=bodyEl.querySelector('.owner90-nav');if(ownerNav91)bodyEl.prepend(ownerNav91);
     const characterNav97=[...bodyEl.querySelectorAll(':scope > .character69-nav')];if(characterNav97.length){const group=document.createElement('div');group.className='character97-navigation';characterNav97.forEach(nav=>group.append(nav));bodyEl.prepend(group);}
+    installEquipmentLayout98(this,bodyEl);
     normalizeItemIcons91(bodyEl);
     decorateFeaturePanel92(titleEl,bodyEl,this);
   }
