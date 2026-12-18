@@ -4044,7 +4044,7 @@
   }
 
   // assets/painted/run95-geometry.js
-  var run95_geometry_default = { "height": 64.66666666666667, "frames": [{ "pivot": [221.72, 393], "scale": 4.515464 }, { "pivot": [224.208, 393], "scale": 4.515464 }, { "pivot": [223.578, 390], "scale": 4.469072 }, { "pivot": [223.279, 392], "scale": 4.5 }, { "pivot": [223.215, 394], "scale": 4.546392 }, { "pivot": [223.13, 389], "scale": 4.469072 }, { "pivot": [223.646, 385], "scale": 4.453608 }, { "pivot": [223.878, 389], "scale": 4.469072 }, { "pivot": [223.928, 391], "scale": 4.5 }, { "pivot": [223.465, 391], "scale": 4.5 }, { "pivot": [223.243, 391], "scale": 4.530928 }, { "pivot": [224.076, 390], "scale": 4.530928 }, { "pivot": [224.341, 391], "scale": 4.5 }, { "pivot": [223.947, 391], "scale": 4.5 }, { "pivot": [224.053, 391], "scale": 4.5 }, { "pivot": [223.146, 392], "scale": 4.5 }, { "pivot": [224.095, 392], "scale": 4.5 }, { "pivot": [224.163, 392], "scale": 4.5 }, { "pivot": [224.631, 391], "scale": 4.5 }, { "pivot": [225.231, 391], "scale": 4.530928 }, { "pivot": [224.738, 391], "scale": 4.515464 }, { "pivot": [224.679, 392], "scale": 4.515464 }, { "pivot": [224.111, 392], "scale": 4.515464 }, { "pivot": [225.261, 390], "scale": 4.484536 }], "races": { "slime": [{ "pivot": [178.851, 354], "scale": 3.40625 }, { "pivot": [236.315, 354], "scale": 3.4375 }, { "pivot": [258.657, 353], "scale": 3.34375 }, { "pivot": [145.493, 354], "scale": 3.34375 }, { "pivot": [191.586, 354], "scale": 3.390625 }, { "pivot": [219.173, 354], "scale": 3.421875 }, { "pivot": [238.103, 354], "scale": 3.53125 }, { "pivot": [126.921, 354], "scale": 3.421875 }], "demon": [{ "pivot": [249.686, 353], "scale": 3.171875 }, { "pivot": [275.295, 354], "scale": 3.1875 }, { "pivot": [162.397, 353], "scale": 3.046875 }, { "pivot": [220.327, 353], "scale": 3.171875 }, { "pivot": [246.165, 353], "scale": 3.171875 }, { "pivot": [268.345, 353], "scale": 3.171875 }, { "pivot": [145.119, 353], "scale": 2.828125 }, { "pivot": [250.536, 353], "scale": 3.203125 }] }, "actions": { "slime": { "12": { "pivot": [189.763, 354], "scale": 3.647798742138365 }, "13": { "pivot": [192.57, 354], "scale": 3.647798742138365 }, "14": { "pivot": [195.139, 354], "scale": 3.647798742138365 }, "15": { "pivot": [191.43, 354], "scale": 3.647798742138365 }, "16": { "pivot": [198.423, 353], "scale": 3.647798742138365 }, "17": { "pivot": [190.99, 353], "scale": 3.647798742138365 }, "18": { "pivot": [191.312, 353], "scale": 3.647798742138365 }, "19": { "pivot": [192.688, 353], "scale": 3.647798742138365 } }, "demon": { "12": { "pivot": [201.466, 353], "scale": 3.36734693877551 }, "13": { "pivot": [195.547, 353], "scale": 3.36734693877551 }, "14": { "pivot": [160.669, 353], "scale": 3.36734693877551 }, "15": { "pivot": [188.453, 353], "scale": 3.36734693877551 }, "16": { "pivot": [193.891, 354], "scale": 3.36734693877551 }, "17": { "pivot": [192.282, 354], "scale": 3.36734693877551 }, "18": { "pivot": [178.329, 354], "scale": 3.36734693877551 }, "19": { "pivot": [191.718, 354], "scale": 3.36734693877551 } } } };
+  var run95_geometry_default = { "height": 64.66666666666667, "frames": [{ "pivot": [221.72, 393], "scale": 4.515464 }, { "pivot": [224.208, 393], "scale": 4.515464 }, { "pivot": [223.578, 390], "scale": 4.469072 }, { "pivot": [223.279, 392], "scale": 4.5 }, { "pivot": [223.215, 394], "scale": 4.546392 }, { "pivot": [223.13, 389], "scale": 4.469072 }, { "pivot": [223.646, 385], "scale": 4.453608 }, { "pivot": [223.878, 389], "scale": 4.469072 }, { "pivot": [223.928, 391], "scale": 4.5 }, { "pivot": [223.465, 391], "scale": 4.5 }, { "pivot": [223.243, 391], "scale": 4.530928 }, { "pivot": [224.076, 390], "scale": 4.530928 }, { "pivot": [224.341, 391], "scale": 4.5 }, { "pivot": [223.947, 391], "scale": 4.5 }, { "pivot": [224.053, 391], "scale": 4.5 }, { "pivot": [223.146, 392], "scale": 4.5 }, { "pivot": [224.095, 392], "scale": 4.5 }, { "pivot": [224.163, 392], "scale": 4.5 }, { "pivot": [224.631, 391], "scale": 4.5 }, { "pivot": [225.231, 391], "scale": 4.530928 }, { "pivot": [224.738, 391], "scale": 4.515464 }, { "pivot": [224.679, 392], "scale": 4.515464 }, { "pivot": [224.111, 392], "scale": 4.515464 }, { "pivot": [225.261, 390], "scale": 4.484536 }], "races": { "slime": [{ "pivot": [178.851, 354], "scale": 3.40625 }, { "pivot": [236.315, 354], "scale": 3.4375 }, { "pivot": [258.657, 353], "scale": 3.34375 }, { "pivot": [145.493, 354], "scale": 3.34375 }, { "pivot": [191.586, 354], "scale": 3.390625 }, { "pivot": [219.173, 354], "scale": 3.421875 }, { "pivot": [238.103, 354], "scale": 3.53125 }, { "pivot": [126.921, 354], "scale": 3.421875 }], "demon": [{ "pivot": [249.686, 353], "scale": 3.171875 }, { "pivot": [275.295, 354], "scale": 3.1875 }, { "pivot": [162.397, 353], "scale": 3.046875 }, { "pivot": [220.327, 353], "scale": 3.171875 }, { "pivot": [246.165, 353], "scale": 3.171875 }, { "pivot": [268.345, 353], "scale": 3.171875 }, { "pivot": [145.119, 353], "scale": 2.828125 }, { "pivot": [250.536, 353], "scale": 3.203125 }] }, "actions": { "slime": { "12": { "pivot": [227.42, 354], "scale": 3.647798742138365 }, "13": { "pivot": [230.227, 354], "scale": 3.647798742138365 }, "14": { "pivot": [232.797, 354], "scale": 3.647798742138365 }, "15": { "pivot": [229.088, 354], "scale": 3.647798742138365 }, "16": { "pivot": [202.291, 353], "scale": 3.647798742138365 }, "17": { "pivot": [194.858, 353], "scale": 3.647798742138365 }, "18": { "pivot": [195.181, 353], "scale": 3.647798742138365 }, "19": { "pivot": [196.556, 353], "scale": 3.647798742138365 } }, "demon": { "12": { "pivot": [244.443, 353], "scale": 3.36734693877551 }, "13": { "pivot": [238.524, 353], "scale": 3.36734693877551 }, "14": { "pivot": [203.647, 353], "scale": 3.36734693877551 }, "15": { "pivot": [231.431, 353], "scale": 3.36734693877551 }, "16": { "pivot": [180.418, 354], "scale": 3.36734693877551 }, "17": { "pivot": [178.809, 354], "scale": 3.36734693877551 }, "18": { "pivot": [164.856, 354], "scale": 3.36734693877551 }, "19": { "pivot": [178.244, 354], "scale": 3.36734693877551 } } } };
 
   // js/uprightCombat87.js
   function uprightCombatPose87(o = {}) {
@@ -4329,7 +4329,7 @@
     idle: { start: 0, count: 6, times: [0, 0.24, 0.52, 0.84, 1.16, 1.48], duration: 1.8, loop: true },
     walk: { start: 6, count: 12, times: Array.from({ length: 12 }, (_, i) => i / 18), duration: 12 / 18, loop: true },
     jump: { start: 18, count: 6, times: [0, 0.1, 0.22, 0.38, 0.52, 0.64], duration: 0.76, loop: false },
-    attack: { start: 24, count: 6, times: [0, 0.075, 0.13, 0.17, 0.24, 0.32], duration: 0.32, loop: false },
+    attack: { start: 24, count: 6, times: [0, 0.075, 0.13, 0.17, 0.24, 0.28], duration: 0.32, loop: false },
     cast: { start: 30, count: 6, times: [0, 0.09, 0.17, 0.25, 0.35, 0.46], duration: 0.46, loop: false }
   });
   function stepIndex(times, t) {
@@ -4456,6 +4456,7 @@
     }
     if (!assets["hero-atlas.png"]) return false;
     let frame = spriteFrame(o), cell = 480, columns = 6, pivot = [224, 392], sheet = assets["hero-atlas.png"], phase = null, worldScale = 4.5;
+    if ((!o.animState || o.animState === "idle") && !o.mounted) frame = 0;
     if (o.animState === "walk" && !o.mounted && assets["run-atlas.png"]) {
       sheet = assets["run-atlas.png"];
       phase = locomotionPhase(o.actor, o.actor?.x ?? x, o.animTime || 0);
@@ -4502,7 +4503,8 @@
     return true;
   }
   function raceActionPhase95(o) {
-    return o.animState === "attack" ? (o.actionTime || 0) < 0.07 ? 0 : (o.actionTime || 0) < 0.14 ? 1 : (o.actionTime || 0) < 0.25 ? 2 : 3 : [0, 0, 1, 2, 2, 3][paintedCastFrame(o)];
+    const t = Math.max(0, o.actionTime || 0) * 0.32 / Math.max(1e-3, o.actionDuration || 0.32);
+    return o.animState === "attack" ? t < 0.07 ? 0 : t < 0.14 ? 1 : t < 0.25 ? 2 : 3 : [0, 0, 1, 2, 2, 3][paintedCastFrame(o)];
   }
   function paintedSkillOrigin(player2, rig) {
     player2 = uprightCombatPose87(player2);
@@ -4750,7 +4752,7 @@
       frame = 4 + Math.floor(p);
       mix = Math.floor(p % 1 * 4);
     } else if (["jump", "fly", "dash"].includes(o.animState)) frame = 20 + (o.vy < -30 ? 1 : o.vy > 30 ? 2 : 3);
-    else frame = Math.floor((o.animTime || 0) * 5) % 4;
+    else frame = 0;
     const stable95 = kind === "human" ? walking ? run95_geometry_default.races[o.race]?.[frame - 4] : action ? run95_geometry_default.actions[o.race]?.[frame] : null : null, pivot95 = stable95?.pivot || g.pivot, scale95 = stable95?.scale || g.worldScale;
     c.save();
     c.translate(x, y);
@@ -5478,6 +5480,14 @@
     }
   };
 
+  // js/spritePresentation100.js
+  function alignSpriteOrigin100(ctx, x, y) {
+    const t = ctx.getTransform(), px = t.a * x + t.c * y + t.e, py = t.b * x + t.d * y + t.f;
+    t.e += Math.round(px) - px;
+    t.f += Math.round(py) - py;
+    ctx.setTransform(t);
+  }
+
   // js/scenery2d.js
   function drawVillage(c, y, t, provinceId) {
     drawPaintedHouse(c, y, provinceId);
@@ -5786,7 +5796,7 @@
       this.renderBudget = new RenderBudget();
       this.canvas.width = 1920;
       this.canvas.height = 1080;
-      this.ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
+      this.ctx = canvas.getContext("2d", { alpha: false });
       this.ctx.imageSmoothingEnabled = true;
       this.ctx.imageSmoothingQuality = "high";
       canvas.dataset.renderer = "pixel-art-2d";
@@ -6026,6 +6036,8 @@
         ctx.ellipse(player2.x, player2.y + 1, 11, 3.2, 0, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.save();
+      alignSpriteOrigin100(ctx, player2.x + mountRig.rider.x, player2.y + mountOffsetY);
       drawPixelFighter(ctx, player2.x + mountRig.rider.x, player2.y + mountOffsetY, {
         race: heroRace(state2).id,
         form: heroForm(state2),
@@ -6050,6 +6062,7 @@
         awakened: state2.awakenedTimer > 0,
         combo: combat2.combo
       });
+      ctx.restore();
       const displayTitle = displayTitle69(state2);
       if (displayTitle) drawTitleBadge(ctx, player2.x - 28, player2.y - (state2.awakenedTimer > 0 ? 108 : 82), displayTitle);
       const rankTitle = displayTitle69(state2);

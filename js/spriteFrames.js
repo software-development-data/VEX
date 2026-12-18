@@ -8,7 +8,7 @@ export const SPRITE_CLIPS=Object.freeze({
  idle:{start:0,count:6,times:[0,.24,.52,.84,1.16,1.48],duration:1.8,loop:true},
  walk:{start:6,count:12,times:Array.from({length:12},(_,i)=>i/18),duration:12/18,loop:true},
  jump:{start:18,count:6,times:[0,.10,.22,.38,.52,.64],duration:.76,loop:false},
- attack:{start:24,count:6,times:[0,.075,.13,.17,.24,.32],duration:.32,loop:false},
+ attack:{start:24,count:6,times:[0,.075,.13,.17,.24,.28],duration:.32,loop:false},
  cast:{start:30,count:6,times:[0,.09,.17,.25,.35,.46],duration:.46,loop:false}
 });
 // Contact, compression, passing, high point; then the opposite leg repeats the cycle.

@@ -25,8 +25,10 @@ for race in ['slime','demon']:
     actions[race]={}
     for start in [12,16]:
         clip=[measure(im,f,384,4)for f in range(start,start+4)]
-        center=statistics.median(h for b,h in clip)
+        # Share the idle body anchor, not a separate median for each action clip.
+        # Separate medians made a stationary Slime/Demon jump sideways at each punch.
+        target=(idle-g['pivot'][0])/g['worldScale']+(2 if start==12 else 1)
         for f,(b,h)in zip(range(start,start+4),clip):
-            actions[race][str(f)]={'pivot':[round(g['pivot'][0]+h-center,3),b[3]],'scale':g['worldScale']}
+            actions[race][str(f)]={'pivot':[round(h-target*g['worldScale'],3),b[3]],'scale':g['worldScale']}
 (root/'assets/painted/run95-geometry.js').write_text('export default '+json.dumps({'height':height/4.5,'frames':frames,'races':races,'actions':actions},separators=(',',':'))+';\n')
 print('Registered 24 Dragon and 16 Slime/Demon run poses')

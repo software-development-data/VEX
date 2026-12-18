@@ -1,3 +1,4 @@
+import{alignSpriteOrigin100}from'./spritePresentation100.js';
 import{drawGroundAuras97}from'./scenery2d.js';
 import{gameOption90}from'./gameSettings90.js';
 import{teleportStoneX88}from'./teleport88.js';
@@ -47,7 +48,7 @@ export class PixelRenderer {
     this.renderBudget=new RenderBudget();
     this.canvas.width = 1920;
     this.canvas.height = 1080;
-    this.ctx = canvas.getContext("2d", {alpha:false, desynchronized:true});
+    this.ctx = canvas.getContext("2d", {alpha:false});
     this.ctx.imageSmoothingEnabled = true;
     // Keep native full-HD samples: do not destroy fine detail with a low-res pass.
     this.ctx.imageSmoothingQuality = 'high';
@@ -218,6 +219,7 @@ export class PixelRenderer {
       ctx.fill();
     }
 
+    ctx.save();alignSpriteOrigin100(ctx,player.x+mountRig.rider.x,player.y+mountOffsetY);
     drawPixelFighter(ctx, player.x+mountRig.rider.x, player.y + mountOffsetY, {
       race:heroRace(state).id,form:heroForm(state),formFlash:state.heroTransformFlash,
       mounted:mountRig.mounted,
@@ -239,6 +241,7 @@ export class PixelRenderer {
       awakened: state.awakenedTimer > 0,
       combo: combat.combo
     });
+    ctx.restore();
 
     const displayTitle=displayTitle69(state);if(displayTitle)drawTitleBadge(ctx,player.x-28,player.y-(state.awakenedTimer>0?108:82),displayTitle);
     const rankTitle=displayTitle69(state);if(rankTitle?.aura){const info=rankIdentity(rankTitle),r=info.rank===1?35:info.rank===2?29:info.rank===3?25:20;ctx.save();ctx.globalAlpha=info.rank<=3?.4:.2;ctx.strokeStyle=info.color;ctx.lineWidth=info.rank===1?2:1;ctx.shadowColor=info.color;ctx.shadowBlur=8;ctx.beginPath();ctx.ellipse(player.x,player.y-1,r,r*.25,0,0,Math.PI*2);ctx.stroke();ctx.restore();}

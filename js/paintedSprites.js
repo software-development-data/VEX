@@ -58,6 +58,7 @@ export function drawPaintedFighter(c,x,y,o={}){
  if(o.skin&&(drawCatalogSprite(c,x,y,o.skin,o)||drawTransformedSprite(c,x,y,o.skin,o)))return true;
  if(['dragon','ifrit-dragon','zegion-beetle'].includes(o.form)||o.disciple){const key=['dragon','ifrit-dragon','zegion-beetle'].includes(o.form)?o.form:o.discipleForm==='rage'?'disciple-rage':'disciple-female';if(drawTransformedSprite(c,x,y,key,o))return true;}
  if(!assets['hero-atlas.png'])return false;let frame=spriteFrame(o),cell=480,columns=6,pivot=[224,392],sheet=assets['hero-atlas.png'],phase=null,worldScale=4.5;
+ if((!o.animState||o.animState==='idle')&&!o.mounted)frame=0;
  if(o.animState==='walk'&&!o.mounted&&assets['run-atlas.png']){sheet=assets['run-atlas.png'];phase=locomotionPhase(o.actor,o.actor?.x??x,o.animTime||0);frame=Math.floor(phase);pivot=run95.frames[frame].pivot;worldScale=run95.frames[frame].scale;}
  if(o.animState==='cast'&&!o.mounted&&['fireball','icelance','lightning'].includes(o.skillId)&&assets['cast-atlas.png']){sheet=assets['cast-atlas.png'];frame=['fireball','icelance','lightning'].indexOf(o.skillId)*6+paintedCastFrame(o);}
  if(o.mounted){sheet=assets['riding-atlas.png'];cell=512;columns=4;pivot=[256,440];frame=o.animState==='cast'?6+paintedCastFrame(o):o.animState==='attack'?6+Math.max(0,frame-24):frame%6;}
@@ -73,7 +74,7 @@ export function drawPaintedCreature(c,x,y,type,t,o={}){
  c.save();c.translate(x,y);c.scale(o.flip?-scale:scale,scale);c.globalAlpha*=o.alpha??1;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';if(o.hitFlash>0)c.filter='brightness(1.5)';if(type==='cat')c.drawImage(assets['cat.png'],-192/4.5,-360/4.5,cell/4.5,cell/4.5);else c.drawImage(assets['creatures-atlas.png'],frame%4*cell,Math.floor(frame/4)*cell,cell,cell,-192/4.5,-360/4.5,cell/4.5,cell/4.5);c.restore();return true;
 }
 
-function raceActionPhase95(o){return o.animState==='attack'?((o.actionTime||0)<.07?0:(o.actionTime||0)<.14?1:(o.actionTime||0)<.25?2:3):[0,0,1,2,2,3][paintedCastFrame(o)];}
+function raceActionPhase95(o){const t=Math.max(0,o.actionTime||0)*.32/Math.max(.001,o.actionDuration||.32);return o.animState==='attack'?(t<.07?0:t<.14?1:t<.25?2:3):[0,0,1,2,2,3][paintedCastFrame(o)];}
 export function paintedSkillOrigin(player,rig){
  player=uprightCombatPose87(player);
  if(!rig.mounted&&(player.race||'dragon')==='dragon'&&(!player.raceForm||player.raceForm==='human')&&dragonFlightActive(player)&&player.animState!=='attack')return dragonFlightOrigin(player);
@@ -147,7 +148,7 @@ function drawRaceFighter(c,x,y,o){
  else if(action)frame=(o.animState==='cast'?16:12)+phase;
  else if(walking){const p=locomotionPhase(o.actor,o.actor?.x??x,o.animTime||0)/3;frame=4+Math.floor(p);mix=Math.floor((p%1)*4);}
  else if(['jump','fly','dash'].includes(o.animState))frame=20+(o.vy<-30?1:o.vy>30?2:3);
- else frame=Math.floor((o.animTime||0)*5)%4;
+ else frame=0; // Stable human rest: do not cycle slightly different facial/costume drawings.
  const stable95=kind==='human'?(walking?run95.races[o.race]?.[frame-4]:action?run95.actions[o.race]?.[frame]:null):null,pivot95=stable95?.pivot||g.pivot,scale95=stable95?.scale||g.worldScale;
  c.save();c.translate(x,y);c.scale(o.flip?-1:1,1);c.globalAlpha*=o.alpha??1;c.imageSmoothingEnabled=true;if(o.formFlash>0)c.filter='brightness(1.15)';if(o.hitFlash>0)c.filter=`brightness(${1+Math.min(.12,o.hitFlash*.6)})`;
  c.drawImage(im,frame%4*g.cell,Math.floor(frame/4)*g.cell,g.cell,g.cell,-pivot95[0]/scale95,-pivot95[1]/scale95,g.cell/scale95,g.cell/scale95);c.restore();return true;
