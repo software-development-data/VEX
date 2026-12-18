@@ -1,0 +1,37 @@
+/* Art contract: ui99-geometry.js. Framing is proportional or nine-sliced, never stretched wholesale. */
+:root{--ui-ink:#f1e9d8;--ui-muted:#c8bcaa;--ui-gold:#d6bb80;--ui-edge:#8c7853;}
+#game-modal[data-view] .modal-window,#screen-title .title-card,.vex-auth[data-auth-mode] form{background:#201813!important;border:12px solid transparent!important;border-image:url('../assets/painted/panel99.webp') 120 fill stretch!important;border-image-width:12px!important;color:#f1e9d8!important;}
+#game-modal .modal-head{background:#201813!important;border-bottom:1px solid #c8a96b33!important;padding:12px 18px!important;}
+#game-modal .modal-body{background:#201813!important;}
+#game-modal #modal-title{color:#f1e9d8!important;font-size:18px!important;}
+#game-modal .feature-title-icon{width:30px!important;height:30px!important;}
+#game-modal .feature-section-icon{width:26px!important;height:26px!important;}
+#game-modal .modal-body :is(.btn-sm,.btn-chip,.btn-xs),#game-modal .companion-tabs button,#hud-overlay .companion-strip :is(.comp-btn,.pet-pill),#hud-overlay #btn-menu-tray,.vex-auth form>button,#screen-title .race-choice{background:#201813!important;border:7px solid transparent!important;border-image:url('../assets/painted/panel99.webp') 120 fill stretch!important;border-radius:0!important;box-shadow:none!important;color:#e9dfcd!important;}
+#game-modal .modal-body :is(.btn-sm.primary,.btn-chip.active),#game-modal .companion-tabs button.selected,.vex-auth form>button[type=submit],#screen-title .race-choice.selected{outline:1px solid #e6c58a;outline-offset:-5px;color:#ffe0a2!important;font-weight:700;}
+#game-modal #btn-modal-close{background:#201813!important;border:5px solid transparent!important;border-image:url('../assets/painted/panel99.webp') 120 fill stretch!important;font:400 24px/20px Arial,sans-serif!important;color:#dfc99b!important;width:34px;height:34px;}
+#game-modal .modal-body :is(.inventory68-item,.equipment-slot,.inventory68-detail,.equipment-details,.loadout82 label,.settings90-row,.reward-card,.party-skill,.companion-profile,.companion-stat-grid article,.companion-gear-slot,.companion-bag-grid article,.companion-empty,.shop87-tickets article,.shop87-roster article,.shop87-training article,.shop87-hunt,.farm-extension,.forge62 section,.map88-current,.map88-selection,.chest-rows article){background:#201813!important;border-image:url('../assets/painted/panel99.webp') 120 fill stretch!important;}
+#game-modal .modal-body .equipment-layout .equipment-surface,#game-modal .companion-stage,#screen-title .preview-pane{background:#201813!important;border:10px solid transparent!important;border-image:url('../assets/painted/panel99.webp') 120 fill stretch!important;box-sizing:border-box;}
+#game-modal .modal-body .equipment-slot{border:5px solid transparent!important;background:#201813!important;border-image:url('../assets/painted/panel99.webp') 120 fill stretch!important;padding:3px!important;}
+#game-modal .equipment-slot>b{font-size:10px!important;color:#e6d4b3!important;}
+#game-modal .modal-body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),.vex-auth form input,#screen-title #inp-char-name{background:#19130f!important;border-image:url('../assets/painted/panel99.webp') 120 fill stretch!important;}
+#game-modal .map88-panel .prov-row{background:#201813!important;border-image:url('../assets/painted/panel99.webp') 120 fill stretch!important;}
+#hud-overlay .quick-menu[data-grouped98],#hud-overlay .quick-menu .q-btn{background:#201813!important;border-image:url('../assets/painted/panel99.webp') 120 fill stretch!important;}
+#hud-overlay .quick-menu .q-btn>img[src*="feature99-"]{width:30px!important;height:30px!important;object-fit:contain!important;flex:none;}
+#hud-overlay .currency-row .curr-pill,#hud-overlay .lv-pill{background:#201813!important;border:1px solid #bca16b66!important;border-image:none!important;border-radius:3px!important;box-shadow:none!important;color:#eadab9!important;}
+#hud-overlay .lv-pill{padding:2px 6px!important;min-width:36px!important;font-size:11px!important;}
+#hud-overlay .portrait-medallion::after{background:none!important;}
+#hud-overlay .portrait-medallion{border:1px solid #c8a96b99!important;border-radius:50%!important;padding:3px!important;overflow:hidden;}
+#hud-overlay .player-box .hud-bar-rim{display:none!important;}
+#hud-overlay .player-box .bar-wrap{background:#100f0d!important;border:1px solid #b69a613f!important;border-radius:3px!important;overflow:hidden;}
+#hud-overlay .player-box .bar-fill.hp{background:#a45750 url('../assets/painted/bar79-hp.png') center/cover no-repeat!important;}
+#hud-overlay .player-box .bar-fill.mp{background:#467b91 url('../assets/painted/bar79-mp.png') center/cover no-repeat!important;}
+#hud-overlay .player-top-line{color:#f3e6cc!important;}
+#hud-overlay .evolution-hud{color:#c4bba9!important;}
+#hud-overlay .map88-label{background:#201813e8!important;}
+#hud-overlay .map88-label #hud-map-title{color:#f0dfbd!important;font-family:Arial,sans-serif!important;}
+#hud-overlay .journey-panel>b{color:#e2c68f!important;}
+#hud-overlay .journey-panel .quest94-reward{color:#caba9b!important;}
+@media(max-width:480px){#game-modal #modal-title{font-size:16px!important;}#game-modal .modal-head{padding:8px 12px!important;}#game-modal[data-view] .modal-window{width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;}}
+#game-modal .modal-body :is(.btn-sm.primary,.btn-chip.active),#game-modal .companion-tabs button.selected{background:#201813!important;border:7px solid transparent!important;border-image:url('../assets/painted/panel99.webp') 120 fill stretch!important;}
+#hud-overlay :is(#btn-disciple-mode,#btn-disciple-rage,#btn-soul-fusion,#hud-pet-badge){background:#201813!important;border-image:url('../assets/painted/panel99.webp') 120 fill stretch!important;}
+#game-modal #btn-modal-close{display:grid;place-items:center;padding:0!important;}
