@@ -1,3 +1,4 @@
+import{installHudAssetMetrics101}from'./hudAssetMetrics101.js';
 import{installGroupedMenu98}from'./panelLayout98.js';
 import{tickAutoRecovery95}from'./autoRecovery95.js';
 import{gameOption90,supportReady90}from'./gameSettings90.js';
@@ -475,7 +476,8 @@ function updatePlayer(dt) {
   if(player.isGrounded){if(player.flightArtActive)player.flightLandingTimer=.12;player.flightArtActive=false;player.flightArtTime=0;}
   else if(player.isFlying||actualLiftHeld&&liftAllowed){if(!player.flightArtActive)player.flightArtTime=0;player.flightArtActive=true;player.flightArtTime=(player.flightArtTime||0)+dt;}
   player.x = Math.max(20, Math.min(WORLD_W - 20, player.x));
-  if(gameOption90(state,'edgeTravel')&&!autoFight&&!state.questNavigation&&!ui.activeModal&&!player.pendingRespawn){
+  const manualEdge101=keys.a||keys.d||keys.arrowleft||keys.arrowright||joy.active&&Math.abs(joy.dx)>.08;
+  if(gameOption90(state,'edgeTravel')&&(!autoFight||manualEdge101)&&!state.questNavigation&&!ui.activeModal&&!player.pendingRespawn){
     const direction=crossedMapExit(player.x,mx,20,WORLD_W-20);
     const destination=direction&&edgeDestination(world.province.id,direction);
     if(destination)travelToProvince(destination.id,false,direction);
@@ -652,6 +654,7 @@ function loop(nowMs) {
 async function initApp() {
   const authenticated=await accountReady;
   installIcons();
+  installHudAssetMetrics101();
   installGroupedMenu98();
   const menu=document.getElementById('btn-menu-tray');menu.addEventListener('click',()=>{const open=document.querySelector('.hud-right-col').classList.toggle('menu-open');menu.setAttribute('aria-expanded',String(open));});
   const tray=document.getElementById('btn-skill-tray');

@@ -1,4 +1,18 @@
 (() => {
+  // js/hudAssetMetrics101.js
+  var HUD_ASSET_METRICS101 = Object.freeze({ status: [2067, 726], bar: [2158, 170], level: [1200, 600] });
+  function hudAssetSizes101(width = 328) {
+    const compact = width === 260, barWidth = compact ? 176 : 228, levelWidth = compact ? 48 : 56;
+    return { height: width * 726 / 2067, barWidth, barHeight: barWidth * 170 / 2158, levelWidth, levelHeight: levelWidth * 600 / 1200 };
+  }
+  function installHudAssetMetrics101() {
+    const root = document.documentElement;
+    for (const [width, suffix] of [[328, ""], [260, "-compact"]]) {
+      const g = hudAssetSizes101(width);
+      for (const [key2, value] of Object.entries(g)) root.style.setProperty("--hud101-" + key2 + suffix, value + "px");
+    }
+  }
+
   // js/panelLayout98.js
   function installEquipmentLayout98(ui2, body) {
     delete body.dataset.equipmentPane98;
@@ -1753,6 +1767,7 @@
 
   // js/world.js
   var WORLD_W = 1920;
+  var WORLD_H = 270;
   var GROUND_Y = 232;
   var GRAVITY = 560;
   var MONOLITH_Y = GROUND_Y;
@@ -3114,11 +3129,8 @@
     return { update, activate };
   }
 
-  // assets/painted/ui99-geometry.js
-  var ui99_geometry_default = { "status": { "source": [1222, 440], "art": [0, 52, 1222, 336], "safe": [0.23, 0.22, 0.7, 0.6] }, "quest": { "source": [1222, 407], "art": [0, 35, 1222, 336], "safe": [0.06, 0.2, 0.88, 0.62] }, "map": { "source": [1222, 350], "art": [0, 7, 1222, 336], "window": [28, 28, 1166, 294] }, "icons": { "inventory": { "sourceBounds": [31, 53, 217, 221], "display": [128, 128], "ink": [104, 94] }, "character": { "sourceBounds": [37, 45, 202, 223], "display": [128, 128], "ink": [96, 104] }, "disciple": { "sourceBounds": [23, 48, 203, 215], "display": [128, 128], "ink": [104, 96] }, "skills": { "sourceBounds": [18, 32, 202, 226], "display": [128, 128], "ink": [99, 104] }, "map": { "sourceBounds": [14, 54, 210, 221], "display": [128, 128], "ink": [104, 89] }, "quest": { "sourceBounds": [19, 47, 203, 229], "display": [128, 128], "ink": [104, 103] }, "forge": { "sourceBounds": [27, 36, 212, 229], "display": [128, 128], "ink": [100, 104] }, "fusion": { "sourceBounds": [31, 54, 218, 211], "display": [128, 128], "ink": [104, 87] }, "chest": { "sourceBounds": [18, 56, 210, 212], "display": [128, 128], "ink": [104, 85] }, "market": { "sourceBounds": [14, 43, 216, 219], "display": [128, 128], "ink": [104, 91] }, "shop": { "sourceBounds": [19, 40, 196, 226], "display": [128, 128], "ink": [99, 104] }, "pets": { "sourceBounds": [23, 0, 200, 213], "display": [128, 128], "ink": [86, 104] }, "mail": { "sourceBounds": [28, 67, 210, 194], "display": [128, 128], "ink": [104, 73] }, "rank": { "sourceBounds": [26, 39, 209, 217], "display": [128, 128], "ink": [104, 101] }, "settings": { "sourceBounds": [24, 39, 205, 217], "display": [128, 128], "ink": [104, 102] }, "farm": { "sourceBounds": [23, 53, 194, 213], "display": [128, 128], "ink": [104, 97] }, "attendance": { "sourceBounds": [24, 41, 200, 206], "display": [128, 128], "ink": [104, 98] }, "jewels": { "sourceBounds": [44, 34, 179, 224], "display": [128, 128], "ink": [74, 104] }, "boss": { "sourceBounds": [22, 25, 216, 214], "display": [128, 128], "ink": [104, 101] }, "recruit": { "sourceBounds": [10, 31, 218, 207], "display": [128, 128], "ink": [104, 88] }, "titles": { "sourceBounds": [15, 27, 210, 207], "display": [128, 128], "ink": [104, 96] }, "reset": { "sourceBounds": [22, 42, 196, 199], "display": [128, 128], "ink": [104, 94] }, "jump": { "sourceBounds": [38, 34, 184, 202], "display": [128, 128], "ink": [90, 104] }, "potion": { "sourceBounds": [32, 26, 183, 219], "display": [128, 128], "ink": [81, 104] }, "interact": { "sourceBounds": [33, 27, 200, 207], "display": [128, 128], "ink": [96, 104] }, "mount": { "sourceBounds": [16, 27, 207, 190], "display": [128, 128], "ink": [104, 89] }, "gold": { "sourceBounds": [18, 31, 205, 189], "display": [128, 128], "ink": [104, 88] }, "diamond": { "sourceBounds": [28, 25, 191, 193], "display": [128, 128], "ink": [101, 104] } }, "panel": { "source": [1254, 1254], "slice": 120, "displayBorder": 12 } };
-
   // assets/painted/hud82-geometry.js
-  var hud82_geometry_default = { "map82": ui99_geometry_default.map, "quest82": { "source": [1249, 360], "safe": [0.22, 0.22, 0.71, 0.59] } };
+  var hud82_geometry_default = { "map82": { "source": [1249, 358], "window": [89, 74, 1071, 207] }, "quest82": { "source": [1249, 360], "safe": [0.22, 0.22, 0.71, 0.59] } };
 
   // js/skillLoadout82.js
   var ASSIGNABLE_SKILLS82 = Object.freeze(["fireball", "dash", "icelance", "lightning", "clones", "meteor", "blackhole", "awaken"]);
@@ -6339,6 +6351,86 @@
     }
   };
 
+  // js/minimap101.js
+  var radarImages101 = /* @__PURE__ */ new Map();
+  var radarThumbs101 = /* @__PURE__ */ new WeakMap();
+  var RADAR_COLORS101 = Object.freeze({ player: "#63ff91", enemy: "#ff5959", boss: "#d98aff", npc: "#ffd568" });
+  function radarMarkers101(world2, player2) {
+    return [
+      ...villagersFor(world2).map((n) => ({ kind: "npc", x: n.x, y: n.y })),
+      ...(world2.enemies || []).filter((e) => e.hp > 0).map((e) => ({ kind: e.isBoss ? "boss" : "enemy", x: e.x, y: e.y })),
+      { kind: "player", x: player2.x, y: player2.y }
+    ].filter((m) => Number.isFinite(m.x) && Number.isFinite(m.y));
+  }
+  function drawRadar101(cv, world2, player2) {
+    const rect = cv.getBoundingClientRect(), W = Math.max(1, rect.width), H = Math.max(1, rect.height), dpr = Math.min(3, globalThis.devicePixelRatio || 1), pw = Math.ceil(W * dpr), ph = Math.ceil(H * dpr);
+    if (cv.width !== pw) cv.width = pw;
+    if (cv.height !== ph) cv.height = ph;
+    const c = cv.getContext("2d");
+    c.setTransform(pw / W, 0, 0, ph / H, 0, 0);
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = "#211b14";
+    c.fillRect(0, 0, W, H);
+    const scene = VIETNAM_SCENES[world2.province.id] || "hanoi";
+    let image = radarImages101.get(scene);
+    if (!image) {
+      image = new Image();
+      image.decoding = "async";
+      image.src = "assets/painted/vietnam-" + scene + ".jpg";
+      radarImages101.set(scene, image);
+    }
+    if (image.complete && image.naturalWidth) {
+      const key2 = scene + ":" + pw + ":" + ph;
+      let cached = radarThumbs101.get(cv);
+      if (cached?.key !== key2) {
+        const thumb = document.createElement("canvas");
+        thumb.width = pw;
+        thumb.height = ph;
+        const sourceH = Math.min(image.naturalHeight, image.naturalWidth * H / W);
+        thumb.getContext("2d").drawImage(image, 0, (image.naturalHeight - sourceH) / 2, image.naturalWidth, sourceH, 0, 0, pw, ph);
+        cached = { key: key2, thumb };
+        radarThumbs101.set(cv, cached);
+      }
+      c.drawImage(cached.thumb, 0, 0, W, H);
+      c.fillStyle = "#100c0873";
+      c.fillRect(0, 0, W, H);
+    }
+    const header = Math.min(17, H * 0.4), pad = 4, sx = (x) => pad + Math.max(0, Math.min(WORLD_W, x)) / WORLD_W * (W - pad * 2), sy = (y) => header + pad + Math.max(0, Math.min(WORLD_H, y)) / WORLD_H * Math.max(1, H - header - pad * 2);
+    c.strokeStyle = "#a58d5866";
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(pad, sy(GROUND_Y) + 2);
+    c.lineTo(W - pad, sy(GROUND_Y) + 2);
+    c.stroke();
+    c.strokeStyle = "#c6b18388";
+    for (const p of PLATFORMS) {
+      c.beginPath();
+      c.moveTo(sx(p.x), sy(p.y) + 2);
+      c.lineTo(sx(p.x + p.w), sy(p.y) + 2);
+      c.stroke();
+    }
+    const markers = radarMarkers101(world2, player2);
+    for (const m of markers) {
+      const x = sx(m.x), y = sy(m.y), r = m.kind === "player" ? 3 : m.kind === "boss" ? 3 : 2.3;
+      c.fillStyle = RADAR_COLORS101[m.kind];
+      c.strokeStyle = "#100d09";
+      c.lineWidth = 1.2;
+      c.beginPath();
+      if (m.kind === "player") {
+        c.moveTo(x, y - r - 1);
+        c.lineTo(x + r + 1, y + r);
+        c.lineTo(x - r - 1, y + r);
+        c.closePath();
+      } else c.arc(x, y, r, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    }
+    cv.dataset.markerCount = String(markers.length);
+    cv.dataset.playerMapX = sx(player2.x).toFixed(2);
+    cv.setAttribute("role", "img");
+    cv.setAttribute("aria-label", `B\u1EA3n \u0111\u1ED3 nh\u1ECF ${world2.province.name}: b\u1EA1n m\xE0u xanh l\xE1, ${markers.filter((m) => m.kind === "enemy").length} qu\xE1i \u0111\u1ECF, ${markers.filter((m) => m.kind === "boss").length} boss t\xEDm, NPC v\xE0ng.`);
+  }
+
   // assets/painted/item91-geometry.js
   var item91_geometry_default = { "devil-fruit.png": [512, 512, 126, 98, 391, 420], "equip-hat.png": [256, 256, 16, 20, 240, 235], "equip-ring.png": [256, 256, 23, 16, 233, 240], "equip-robe.png": [256, 256, 32, 16, 223, 240], "equip-staff.png": [256, 256, 37, 16, 218, 240], "item-disciple-ticket.png": [1536, 1024, 245, 196, 1297, 872], "item-herbs.png": [512, 512, 121, 100, 414, 417], "item-mount-feed.png": [1254, 1254, 212, 182, 1039, 1100], "item-pet-food.png": [1254, 1254, 301, 227, 927, 1030], "item-seeds.png": [512, 512, 141, 118, 361, 395], "item-xp-scroll.png": [512, 512, 103, 120, 411, 388], "loot-coin.png": [160, 160, 23, 19, 143, 143], "loot-diamond.png": [256, 256, 16, 32, 240, 224], "loot-gold.png": [256, 256, 24, 16, 231, 240], "loot-hp.png": [256, 256, 48, 16, 208, 240], "loot-mp.png": [256, 256, 48, 16, 208, 240], "loot-xp.png": [256, 256, 57, 16, 198, 240], "material86-herb-hoa_bang.png": [256, 256, 26, 25, 229, 228], "material86-herb-huyet_nguyet.png": [256, 256, 40, 27, 215, 230], "material86-herb-nam_tim.png": [256, 256, 35, 27, 221, 229], "material86-seed-hoa_bang.png": [256, 256, 37, 26, 218, 229], "material86-seed-huyet_nguyet.png": [256, 256, 27, 27, 228, 229], "material86-seed-nam_tim.png": [256, 256, 30, 26, 225, 229], "material86-stone-1.png": [256, 256, 55, 28, 201, 228], "material86-stone-2.png": [256, 256, 54, 27, 201, 229], "material86-stone-3.png": [256, 256, 46, 27, 210, 229], "material86-stone-4.png": [256, 256, 56, 27, 200, 230], "material86-stone-5.png": [256, 256, 50, 27, 206, 230], "material86-stone-6.png": [256, 256, 46, 26, 210, 229], "material86-stone-7.png": [256, 256, 35, 26, 220, 230], "material86-stone-8.png": [256, 256, 20, 42, 229, 212], "material86-stone-9.png": [256, 256, 39, 22, 217, 234] };
 
@@ -6415,27 +6507,30 @@
 
   // js/mapPanel88.js
   function renderTeleportMap88(ui2, body, s, world2) {
-    const current = world2.province, selected = getProvince(ui2.selectedMap88 || current.id), allowed = teleportDestination88(s, selected.id), saved = getProvince(respawnPoint(s).provinceId), alreadySaved = s.respawnPoint?.kind === "stone" && s.respawnPoint.provinceId === current.id;
-    body.innerHTML = `<div class="map88-panel"><header><h3>\u0110\xE1 d\u1ECBch chuy\u1EC3n \xB7 ${current.name}</h3><p>Ch\u1ECDn map \u0111\u1EE7 c\u1EA5p r\u1ED3i b\u1EA5m D\u1ECBch chuy\u1EC3n. L\u01B0u map hi\u1EC7n t\u1EA1i \u0111\u1EC3 h\u1ED3i sinh t\u1EA1i \u0111\xE1 khi b\u1ECB h\u1EA1.</p></header><section class="map88-current"><div><b>\u0110i\u1EC3m h\u1ED3i sinh: ${saved.name}</b><small>${s.respawnPoint?.kind === "stone" ? "T\u1EA1i \u0111\xE1 d\u1ECBch chuy\u1EC3n" : "T\u1EA1i tr\u01B0\u1EDFng l\xE0ng"}</small><p>B\u1EA1n \u0111ang \u1EDF ${current.name} \xB7 Lv.${s.level}</p></div><button class="btn-sm" id="map88-save" ${alreadySaved ? "disabled" : ""}>${alreadySaved ? "\u0110\xE3 l\u01B0u map n\xE0y" : "L\u01B0u map hi\u1EC7n t\u1EA1i"}</button></section><div class="map88-selection">${landmarkArtwork96(selected.id)}<div><b>${selected.name}</b><p class="landmark96-caption">${selected.landmark || "Trang tr\u1EA1i linh th\u1EA3o"}</p><p>C\u1EA5p y\xEAu c\u1EA7u: Lv.${selected.minLevel}${selected.id === current.id ? " \xB7 \u0110ang \u1EDF \u0111\xE2y" : allowed ? " \xB7 C\xF3 th\u1EC3 d\u1ECBch chuy\u1EC3n" : " \xB7 Ch\u01B0a \u0111\u1EE7 c\u1EA5p"}</p></div><button class="btn-sm primary" id="map88-travel" ${!allowed || selected.id === current.id ? "disabled" : ""}>D\u1ECBch chuy\u1EC3n</button></div><p role="status" id="map88-notice"></p><div class="map-legend"><span>Xanh: \u0111\xE3 gh\xE9 \xB7 V\xE0ng: \u0111\u1EE7 c\u1EA5p, ch\u01B0a gh\xE9 \xB7 X\xE1m: ch\u01B0a \u0111\u1EE7 c\u1EA5p</span></div><button class="btn-sm" data-prov="trangtrai">Trang Tr\u1EA1i Linh Th\u1EA3o \xB7 Lv.1</button><div class="map-layout"><div class="vn-map-board">${renderProvinceMap(PROVINCES, s, current, getWaypointStatus)}</div><div class="region-list">${REGIONS.map((r) => `<div class="reg-block"><h4 class="reg-title">${r.name}</h4><div class="reg-provs">${PROVINCES.filter((p) => p.regionId === r.id).map((p) => `<button class="prov-row ${getWaypointStatus(s, p)} ${selected.id === p.id ? "current" : ""}" data-prov="${p.id}" aria-pressed="${selected.id === p.id}"><span>${p.name}</span><small>Lv.${p.minLevel}${s.visitedProvinces.includes(p.id) ? " \xB7 \u0110\xE3 gh\xE9" : ""}</small></button>`).join("")}</div></div>`).join("")}</div></div></div>`;
+    const current = world2.province, selected = current, allowed = teleportDestination88(s, selected.id), saved = getProvince(respawnPoint(s).provinceId), alreadySaved = s.respawnPoint?.kind === "stone" && s.respawnPoint.provinceId === current.id;
+    body.innerHTML = `<div class="map88-panel"><header><h3>\u0110\xE1 d\u1ECBch chuy\u1EC3n \xB7 ${current.name}</h3><p>B\u1EA5m tr\u1EF1c ti\u1EBFp t\xEAn t\u1EC9nh ho\u1EB7c ch\u1EA5m tr\xEAn b\u1EA3n \u0111\u1ED3 \u0111\u1EC3 d\u1ECBch chuy\u1EC3n n\u1EBFu \u0111\u1EE7 c\u1EA5p. L\u01B0u map hi\u1EC7n t\u1EA1i \u0111\u1EC3 h\u1ED3i sinh t\u1EA1i \u0111\xE1 khi b\u1ECB h\u1EA1.</p></header><section class="map88-current"><div><b>\u0110i\u1EC3m h\u1ED3i sinh: ${saved.name}</b><small>${s.respawnPoint?.kind === "stone" ? "T\u1EA1i \u0111\xE1 d\u1ECBch chuy\u1EC3n" : "T\u1EA1i tr\u01B0\u1EDFng l\xE0ng"}</small><p>B\u1EA1n \u0111ang \u1EDF ${current.name} \xB7 Lv.${s.level}</p></div><button class="btn-sm" id="map88-save" ${alreadySaved ? "disabled" : ""}>${alreadySaved ? "\u0110\xE3 l\u01B0u map n\xE0y" : "L\u01B0u map hi\u1EC7n t\u1EA1i"}</button></section><div class="map88-selection">${landmarkArtwork96(selected.id)}<div><b>${selected.name}</b><p class="landmark96-caption">${selected.landmark || "Trang tr\u1EA1i linh th\u1EA3o"}</p><p>C\u1EA5p y\xEAu c\u1EA7u: Lv.${selected.minLevel}${selected.id === current.id ? " \xB7 \u0110ang \u1EDF \u0111\xE2y" : allowed ? " \xB7 C\xF3 th\u1EC3 d\u1ECBch chuy\u1EC3n" : " \xB7 Ch\u01B0a \u0111\u1EE7 c\u1EA5p"}</p></div></div><p role="status" id="map88-notice"></p><div class="map-legend"><span>Xanh: \u0111\xE3 gh\xE9 \xB7 V\xE0ng: \u0111\u1EE7 c\u1EA5p, ch\u01B0a gh\xE9 \xB7 X\xE1m: ch\u01B0a \u0111\u1EE7 c\u1EA5p</span></div><button class="btn-sm" data-prov="trangtrai">Trang Tr\u1EA1i Linh Th\u1EA3o \xB7 Lv.1</button><div class="map-layout"><div class="vn-map-board">${renderProvinceMap(PROVINCES, s, current, getWaypointStatus)}</div><div class="region-list">${REGIONS.map((r) => `<div class="reg-block"><h4 class="reg-title">${r.name}</h4><div class="reg-provs">${PROVINCES.filter((p) => p.regionId === r.id).map((p) => `<button class="prov-row ${getWaypointStatus(s, p)} ${selected.id === p.id ? "current" : ""}" data-prov="${p.id}" aria-pressed="${selected.id === p.id}"><span>${p.name}</span><small>Lv.${p.minLevel}${s.visitedProvinces.includes(p.id) ? " \xB7 \u0110\xE3 gh\xE9" : ""}</small></button>`).join("")}</div></div>`).join("")}</div></div></div>`;
     body.querySelector("#map88-notice").textContent = ui2.mapNotice88 || "";
     body.querySelectorAll("[data-prov]").forEach((b) => b.onclick = () => {
-      ui2.selectedMap88 = b.dataset.prov;
-      ui2.mapNotice88 = "";
-      ui2.renderModal(s, world2);
-      body.querySelector(".map88-selection").scrollIntoView({ block: "start" });
+      const destination = getProvince(b.dataset.prov);
+      if (destination.id === current.id) {
+        body.querySelector("#map88-notice").textContent = "B\u1EA1n \u0111ang \u1EDF " + current.name + ".";
+        return;
+      }
+      if (!teleportDestination88(s, destination.id)) {
+        body.querySelector("#map88-notice").textContent = "C\u1EA7n Lv." + destination.minLevel + " \u0111\u1EC3 \u0111\u1EBFn " + destination.name + ".";
+        body.querySelector("#map88-notice").scrollIntoView({ block: "nearest" });
+        return;
+      }
+      if (ui2.cb.travelToProvince(destination.id, true) !== false) {
+        addLog(s, "D\u1ECBch chuy\u1EC3n t\u1EDBi " + destination.name);
+        ui2.closeModal();
+      }
     });
     body.querySelector("#map88-save").onclick = () => {
       if (saveStoneRespawn88(s, current.id)) {
         ui2.mapNotice88 = "\u0110\xE3 l\u01B0u \u0111i\u1EC3m h\u1ED3i sinh t\u1EA1i \u0111\xE1 d\u1ECBch chuy\u1EC3n c\u1EE7a " + current.name;
         saveState(s);
         ui2.renderModal(s, world2);
-      }
-    };
-    body.querySelector("#map88-travel").onclick = () => {
-      if (!teleportDestination88(s, selected.id)) return;
-      if (ui2.cb.travelToProvince(selected.id, true) !== false) {
-        addLog(s, "D\u1ECBch chuy\u1EC3n t\u1EDBi " + selected.name);
-        ui2.closeModal();
       }
     };
   }
@@ -7187,86 +7282,7 @@
     }
     drawRadar(state2, world2, player2) {
       const cv = document.getElementById("radar-canvas");
-      if (!cv) return;
-      if (cv.width !== 414 || cv.height !== 80) {
-        cv.width = 414;
-        cv.height = 80;
-      }
-      const c = cv.getContext("2d"), W = 414, H = 80;
-      c.clearRect(0, 0, W, H);
-      c.save();
-      c.beginPath();
-      c.roundRect(0, 0, W, H, 24);
-      c.clip();
-      this.radarPaintings ??= {};
-      const scene = VIETNAM_SCENES[world2.province.id] || "hanoi";
-      let painting = this.radarPaintings[scene];
-      if (!painting) {
-        painting = new Image();
-        painting.src = "assets/painted/vietnam-" + scene + ".jpg";
-        this.radarPaintings[scene] = painting;
-      }
-      c.fillStyle = "#102d36";
-      c.fillRect(0, 0, W, H);
-      if (painting.complete && painting.naturalWidth) {
-        this.radarThumbnails ??= {};
-        let thumb = this.radarThumbnails[scene];
-        if (!thumb) {
-          thumb = document.createElement("canvas");
-          thumb.width = W;
-          thumb.height = H;
-          const cropH = painting.naturalWidth * H / W;
-          thumb.getContext("2d").drawImage(painting, 0, (painting.naturalHeight - cropH) / 2, painting.naturalWidth, cropH, 0, 0, W, H);
-          this.radarThumbnails[scene] = thumb;
-        }
-        c.globalAlpha = 1;
-        c.drawImage(thumb, 0, 0);
-        c.globalAlpha = 1;
-      }
-      const sx = (x) => 16 + x / 1920 * (W - 32), sy = (y) => 8 + y / 270 * (H - 16);
-      c.strokeStyle = "#a8bf91";
-      c.lineWidth = 3;
-      c.beginPath();
-      c.moveTo(20, sy(GROUND_Y));
-      c.lineTo(200, sy(GROUND_Y));
-      c.stroke();
-      c.strokeStyle = "#7caa97";
-      c.lineWidth = 2;
-      for (const p of PLATFORMS) {
-        c.beginPath();
-        c.moveTo(sx(p.x), sy(p.y));
-        c.lineTo(sx(p.x + p.w), sy(p.y));
-        c.stroke();
-      }
-      for (const [x, color] of [[52, "#91c5bf"], [1860, "#bb99e8"]]) {
-        c.shadowColor = color;
-        c.shadowBlur = 6;
-        c.strokeStyle = color;
-        c.lineWidth = 2;
-        c.beginPath();
-        c.ellipse(sx(x), sy(220), 4, 6, 0, 0, Math.PI * 2);
-        c.stroke();
-      }
-      c.shadowBlur = 0;
-      for (const e of world2.enemies) {
-        c.fillStyle = e.isBoss ? "#e1a993" : "#ce8c89";
-        c.beginPath();
-        c.arc(sx(e.x), sy(e.y), e.isBoss ? 3 : 2, 0, Math.PI * 2);
-        c.fill();
-      }
-      const px = sx(player2.x), py = sy(player2.y);
-      c.fillStyle = "#eed79c";
-      c.shadowColor = "#e9d68e";
-      c.shadowBlur = 8;
-      c.beginPath();
-      c.moveTo(px, py - 5);
-      c.lineTo(px + 3, py);
-      c.lineTo(px, py + 4);
-      c.lineTo(px - 3, py);
-      c.closePath();
-      c.fill();
-      c.shadowBlur = 0;
-      c.restore();
+      if (cv) drawRadar101(cv, world2, player2);
     }
     cycleDiscipleMode(state2) {
       const idx = DISCIPLE_MODES.findIndex((m) => m.id === state2.disciple.mode);
@@ -8535,7 +8551,8 @@
       player.flightArtTime = (player.flightArtTime || 0) + dt;
     }
     player.x = Math.max(20, Math.min(WORLD_W - 20, player.x));
-    if (gameOption90(state, "edgeTravel") && !autoFight && !state.questNavigation && !ui.activeModal && !player.pendingRespawn) {
+    const manualEdge101 = keys.a || keys.d || keys.arrowleft || keys.arrowright || joy.active && Math.abs(joy.dx) > 0.08;
+    if (gameOption90(state, "edgeTravel") && (!autoFight || manualEdge101) && !state.questNavigation && !ui.activeModal && !player.pendingRespawn) {
       const direction = crossedMapExit(player.x, mx, 20, WORLD_W - 20);
       const destination = direction && edgeDestination(world.province.id, direction);
       if (destination) travelToProvince(destination.id, false, direction);
@@ -8765,6 +8782,7 @@
   async function initApp() {
     const authenticated = await accountReady;
     installIcons();
+    installHudAssetMetrics101();
     installGroupedMenu98();
     const menu = document.getElementById("btn-menu-tray");
     menu.addEventListener("click", () => {

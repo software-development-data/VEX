@@ -1,0 +1,38 @@
+/* Radar is live content above the painted frame's opaque center, below the hit region. */
+#hud-overlay #radar-canvas{z-index:5!important;pointer-events:none;border-radius:3px!important;}
+#hud-overlay .map88-label{z-index:6;top:39px!important;left:20px!important;width:198px!important;height:13px;padding:0!important;background:#211b14!important;}
+#hud-overlay .map88-label #hud-map-title{font:700 11px/13px Arial,sans-serif!important;color:#ffe3a3!important;}
+#hud-overlay img.radar-frame81{z-index:4;}
+#hud-overlay #btn-map-radar90{z-index:7;}
+/* Restore the approved flame-gold status, level badge and HP/MP rim as a single family. */
+#hud-overlay .player-box .hud-bar-rim{display:block!important;}
+#hud-overlay .player-box .bar-wrap{border:0!important;background:transparent url('../assets/painted/bar79-track.png') center/100% 100% no-repeat!important;border-radius:0!important;}
+#hud-overlay .portrait-medallion::after{background:url('../assets/painted/portrait-v56.png') center/contain no-repeat!important;}
+#hud-overlay .lv-pill{background:transparent url('../assets/painted/level-v56.png') center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;}
+/* Preserve the actual status/bar/badge aspect ratios, including compact HUD. */
+#hud-overlay .player-box{height:var(--hud101-height)!important;min-height:var(--hud101-height)!important;padding:52px 20px 13px 80px!important;}
+#hud-overlay .player-top-line{left:80px!important;top:24px!important;width:228px!important;height:18px!important;line-height:18px!important;}
+#hud-overlay .player-top-line #hud-name{max-width:164px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#hud-overlay .evolution-hud{left:80px!important;top:43px!important;max-width:164px!important;font-size:9px!important;line-height:10px!important;}
+#hud-overlay .player-box .bar-wrap{width:228px!important;height:var(--hud101-barHeight)!important;min-height:0!important;margin-top:3px!important;}
+#hud-overlay .player-box .bar-wrap span{line-height:var(--hud101-barHeight)!important;}
+#hud-overlay .player-box .lv-pill{position:absolute;right:0;top:-5px;box-sizing:border-box;display:grid;place-items:center;width:var(--hud101-levelWidth)!important;min-width:0!important;height:var(--hud101-levelHeight)!important;padding:0!important;font-size:11px!important;line-height:14px!important;background-size:contain!important;}
+@media(max-height:480px) and (min-width:601px){
+ #hud-overlay .player-box{height:var(--hud101-height-compact)!important;min-height:var(--hud101-height-compact)!important;padding:40px 18px 8px 66px!important;}
+ #hud-overlay .player-top-line{left:66px!important;top:16px!important;width:176px!important;height:14px!important;line-height:14px!important;}
+ #hud-overlay .player-top-line #hud-name{max-width:120px;}
+ #hud-overlay .evolution-hud{left:66px!important;top:31px!important;max-width:120px!important;font-size:8px!important;line-height:9px!important;}
+ #hud-overlay .player-box .bar-wrap{width:176px!important;height:var(--hud101-barHeight-compact)!important;margin-top:2px!important;}
+ #hud-overlay .player-box .bar-wrap span{line-height:var(--hud101-barHeight-compact)!important;}
+ #hud-overlay .player-box .lv-pill{width:var(--hud101-levelWidth-compact)!important;height:var(--hud101-levelHeight-compact)!important;top:-4px;}
+}
+#hud-overlay .player-box .bar-fill.hp,#hud-overlay .player-box .bar-fill.mp{background-size:228px var(--hud101-barHeight)!important;}
+@media(max-height:480px) and (min-width:601px){#hud-overlay .player-box .bar-fill.hp,#hud-overlay .player-box .bar-fill.mp{background-size:176px var(--hud101-barHeight-compact)!important;}}
+#hud-overlay .player-box .bar-wrap{background:#2a120e!important;border-radius:4px!important;}
+#hud-overlay .player-box .bar-fill.hp,#hud-overlay .player-box .bar-fill.mp{top:2px!important;bottom:2px!important;height:calc(100% - 4px)!important;}
+#hud-overlay .xp-footer{left:12px!important;right:12px!important;bottom:3px!important;width:auto!important;height:16px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;}
+#hud-overlay .xp-footer .bar-wrap{position:relative;width:100%;height:16px!important;margin:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#20150e!important;}
+#hud-overlay .xp-footer .xp101-rim{display:block!important;position:absolute;inset:0;z-index:2;box-sizing:border-box;border-style:solid;border-color:transparent;border-width:3px 18px;border-image:url('../assets/painted/bar101.webp') 32 200 fill stretch;pointer-events:none;}
+#hud-overlay .xp-footer #hud-exp-text{display:block!important;position:relative;z-index:3;font:700 9px/16px Arial,sans-serif!important;color:#fff1d1!important;text-align:center;text-shadow:0 1px 2px #000;}
+#hud-overlay .xp-footer .bar-fill.exp{top:3px;bottom:3px;height:10px!important;}
+@media(max-height:480px) and (min-width:601px){#hud-overlay .player-box .lv-pill{top:-1px;}}

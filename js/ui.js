@@ -1,3 +1,4 @@
+import{drawRadar101}from'./minimap101.js';
 import{installEquipmentLayout98}from'./panelLayout98.js';
 import{decorateFeaturePanel92}from'./featureArtwork92.js';
 import{normalizeItemIcons91}from'./itemGeometry91.js';
@@ -10,7 +11,6 @@ import {updateSkillLoadoutHUD82,renderSkillLoadout82} from './skillLoadout82.js'
 function setHudText(id,text){const el=document.getElementById(id),value=String(text);if(el&&el.textContent!==value)el.textContent=value;}
 import{gearName,GEAR_COLORS}from'./equipmentSystem.js';
 import{renderEquipmentForge}from'./equipmentPanel.js';
-import {VIETNAM_SCENES} from './paintedEnvironment.js';
 import {renderItemShop} from './itemShop.js';
 import {renderCommunity} from './community.js';
 import {renderFarmPanel,appendHeroBag} from './farmPanels.js';
@@ -250,17 +250,7 @@ export class UIManager {
   }
 
   drawRadar(state, world, player) {
-    const cv=document.getElementById('radar-canvas');if(!cv)return;
-    if(cv.width!==414||cv.height!==80){cv.width=414;cv.height=80;}
-    const c=cv.getContext('2d'),W=414,H=80;c.clearRect(0,0,W,H);c.save();c.beginPath();c.roundRect(0,0,W,H,24);c.clip();
-    this.radarPaintings??={};const scene=VIETNAM_SCENES[world.province.id]||'hanoi';let painting=this.radarPaintings[scene];if(!painting){painting=new Image();painting.src='assets/painted/vietnam-'+scene+'.jpg';this.radarPaintings[scene]=painting;}c.fillStyle='#102d36';c.fillRect(0,0,W,H);if(painting.complete&&painting.naturalWidth){this.radarThumbnails??={};let thumb=this.radarThumbnails[scene];if(!thumb){thumb=document.createElement('canvas');thumb.width=W;thumb.height=H;const cropH=painting.naturalWidth*H/W;thumb.getContext('2d').drawImage(painting,0,(painting.naturalHeight-cropH)/2,painting.naturalWidth,cropH,0,0,W,H);this.radarThumbnails[scene]=thumb;}c.globalAlpha=1;c.drawImage(thumb,0,0);c.globalAlpha=1;}
-    const sx=x=>16+x/1920*(W-32),sy=y=>8+y/270*(H-16);
-    c.strokeStyle='#a8bf91';c.lineWidth=3;c.beginPath();c.moveTo(20,sy(GROUND_Y));c.lineTo(200,sy(GROUND_Y));c.stroke();
-    c.strokeStyle='#7caa97';c.lineWidth=2;for(const p of PLATFORMS){c.beginPath();c.moveTo(sx(p.x),sy(p.y));c.lineTo(sx(p.x+p.w),sy(p.y));c.stroke();}
-    for(const [x,color]of [[52,'#91c5bf'],[1860,'#bb99e8']]){c.shadowColor=color;c.shadowBlur=6;c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.ellipse(sx(x),sy(220),4,6,0,0,Math.PI*2);c.stroke();}c.shadowBlur=0;
-    for(const e of world.enemies){c.fillStyle=e.isBoss?'#e1a993':'#ce8c89';c.beginPath();c.arc(sx(e.x),sy(e.y),e.isBoss?3:2,0,Math.PI*2);c.fill();}
-    const px=sx(player.x),py=sy(player.y);c.fillStyle='#eed79c';c.shadowColor='#e9d68e';c.shadowBlur=8;c.beginPath();c.moveTo(px,py-5);c.lineTo(px+3,py);c.lineTo(px,py+4);c.lineTo(px-3,py);c.closePath();c.fill();c.shadowBlur=0;
-    c.restore();
+    const cv=document.getElementById('radar-canvas');if(cv)drawRadar101(cv,world,player);
   }
 
   cycleDiscipleMode(state) {
