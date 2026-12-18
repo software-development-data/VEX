@@ -1,3 +1,4 @@
+import{mitigatedDamage102}from'./progressionBalance102.js';
 import{companionAutoStats}from'./levelGrowth.js';
 import{companionGearStats}from'./companionEquipment.js';
 import{selectedCompanion}from'./companionCatalog.js';
@@ -16,4 +17,4 @@ export function recoverParty(s,dt,player,now=Date.now()){
   if(d.hp>0&&now-(d.combatAt||0)>=10000){d.hp=Math.min(d.maxHp,d.hp+d.maxHp*.01*v.regen*dt);d.mp=Math.min(d.maxMp,d.mp+d.maxMp*.02*v.regen*dt);}
  }
 }
-export function hurtCompanion(d,damage,now=Date.now()){if(!d?.unlocked||d.deadUntil>now)return false;d.maxHp??=50*1.06**(d.level-1);d.hp=Math.max(0,(d.hp??d.maxHp)-Math.max(1,Math.floor(damage-(d.def||0)*.45)));d.combatAt=now;if(d.hp<=0)d.deadUntil=now+30000;return true;}
+export function hurtCompanion(d,damage,now=Date.now()){if(!d?.unlocked||d.deadUntil>now)return false;d.maxHp??=50*1.06**(d.level-1);d.hp=Math.max(0,(d.hp??d.maxHp)-mitigatedDamage102(damage,d.def||0));d.combatAt=now;if(d.hp<=0)d.deadUntil=now+30000;return true;}

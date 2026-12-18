@@ -1,0 +1,46 @@
+/* New painted fills; their viewport is inset from the rim, never squeezed with the percentage. */
+#hud-overlay .player-box .bar-track102{position:absolute;left:16px;right:16px;top:4px;bottom:4px;overflow:hidden;background:#21100b;border-radius:3px;}
+#hud-overlay .player-box .bar-track102 .bar-fill.hp,#hud-overlay .player-box .bar-track102 .bar-fill.mp{top:0!important;bottom:auto!important;height:100%!important;background-color:transparent!important;background-size:var(--hud101-fillWidth) auto!important;background-position:left center!important;background-repeat:no-repeat!important;}
+#hud-overlay .player-box .bar-track102 .bar-fill.hp{background-image:url('../assets/painted/hp102.webp')!important;}
+#hud-overlay .player-box .bar-track102 .bar-fill.mp{background-image:url('../assets/painted/mp102.webp')!important;}
+#hud-overlay .player-box .lv-pill{background-image:url('../assets/painted/level102.webp')!important;}
+@media(max-height:480px) and (min-width:601px){#hud-overlay .player-box .bar-track102{left:12px;right:12px;top:3px;bottom:3px;}#hud-overlay .player-box .bar-track102 .bar-fill.hp,#hud-overlay .player-box .bar-track102 .bar-fill.mp{background-size:var(--hud101-fillWidth-compact) auto!important;}}
+#npc102-hit-layer{position:absolute;inset:0;pointer-events:none;z-index:14;}
+#npc102-hit-layer .npc102-hit{position:absolute;left:0;top:0;pointer-events:auto;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;cursor:pointer;}
+#npc102-hit-layer .npc102-hit[hidden]{display:none!important;}
+#npc102-hit-layer .npc102-hit:focus-visible{outline:1px solid #f9d786;}
+#npc102-popover{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:42;width:min(290px,calc(100vw - 24px));max-height:calc(100dvh - 60px);overflow:auto;box-sizing:border-box;padding:12px;border:12px solid transparent;border-image:url('../assets/painted/ui68-panel.png') 90 fill stretch;background:#24160e;color:#ffe6b9;display:grid;gap:8px;font:13px/1.5 Arial,sans-serif;pointer-events:auto;}
+#npc102-popover p{margin:0;font-size:12px;color:#d8c4a1;}
+#npc102-popover button{min-height:40px;padding:8px 10px;background:#3b2716;border:1px solid #ba8f49;border-radius:4px;color:#ffe6b9;font-size:13px;cursor:pointer;}
+#npc102-popover button:disabled{opacity:.55;cursor:default;}
+#game-modal .quest102-journal>header p{color:#d9bf90;}
+#game-modal .quest102-current{padding:14px;border:10px solid transparent;border-image:url('../assets/painted/ui83-row.png') 60 fill stretch;background:#291b10;margin:12px 0;}
+#game-modal .quest102-filter{display:flex;align-items:center;gap:12px;margin:16px 0;}
+#game-modal .quest102-list{display:grid;gap:10px;}
+#game-modal .quest102-list article{display:flex;justify-content:space-between;align-items:start;gap:16px;padding:14px;border:1px solid #88642f;background:#2c1e12;border-radius:5px;}
+#game-modal .quest102-list article>div{min-width:0;}
+#game-modal .quest102-list small{display:block;margin:4px 0;font-size:12px;}
+#game-modal .quest102-list p{font-size:12px;margin:6px 0 0;}
+#game-modal .quest102-list strong{font-size:12px;min-width:100px;text-align:right;color:#d3ba89;}
+#game-modal .quest102-list [data-status=done]{color:#a3d590;}
+#game-modal .quest102-list [data-status=active]{color:#ffe09b;}
+#game-modal .quest102-list [data-status=locked]{color:#ba9c8e;}
+#game-modal .level102-summary{grid-column:1/-1;color:#f5d999!important;line-height:1.6;}
+@media(max-width:480px){#game-modal .quest102-list article{flex-direction:column;gap:8px;}#game-modal .quest102-list strong{text-align:left;}}
+#hud-overlay .currency-row .curr-pill{display:flex!important;align-items:center;gap:4px!important;box-sizing:border-box;overflow:hidden;}
+#hud-overlay .currency-row .currency-art{width:16px!important;height:16px!important;flex:none;object-fit:contain;}
+#hud-overlay .currency-row .curr-pill b{display:block;min-width:0;max-width:100%;font:700 11px/16px Arial,sans-serif!important;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#hud-overlay .hud-attendance102{position:absolute;left:-52px;top:104px;z-index:12;width:44px;height:44px;box-sizing:border-box;border:6px solid transparent;border-image:url('../assets/painted/ui83-field.png') 48 fill stretch;background:#29190e;display:grid;grid-template-rows:22px 10px;place-items:center;padding:0;pointer-events:auto;cursor:pointer;}
+#hud-overlay .hud-attendance102>img{width:22px!important;height:22px!important;object-fit:contain;}
+#hud-overlay .hud-attendance102>span{font:700 7px/9px Arial,sans-serif;color:#ffe3a4;white-space:nowrap;}
+#hud-overlay .xp-footer .xp102-track{position:absolute;left:18px;right:18px;top:4px;bottom:4px;overflow:hidden;background:#2b1a0c;}
+#hud-overlay .xp-footer .xp102-track .bar-fill.exp{top:0!important;bottom:auto!important;height:100%!important;background:transparent url('../assets/painted/xp102.webp') left center/100% 100% no-repeat!important;}
+@media(max-width:480px) and (orientation:portrait){#hud-overlay #btn-menu-tray{width:66px!important;min-width:66px!important;}#hud-overlay .hud-attendance102{left:auto;right:74px;top:94px;}}
+
+/* Six anchored equipment cells: three per side, never over the character. */
+#game-modal .equipment-surface .equipment-slot{width:25%;height:22%!important;left:auto;right:auto;min-height:0;padding:4px 2px!important}
+#game-modal .equipment-slot.item-0,#game-modal .equipment-slot.item-1,#game-modal .equipment-slot.item-2{left:5%;right:auto}
+#game-modal .equipment-slot.item-3,#game-modal .equipment-slot.item-4,#game-modal .equipment-slot.item-5{right:5%;left:auto}
+#game-modal .equipment-slot.item-0,#game-modal .equipment-slot.item-3{top:15%}
+#game-modal .equipment-slot.item-1,#game-modal .equipment-slot.item-4{top:40%}
+#game-modal .equipment-slot.item-2,#game-modal .equipment-slot.item-5{top:65%}

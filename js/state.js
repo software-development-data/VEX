@@ -184,9 +184,10 @@ export function computeDerivedStats(state) {
   const bonuses=petBonuses(getActivePet(state));
   const pet = getActivePet(state);
   const allMul = 1 + (pet?.allStatsPct || 0) + (state.disciple.fusionTimer > 0 ? 0.35 : 0);
-  const maxEquipLv = Math.min(9,Math.max(state.equip.staff, state.equip.robe, state.equip.hat, state.equip.ring));
+  const gear=gearBonuses(state);
+  const maxEquipLv=Math.min(9,Math.max(...Object.values(state.equip),...Object.values(state.wornGear||{}).filter(Boolean).map(g=>g.enhance||0)));
 
-  const gear=gearBonuses(state);const training=Math.min(.18,Object.values(state.skillMastery||{}).reduce((n,r)=>n+Math.max(0,(r.level||1)-1)*.0025,0));
+  const training=Math.min(.18,Object.values(state.skillMastery||{}).reduce((n,r)=>n+Math.max(0,(r.level||1)-1)*.0025,0));
   const growth=0,base=racialBase(state);
   const str = Math.floor((s.STR+growth));
   const agi = Math.floor((s.AGI+growth));
@@ -194,13 +195,13 @@ export function computeDerivedStats(state) {
   const intel = Math.floor((s.INT+growth));
   const spi = Math.floor((s.SPI+growth));
 
-  const maxHp = roundStat((base.hp*(1+vit*.01) + state.equip.hat * 95 + gear.hp)*(1+bonuses.hp)*allMul);
-  const maxMp = roundStat((base.mp*(1+(intel+spi)*.01) + state.equip.ring * 55+gear.mp)*(1+bonuses.mp)*allMul);
+  const maxHp = roundStat(((base.hp+gear.hp)*(1+vit*.01))*(1+bonuses.hp)*allMul);
+  const maxMp = roundStat(((base.mp+gear.mp)*(1+(intel+spi)*.01))*(1+bonuses.mp)*allMul);
 
-  const physAtk = roundStat(base.attack*(1+str*.01) + state.equip.staff * 16 + gear.attack);
-  const spellAtk = roundStat(base.attack*(1+(intel+spi*.25)*.01) + state.equip.staff * 22 + gear.spell);
+  const physAtk = roundStat((base.attack+gear.attack)*(1+str*.01));
+  const spellAtk = roundStat((base.attack+gear.spell)*(1+(intel+spi*.25)*.01));
   const dragonAwakened=state.awakenedTimer>0&&heroRace(state).id==='dragon';
-  const def = roundStat((base.def*(1+vit*.01) + state.equip.robe * 10 + gear.def)*(1+(pet?.defBonus||0))*allMul)*(dragonAwakened?2:1);
+  const def = roundStat(((base.def+gear.def)*(1+vit*.01))*(1+(pet?.defBonus||0))*allMul)*(dragonAwakened?2:1);
 
   const critRate = Math.min(0.09, base.crit+agi*.0005 + (pet?.critBonus || 0) + bonuses.crit+gear.crit);
   const dodgeRate = Math.min(0.09, 0.03 + agi * 0.0005);
@@ -245,6 +246,7 @@ export function allocateStat(state, key, amount = 1) {
 }
 
 export function grantExp(state, amount) {
+  const before102={level:state.level,...(state.derived||computeDerivedStats(state))};
   const oldForm = getEvolution(state.level);
   const expBonus=Math.min(.99,Math.max(0,petBonuses(getActivePet(state)).exp+activeMountBonuses(state).exp+gearBonuses(state).xp+((state.xpBoostUntil||0)>Date.now()?.25:0)));
   state.exp += Math.max(0,Math.floor(amount*(1+expBonus)));
@@ -262,7 +264,9 @@ export function grantExp(state, amount) {
     }
   }
   if (leveled > 0) {
-    recalcVitality(state, true);
+    const after102=recalcVitality(state, true);
+    state.lastLevelGrowth102={from:before102.level,to:state.level,hp:roundStat(after102.maxHp-before102.maxHp),mp:roundStat(after102.maxMp-before102.maxMp),attack:roundStat(after102.physAtk-before102.physAtk),spell:roundStat(after102.spellAtk-before102.spellAtk)};
+    addLog(state,`Tự tăng chỉ số: HP +${state.lastLevelGrowth102.hp} · MP +${state.lastLevelGrowth102.mp} · Công +${state.lastLevelGrowth102.attack} · Phép +${state.lastLevelGrowth102.spell}`);
     addLog(state, `Thăng cấp Lv.${state.level}! Nhận +${leveled * 3} điểm Tiềm Năng; chỉ số tăng theo tỉ lệ riêng của tộc.`);
   }
   const newForm = getEvolution(state.level);

@@ -1,3 +1,4 @@
+import{mapMonsterProfile,mapBossProfile}from'./bossBalance.js';
 import{PROVINCE_QUESTS96}from'./provinceQuests96.js';
 import{heroXpCurve}from'./balance.js';
 export const STARTER_QUESTS=[
@@ -8,7 +9,7 @@ export const STARTER_QUESTS=[
  {id:'farm-fruit',name:'Hồi phục linh lực',goal:1,metric:s=>s.devilFruitUsed||0,hint:'Mở Trang bị → Hành trang, dùng một quả quỷ để hồi HP/MP.',gold:150,xp:200},
  {id:'equipment',name:'Trang bị chiến lợi phẩm',goal:1,metric:s=>Object.values(s.wornGear||{}).filter(Boolean).length,hint:'Nhặt trang bị từ quái và mặc trong Hành trang.',gold:200,xp:250}
 ];
-export function questXp94(q,level){const lv=Math.max(1,Math.min(120,Math.floor(Number(level)||1))),normal=Math.ceil(25*lv**1.65*1.5);if(q.id==='hunt'||q.kind==='hunt')return Math.max(q.xp,normal*q.goal*2);if(q.id==='boss'||q.kind==='boss')return Math.max(q.xp,normal*6*2);const share={explore:.75,'farm-harvest':.6,'farm-fruit':.5,equipment:.75}[q.id]||.5;return Math.max(q.xp,Math.ceil(heroXpCurve(lv)*share));}
+export function questXp94(q,level){const lv=Math.max(1,Math.min(120,Math.floor(Number(q.minLevel||level)||1))),normal=mapMonsterProfile({}, {fx:'flying-skull'},lv).exp;if(q.id==='hunt'||q.kind==='hunt')return Math.max(q.xp,normal*q.goal*2);if(q.id==='boss'||q.kind==='boss')return Math.max(q.xp,mapBossProfile({minLevel:lv,boss:{fx:'flying-skull'}}).exp*2);const share={explore:.75,'farm-harvest':.6,'farm-fruit':.5,equipment:.75}[q.id]||.5;return Math.max(q.xp,Math.ceil(heroXpCurve(lv)*share));}
 export function currentQuest(state){
  state.questClaims??=[];
  const all=[...STARTER_QUESTS,...PROVINCE_QUESTS96],remaining=all.filter(q=>!state.questClaims.includes(q.id));

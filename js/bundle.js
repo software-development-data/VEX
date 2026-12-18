@@ -1,731 +1,58 @@
 (() => {
-  // js/hudAssetMetrics101.js
-  var HUD_ASSET_METRICS101 = Object.freeze({ status: [2067, 726], bar: [2158, 170], level: [1200, 600] });
-  function hudAssetSizes101(width = 328) {
-    const compact = width === 260, barWidth = compact ? 176 : 228, levelWidth = compact ? 48 : 56;
-    return { height: width * 726 / 2067, barWidth, barHeight: barWidth * 170 / 2158, levelWidth, levelHeight: levelWidth * 600 / 1200 };
+  // js/hudUtilities102.js
+  function compactCurrency102(value) {
+    const n = Math.max(0, Math.floor(Number(value) || 0));
+    if (n < 1e4) return n.toLocaleString("vi-VN");
+    const units = [[1e15, "Q"], [1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]];
+    let index = units.findIndex(([v]) => n >= v);
+    if (index < 0) index = units.length - 1;
+    let [scale, suffix] = units[index], amount = n / scale;
+    if (amount >= 999.5 && index > 0) {
+      [scale, suffix] = units[index - 1];
+      amount = n / scale;
+    }
+    return amount.toLocaleString("vi-VN", { maximumFractionDigits: amount < 10 ? 2 : amount < 100 ? 1 : 0 }) + suffix;
   }
-  function installHudAssetMetrics101() {
-    const root = document.documentElement;
-    for (const [width, suffix] of [[328, ""], [260, "-compact"]]) {
-      const g = hudAssetSizes101(width);
-      for (const [key2, value] of Object.entries(g)) root.style.setProperty("--hud101-" + key2 + suffix, value + "px");
+  function updateCurrency102(id, value, label) {
+    const e = document.getElementById(id);
+    if (!e) return;
+    const short = compactCurrency102(value), full = Math.max(0, Math.floor(Number(value) || 0)).toLocaleString("vi-VN");
+    if (e.textContent !== short) e.textContent = short;
+    e.title = label + ": " + full;
+    e.parentElement.title = e.title;
+    e.parentElement.setAttribute("aria-label", e.title);
+  }
+  function installHudUtilities102() {
+    const button = document.getElementById("btn-attendance69"), parent = document.querySelector(".hud-right-col");
+    if (button && parent) {
+      button.className = "hud-attendance102";
+      button.title = "\u0110i\u1EC3m danh & nh\u1EADn th\u01B0\u1EDFng";
+      parent.append(button);
     }
   }
 
-  // js/panelLayout98.js
-  function installEquipmentLayout98(ui2, body) {
-    delete body.dataset.equipmentPane98;
-    if (ui2.activeModal !== "equipment") return;
-    const profile = body.querySelector(":scope > .equipment-layout"), bag = body.querySelector(":scope > .inventory68");
-    if (!profile || !bag) return;
-    const nav = document.createElement("nav");
-    nav.className = "equipment98-switch";
-    nav.setAttribute("aria-label", "V\xF9ng nh\xE2n v\u1EADt v\xE0 h\xE0nh trang");
-    const selected = ui2.equipmentPane98 === "profile" ? "profile" : "bag";
-    body.dataset.equipmentPane98 = selected;
-    for (const [id, label] of [["profile", "Nh\xE2n v\u1EADt"], ["bag", "H\xE0nh trang"]]) {
-      const b = document.createElement("button");
-      b.className = "btn-sm";
-      b.type = "button";
-      b.dataset.equipmentPane98 = id;
-      b.textContent = label;
-      b.setAttribute("aria-pressed", String(selected === id));
-      b.onclick = () => {
-        ui2.equipmentPane98 = id;
-        body.dataset.equipmentPane98 = id;
-        nav.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-        body.scrollTop = 0;
-      };
-      nav.append(b);
-    }
-    const top = body.querySelector(":scope > .character97-navigation");
-    if (top) top.after(nav);
-    else body.prepend(nav);
+  // js/progressionBalance102.js
+  var STAT_LIMITS102 = Object.freeze({ hp: 999999, mp: 999999, attack: 999, def: 99, crit: 0.09, potential: 99 });
+  var RACE_TARGETS102 = Object.freeze({ dragon: { hp: 12e3, mp: 1e4, attack: 420, def: 32, crit: 0.02 }, slime: { hp: 1e4, mp: 14e3, attack: 390, def: 27, crit: 0.01 }, demon: { hp: 11e3, mp: 11e3, attack: 450, def: 35, crit: 0.04 } });
+  function baseHeroStats102(level, race = "dragon") {
+    const lv = Math.max(1, Math.min(120, Math.floor(Number(level) || 1))), p = (lv - 1) / 119, t = RACE_TARGETS102[race] || RACE_TARGETS102.dragon, def0 = race === "slime" ? 0.3 : race === "demon" ? 0.7 : 1;
+    return { hp: 50 + (t.hp - 50) * p ** 1.65, mp: 50 + (t.mp - 50) * p ** 1.65, attack: 5 + (t.attack - 5) * p ** 1.35, def: def0 + (t.def - def0) * p ** 1.2, crit: t.crit };
   }
-  function installGroupedMenu98() {
-    const menu = document.querySelector(".quick-menu");
-    if (!menu || menu.dataset.grouped98) return;
-    menu.dataset.grouped98 = "true";
-    menu.setAttribute("aria-label", "Ch\u1EE9c n\u0103ng game");
-    const dismiss = document.createElement("button");
-    dismiss.type = "button";
-    dismiss.className = "menu98-dismiss";
-    dismiss.setAttribute("aria-label", "\u0110\xF3ng menu");
-    const close = () => {
-      document.querySelector(".hud-right-col")?.classList.remove("menu-open");
-      document.getElementById("btn-menu-tray")?.setAttribute("aria-expanded", "false");
-    };
-    dismiss.onclick = close;
-    menu.before(dismiss);
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") close();
-    });
-    const groups = [["Nh\xE2n v\u1EADt & \u0111\u1ED3ng h\xE0nh", ["btn-open-inventory", "btn-open-skill-loadout", "btn-open-disciple", "btn-open-pets", "btn-open-jewels", "btn-open-mount-hud"]], ["Th\u1EBF gi\u1EDBi & ho\u1EA1t \u0111\u1ED9ng", ["btn-open-map", "btn-open-farm", "btn-open-vex-world", "btn-community", "btn-rank69", "btn-attendance69"]], ["Ch\u1EBF t\u1EA1o & c\u1EEDa h\xE0ng", ["btn-open-forge", "btn-item-shop", "btn-open-market", "btn-open-disciple-shop"]], ["H\u1EC7 th\u1ED1ng", ["btn-open-settings90", "btn-reset-save"]]];
-    const assigned = /* @__PURE__ */ new Set();
-    for (const [label, ids] of groups) {
-      const section = document.createElement("section");
-      section.className = "menu98-group";
-      const heading = document.createElement("h4");
-      heading.textContent = label;
-      section.append(heading);
-      const grid = document.createElement("div");
-      grid.className = "menu98-grid";
-      for (const id of ids) {
-        const b = menu.querySelector("#" + id);
-        if (!b) continue;
-        grid.append(b);
-        assigned.add(b);
-      }
-      section.append(grid);
-      if (grid.children.length) menu.append(section);
-    }
-    const rest2 = [...menu.querySelectorAll(":scope > button")].filter((b) => !assigned.has(b) && !["btn-open-stats", "btn-titles"].includes(b.id));
-    if (rest2.length) {
-      const section = document.createElement("section");
-      section.className = "menu98-group";
-      const title = document.createElement("h4");
-      title.textContent = "Ti\u1EC7n \xEDch kh\xE1c";
-      const grid = document.createElement("div");
-      grid.className = "menu98-grid";
-      rest2.forEach((b) => grid.append(b));
-      section.append(title, grid);
-      menu.append(section);
-    }
+  function gearLevelPower102(level) {
+    return 1 + 98 * (Math.max(0, Math.min(119, (Number(level) || 1) - 1)) / 119) ** 1.35;
+  }
+  function mitigatedDamage102(raw, def = 0) {
+    return Math.max(1, Math.floor(Math.max(0, raw) * 100 / (100 + Math.max(0, Math.min(99, Number(def) || 0)))));
   }
 
-  // js/equipmentSystem.js
-  var GEAR_RARITIES = ["Tr\u1EAFng", "L\u1EE5c", "Lam", "T\xEDm", "Cam", "\u0110\u1ECF"];
-  var GEAR_COLORS = ["#eee7da", "#86cf7b", "#80bfff", "#c59bff", "#ffbe65", "#ff7974"];
-  var GEAR_SLOTS = ["staff", "robe", "hat", "ring"];
-  var slotNames = { staff: "Gi\xE1p tay", robe: "\xC1o cho\xE0ng", hat: "B\u0103ng tr\xE1n", ring: "Nh\u1EABn" };
-  function normalizeGear(g) {
-    g.rarity = Math.max(0, Math.min(5, Math.floor(g.rarity ?? (g.quality || 1) - 1)));
-    g.enhance = Math.max(0, Math.min(9, Math.floor(g.enhance || 0)));
-    g.level = Math.max(1, Math.min(120, Number(g.level) || 1));
-    g.amount = Math.max(1, Number(g.amount) || 1);
-    return g;
-  }
-  function gearName(g) {
-    normalizeGear(g);
-    return `${GEAR_RARITIES[g.rarity]} \xB7 ${slotNames[g.slot] || "Trang b\u1ECB"} Lv.${g.level} +${g.enhance}`;
-  }
-  function ensureEquipment(s) {
-    s.inventory ??= { stones: 0 };
-    s.equip ??= { staff: 0, robe: 0, hat: 0, ring: 0 };
-    s.gearBag ??= [];
-    s.wornGear ??= {};
-    s.inventory.stoneTiers ??= {};
-    if (s.equipmentVersion !== 62) {
-      for (const slot of GEAR_SLOTS) {
-        const old = s.equip[slot] || 0;
-        s.equip[slot] = Math.min(9, old);
-        if (old > 9) s.inventory.stones += (old - 9) * 3;
-      }
-      s.equipmentVersion = 62;
-    }
-    for (const slot of GEAR_SLOTS) s.equip[slot] = Math.max(0, Math.min(9, s.equip[slot] || 0));
-    for (const g of [...s.gearBag, ...Object.values(s.wornGear)].filter(Boolean)) normalizeGear(g);
-    return s;
-  }
-  function gearStats(g) {
-    normalizeGear(g);
-    const f = 1 + g.enhance * 0.18, a = g.amount * f, r = 1 + g.rarity * 0.1;
-    return { attack: a * (g.slot === "staff" ? 1 : 0.12), spell: a * (g.slot === "staff" ? 1 : 0.1), hp: a * (g.slot === "hat" ? 8 : 2), mp: a * (g.slot === "ring" ? 8 : 2), def: a * (g.slot === "robe" ? 0.5 : 0.08), crit: Math.min(0.02, (g.rarity + 1) * 25e-5 * f), xp: g.slot === "ring" ? Math.min(0.15, g.amount * 2e-3) : 0 };
-  }
-  function allGear(s) {
-    ensureEquipment(s);
-    return [...s.gearBag, ...Object.values(s.wornGear)].filter(Boolean);
-  }
-  function gearScore(g) {
-    const b = gearStats(g);
-    return b.attack * 10 + b.spell * 6 + b.hp * 0.1 + b.mp * 0.08 + b.def * 4 + b.crit * 200;
-  }
-  function equipBestGear(s) {
-    ensureEquipment(s);
-    let count = 0;
-    for (const slot of GEAR_SLOTS) {
-      const current = s.wornGear[slot], best = s.gearBag.filter((g) => g.slot === slot).sort((a, b) => gearScore(b) - gearScore(a))[0];
-      if (best && (!current || gearScore(best) > gearScore(current))) {
-        s.gearBag = s.gearBag.filter((g) => g.uid !== best.uid);
-        if (current) s.gearBag.push(current);
-        s.wornGear[slot] = best;
-        count++;
-      }
-    }
-    return count;
-  }
-  function stoneCount(s, tier) {
-    ensureEquipment(s);
-    return tier === 1 ? s.inventory.stones || 0 : s.inventory.stoneTiers[tier] || 0;
-  }
-  function enhanceChance(level, tier = 1) {
-    return Math.min(0.98, [1, 0.95, 0.9, 0.82, 0.72, 0.6, 0.48, 0.36, 0.25][Math.max(0, Math.min(8, level))] + (Math.max(1, Math.min(9, tier)) - 1) * 0.06);
-  }
-  function enhancementQuote(s, id, tier = 1) {
-    ensureEquipment(s);
-    const base = id.startsWith("base:"), g = base ? null : allGear(s).find((g2) => g2.uid === id), slot = id.slice(5), level = base ? s.equip[slot] : g?.enhance;
-    if (!Number.isInteger(tier) || tier < 1 || tier > 9 || base && !GEAR_SLOTS.includes(slot) || level == null) return null;
-    return { g, base, slot, level, stones: 1 + Math.floor(level / 3), gold: Math.ceil((100 + level * 100) * (1 + (g?.rarity || 0) * 0.25)), chance: level >= 9 ? 0 : enhanceChance(level, tier) };
-  }
-  function enhanceGear(s, id, tier = 1, rng = Math.random) {
-    const q = enhancementQuote(s, id, tier);
-    if (!q || q.level >= 9) return { ok: false, message: "Trang b\u1ECB kh\xF4ng h\u1EE3p l\u1EC7 ho\u1EB7c \u0111\xE3 +9." };
-    if (stoneCount(s, tier) < q.stones || s.gold < q.gold) return { ok: false, message: "Kh\xF4ng \u0111\u1EE7 \u0111\xE1 ho\u1EB7c v\xE0ng." };
-    if (tier === 1) s.inventory.stones -= q.stones;
-    else s.inventory.stoneTiers[tier] -= q.stones;
-    s.gold -= q.gold;
-    const success = rng() < q.chance, next = success ? q.level + 1 : q.level >= 4 ? q.level - 1 : q.level;
-    if (q.base) s.equip[q.slot] = next;
-    else {
-      q.g.enhance = next;
-      q.g.name = gearName(q.g);
-    }
-    return { ok: true, success, level: next, message: success ? "C\u01B0\u1EDDng h\xF3a th\xE0nh c\xF4ng +" + next : next < q.level ? "Th\u1EA5t b\u1EA1i, gi\u1EA3m v\u1EC1 +" + next : "Th\u1EA5t b\u1EA1i, gi\u1EEF +" + next };
-  }
-  function quickEnhance(s, id, tier = 1, rng = Math.random, limit = 20) {
-    let attempts = 0, result;
-    while (attempts < Math.min(20, limit)) {
-      result = enhanceGear(s, id, tier, rng);
-      if (!result.ok) break;
-      attempts++;
-      if (result.level === 9) break;
-    }
-    return { attempts, level: enhancementQuote(s, id, tier)?.level, message: attempts ? `\u0110\xE3 c\u01B0\u1EDDng h\xF3a ${attempts} l\u01B0\u1EE3t \xB7 +${enhancementQuote(s, id, tier)?.level}` : result?.message };
-  }
-  function fuseGear(s, mainUid, materialUids, rng = Math.random) {
-    ensureEquipment(s);
-    const main = allGear(s).find((g) => g.uid === mainUid), mats = materialUids.map((id) => s.gearBag.find((g) => g.uid === id));
-    if (!main || main.rarity === 5 || materialUids.length !== 2 || (/* @__PURE__ */ new Set([mainUid, ...materialUids])).size !== 3 || mats.some((g) => !g || g.slot !== main.slot || g.rarity !== main.rarity || g.enhance > 0)) return { ok: false, message: "Ch\u1ECDn \u0111\u1ED3 ch\xEDnh v\xE0 2 nguy\xEAn li\u1EC7u c\xF9ng lo\u1EA1i/m\xE0u, ch\u01B0a c\u01B0\u1EDDng h\xF3a. \u0110\u1ED3 \u0111\xE3 c\u01B0\u1EDDng h\xF3a \u0111\u01B0\u1EE3c b\u1EA3o v\u1EC7." };
-    s.gearBag = s.gearBag.filter((g) => !materialUids.includes(g.uid));
-    const success = rng() < [0.85, 0.75, 0.65, 0.55, 0.4][main.rarity];
-    if (success) {
-      main.rarity++;
-      main.quality = main.rarity + 1;
-      main.level = Math.max(main.level, ...mats.map((g) => g.level));
-      main.amount = Math.max(main.amount, ...mats.map((g) => g.amount)) * 1.3;
-      main.name = gearName(main);
-    }
-    return { ok: true, success, main, message: success ? "Dung h\u1EE3p th\xE0nh c\xF4ng: " + gearName(main) : "Dung h\u1EE3p th\u1EA5t b\u1EA1i: gi\u1EEF \u0111\u1ED3 ch\xEDnh v\xE0 c\u1EA5p c\u01B0\u1EDDng h\xF3a; m\u1EA5t 2 nguy\xEAn li\u1EC7u." };
-  }
-  function quickFuseGear(s, rng = Math.random) {
-    for (const main of allGear(s).sort((a, b) => a.rarity - b.rarity || b.enhance - a.enhance)) {
-      if (main.rarity >= 5) continue;
-      const mats = s.gearBag.filter((g) => g.uid !== main.uid && g.rarity === main.rarity && g.slot === main.slot && g.enhance === 0).slice(0, 2);
-      if (mats.length === 2) return fuseGear(s, main.uid, mats.map((g) => g.uid), rng);
-    }
-    return { ok: false, message: "Ch\u01B0a c\xF3 \u0111\u1EE7 3 m\xF3n c\xF9ng lo\u1EA1i/m\xE0u; kh\xF4ng d\xF9ng \u0111\u1ED3 \u0111\xE3 c\u01B0\u1EDDng h\xF3a l\xE0m nguy\xEAn li\u1EC7u." };
-  }
-  function mergeStones(s, tier) {
-    if (!Number.isInteger(tier) || tier < 1 || tier >= 9 || stoneCount(s, tier) < 3) return false;
-    if (tier === 1) s.inventory.stones -= 3;
-    else s.inventory.stoneTiers[tier] -= 3;
-    s.inventory.stoneTiers[tier + 1] = (s.inventory.stoneTiers[tier + 1] || 0) + 1;
-    return true;
-  }
-
-  // js/lootEconomy.js
-  var DROP_RATES = { gold: 0.35, bossGold: 0.7, stone: 0.025, bossStone: 0.3, diamond: 5e-4, bossDiamond: 1e-3, gear: 4e-3, bossGear: 0.02, xpScroll: 3e-3, bossXpScroll: 0.012, jewel: 0.01 };
-  function rollGear(province = {}, rng = Math.random) {
-    const slots = ["staff", "robe", "hat", "ring"], slot = slots[Math.min(3, Math.floor(rng() * 4))], level = Math.max(1, province.minLevel || 1), r = rng(), quality = r < 5e-4 ? 6 : r < 3e-3 ? 5 : r < 0.015 ? 4 : r < 0.06 ? 3 : r < 0.25 ? 2 : 1;
-    return { slot, level, quality, rarity: quality - 1, enhance: 0, name: { staff: "Gi\xE1p tay", robe: "\xC1o cho\xE0ng", hat: "B\u0103ng tr\xE1n", ring: "Nh\u1EABn" }[slot] + ` Lv.${level} +${quality}`, amount: Math.ceil((2 + level * 0.4) * quality) };
-  }
-  function gearBonuses(s) {
-    ensureEquipment(s);
-    const b = { attack: 0, spell: 0, def: 0, hp: 0, mp: 0, crit: 0, xp: 0 };
-    for (const g of Object.values(s.wornGear)) {
-      if (!g) continue;
-      const stats = gearStats(g);
-      for (const k of Object.keys(b)) b[k] += stats[k] || 0;
-    }
-    return b;
-  }
-  function equipHeroGear(s, uid) {
-    s.gearBag ??= [];
-    s.wornGear ??= {};
-    const i = s.gearBag.findIndex((g2) => g2.uid === uid);
-    if (i < 0) return false;
-    const g = s.gearBag.splice(i, 1)[0];
-    if (s.wornGear[g.slot]) s.gearBag.push(s.wornGear[g.slot]);
-    s.wornGear[g.slot] = g;
-    return true;
-  }
-  function unequipHeroGear(s, slot) {
-    s.gearBag ??= [];
-    s.wornGear ??= {};
-    if (!s.wornGear[slot]) return false;
-    s.gearBag.push(s.wornGear[slot]);
-    delete s.wornGear[slot];
-    return true;
-  }
-  function consumeXpScroll(s, now = Date.now()) {
-    if (!(s.inventory.xpScrolls > 0) || s.hp <= 0) return false;
-    s.inventory.xpScrolls--;
-    s.xpBoostUntil = Math.max(now, s.xpBoostUntil || 0) + 15 * 6e4;
-    return true;
-  }
-
-  // js/companionEquipment.js
-  var COMPANION_GEAR = Object.freeze({
-    hat: { id: "hat", name: "B\u0103ng tr\xE1n h\u1ED9 v\u1EC7", slot: "hat", stat: "SPI", amount: 3 },
-    robe: { id: "robe", name: "\xC1o cho\xE0ng h\u1ED9 v\u1EC7", slot: "robe", stat: "VIT", amount: 5 },
-    staff: { id: "staff", name: "Gi\xE1p tay chi\u1EBFn \u0111\u1EA5u", slot: "staff", stat: "STR", amount: 5 },
-    ring: { id: "ring", name: "Nh\u1EABn linh l\u1EF1c", slot: "ring", stat: "INT", amount: 5 }
-  });
-  function ensureCompanionEquipment(d) {
-    d.equipment ??= { hat: null, robe: null, staff: null, ring: null };
-    d.bag ??= [];
-    if (d.unlocked && !d.gearInitialized) {
-      for (const item of Object.values(COMPANION_GEAR)) d.bag.push({ uid: (d.characterId || "companion") + "-" + item.id, itemId: item.id });
-      d.gearInitialized = true;
-    }
-    return d;
-  }
-  function companionGearStats(d) {
-    ensureCompanionEquipment(d);
-    const stats = { STR: 0, AGI: 0, VIT: 0, INT: 0, SPI: 0 };
-    for (const item of Object.values(d.equipment)) {
-      const spec = COMPANION_GEAR[item?.itemId];
-      if (spec) stats[spec.stat] += spec.amount;
-    }
-    return stats;
-  }
-  function equipCompanionItem(d, uid) {
-    ensureCompanionEquipment(d);
-    if (!d.unlocked) return false;
-    const i = d.bag.findIndex((item2) => item2.uid === uid), item = d.bag[i], spec = COMPANION_GEAR[item?.itemId];
-    if (!spec) return false;
-    d.bag.splice(i, 1);
-    if (d.equipment[spec.slot]) d.bag.push(d.equipment[spec.slot]);
-    d.equipment[spec.slot] = item;
-    return true;
-  }
-  function unequipCompanionItem(d, slot) {
-    ensureCompanionEquipment(d);
-    if (!d.unlocked || !d.equipment[slot]) return false;
-    d.bag.push(d.equipment[slot]);
-    d.equipment[slot] = null;
-    return true;
-  }
-
-  // js/heroProgression.js
-  var RACE_GROWTH = { dragon: { hp: 0.07, mp: 0.05, attack: 0.13, def: 0.08, crit: 0.02 }, slime: { hp: 0.05, mp: 0.08, attack: 0.1, def: 0.05, crit: 0.01 }, demon: { hp: 0.06, mp: 0.06, attack: 0.12, def: 0.07, crit: 0.04 } };
-  function migrateHeroPotential(s) {
-    if (s.potentialVersion === 62) return;
-    s.statPoints ??= 0;
-    if (s.potentialVersion === 55) {
-      for (const key2 of ["STR", "AGI", "VIT", "INT", "SPI"]) {
-        const old = Math.max(0, s.stats[key2] || 0);
-        s.stats[key2] = Math.min(99, old);
-        s.statPoints += old - s.stats[key2];
-      }
-    } else {
-      s.stats = { STR: 0, AGI: 0, VIT: 0, INT: 0, SPI: 0 };
-      s.statPoints = Math.max(0, (s.level - 1) * 3);
-    }
-    s.potentialVersion = 62;
-  }
-  function racialBase(s) {
-    const r = RACE_GROWTH[s.heroRace] || RACE_GROWTH.dragon, n = Math.max(0, s.level - 1);
-    return { hp: 50 * (1 + r.hp) ** n, mp: 50 * (1 + r.mp) ** n, attack: (1 + r.attack) ** n, def: (s.heroRace === "slime" ? 0.3 : s.heroRace === "demon" ? 0.7 : 1) * (1 + r.def) ** n, crit: r.crit };
-  }
-
-  // js/petProgression.js
-  var petXpForNext = (level) => Math.ceil(6e3 * Math.pow(level, 3));
-  var REWARDS = ["exp", "hp", "mp", "damage", "crit", "gold"];
-  function ensurePet(p) {
-    if (p.id === "meo_den" && p.name === "M\xE8o \u0110en Ti\xEAn Tri") p.name = "\u0110\u1ED1m L\u1EEDa Ti\xEAn Tri";
-    if (p.id === "linh_cau" && p.name === "Linh C\u1EA9u Canh Tr\u01B0\u1EDDn") p.name = "H\u1ED9 V\u1EC7 T\xED Hon";
-    p.level = Math.max(1, Math.min(9, Math.floor(p.level || 1)));
-    p.exp = Math.max(0, Number(p.exp) || 0);
-    p.bonusRolls ??= [];
-    return p;
-  }
-  function petPickupRadius(p) {
-    return p ? 80 + (ensurePet(p).level - 1) * 22 : 0;
-  }
-  function grantPetXP(p, amount, rng = Math.random) {
-    if (!p) return 0;
-    ensurePet(p);
-    if (p.level === 9) {
-      p.exp = 0;
-      return 0;
-    }
-    p.exp += Math.max(0, Math.floor(amount));
-    let levels = 0;
-    while (p.level < 9 && p.exp >= petXpForNext(p.level)) {
-      p.exp -= petXpForNext(p.level);
-      p.level++;
-      levels++;
-      p.bonusRolls.push({ level: p.level, stat: REWARDS[Math.min(5, Math.floor(rng() * 6))], value: 0.02 });
-    }
-    if (p.level === 9) p.exp = 0;
-    return levels;
-  }
-  function petBonuses(p) {
-    const b = { exp: 0, hp: 0, mp: 0, damage: 0, crit: 0, gold: 0 };
-    if (p) {
-      for (const r of ensurePet(p).bonusRolls) if (r.stat in b) b[r.stat] += r.value;
-    }
-    return b;
-  }
-  function magnetLoot(dt, state2, world2, player2, companions, collect) {
-    const pet = state2.pets?.find((p) => p.uid === state2.activePetUid);
-    const radius = petPickupRadius(pet);
-    for (const drop of [...world2.drops]) {
-      const closePet = pet && Math.hypot(drop.x - player2.x, drop.y - player2.y) < radius;
-      const closeDisc = companions.some((a) => a.enabled && Math.hypot(drop.x - a.x, drop.y - a.y) < 145);
-      if (closePet || closeDisc) drop.magnetized = true;
-      if (!drop.magnetized) continue;
-      const dx = player2.x - drop.x, dy = player2.y - 12 - drop.y, d = Math.hypot(dx, dy), step = Math.min(d, dt * (260 + d * 3));
-      if (d < 15) {
-        collect(drop);
-        continue;
-      }
-      drop.x += dx / d * step;
-      drop.y += dy / d * step;
-      drop.vx = 0;
-      drop.vy = 0;
-    }
-  }
-
-  // js/farmSystems.js
-  var TREE_HARVEST_REQUIREMENTS = [99, 999, 999, 9999, 99999, 999999, 9999999, 99999999];
-  var BLUEPRINT_PRICES = { 2: 1e3, 3: 1e4, 4: 1e5, 5: 1e6, 6: 1e7, 7: 1e8, 8: 1e9, 9: 1e10 };
-  function ensureFarmSystems(s, now = Date.now()) {
-    s.farm ??= {};
-    const f = s.farm;
-    if (s.market?.listings) s.market.listings = s.market.listings.filter((i) => i.isPlayer || i.type !== "petEgg");
-    f.pasturePetUids = [...new Set(f.pasturePetUids || [])].filter((id) => s.pets.some((p) => p.uid === id)).slice(0, 2);
-    f.chest ??= { stacks: {}, gear: [], gold: 0 };
-    f.chest.stacks ??= {};
-    f.chest.gear ??= [];
-    f.chest.gold ??= 0;
-    f.devilTree ??= { level: 1, unlockedLevel: 1, harvestXP: 0, totalHarvests: 0, readyAt: now + 3e4 };
-    f.pastureTickAt ??= now;
-    s.inventory.devilFruit ??= {};
-    s.inventory.xpScrolls ??= 0;
-    s.gearBag ??= [];
-    s.wornGear ??= {};
-    if (f.pasturePetUids.includes(s.activePetUid)) s.activePetUid = null;
-    return f;
-  }
-  function advanceTree(t) {
-    while (t.level < 9 && t.level < t.unlockedLevel && t.harvestXP >= TREE_HARVEST_REQUIREMENTS[t.level - 1]) {
-      t.harvestXP -= TREE_HARVEST_REQUIREMENTS[t.level - 1];
-      t.level++;
-    }
-    if (t.level === 9) t.harvestXP = 0;
-  }
-  function harvestDevilTree(s, now = Date.now()) {
-    const t = ensureFarmSystems(s, now).devilTree;
-    if (s.provinceId !== "trangtrai" || now < t.readyAt) return false;
-    const level = t.level;
-    s.inventory.devilFruit[level] = (s.inventory.devilFruit[level] || 0) + level;
-    t.harvestXP++;
-    t.totalHarvests++;
-    t.readyAt = now + 3e4;
-    advanceTree(t);
-    return { fruitLevel: level, fruitCount: level, treeLevel: t.level };
-  }
-  function buyTreeBlueprint(s, requestedLevel = null) {
-    const t = ensureFarmSystems(s).devilTree, next = t.unlockedLevel + 1, cost = BLUEPRINT_PRICES[next];
-    if (requestedLevel !== null && requestedLevel !== next || !cost || s.gold < cost) return false;
-    s.gold -= cost;
-    t.unlockedLevel = next;
-    advanceTree(t);
-    return true;
-  }
-  function setPasturePet(s, uid) {
-    const f = ensureFarmSystems(s);
-    tickPasture(s);
-    if (s.provinceId !== "trangtrai" || !s.pets.some((p) => p.uid === uid)) return false;
-    const i = f.pasturePetUids.indexOf(uid);
-    if (i >= 0) {
-      f.pasturePetUids.splice(i, 1);
-      return true;
-    }
-    if (f.pasturePetUids.length >= 2) return false;
-    f.pasturePetUids.push(uid);
-    if (s.activePetUid === uid) s.activePetUid = null;
-    return true;
-  }
-  function tickPasture(s, now = Date.now()) {
-    const f = ensureFarmSystems(s, now), seconds = Math.max(0, Math.min(8 * 3600, (now - f.pastureTickAt) / 1e3));
-    if (now < f.pastureTickAt) return;
-    f.pastureTickAt = now;
-    for (const uid of f.pasturePetUids) {
-      const pet = s.pets.find((p) => p.uid === uid);
-      pet.farmXPBuffer = (pet.farmXPBuffer || 0) + seconds * 0.1;
-      const xp = Math.floor(pet.farmXPBuffer);
-      pet.farmXPBuffer -= xp;
-      if (xp) grantPetXP(pet, xp);
-    }
-  }
-  function pastureGuardChance(s) {
-    const f = ensureFarmSystems(s);
-    return Math.min(0.95, f.pasturePetUids.reduce((n, id) => {
-      const p = s.pets.find((p2) => p2.uid === id);
-      return n + 0.2 + ((p.level || 1) - 1) * 0.025 + (p.farmGuard ? 0.15 : 0);
-    }, 0));
-  }
-  function moveChestStack(s, key2, toChest, amount = 1) {
-    const f = ensureFarmSystems(s);
-    if (s.provinceId !== "trangtrai" || !Number.isSafeInteger(amount) || amount <= 0) return false;
-    const parts = key2.split(".");
-    if (["__proto__", "constructor", "prototype"].includes(parts.at(-1))) return false;
-    if (!(["stones", "potionsHp", "potionsMp", "xpScrolls"].includes(key2) || parts.length === 2 && ["herbs", "seeds", "devilFruit", "stoneTiers"].includes(parts[0]))) return false;
-    const bag = parts.length === 2 ? s.inventory[parts[0]] ??= {} : s.inventory, k = parts.at(-1), from = toChest ? bag : f.chest.stacks, to = toChest ? f.chest.stacks : bag, sourceKey = toChest ? k : key2, targetKey = toChest ? key2 : k;
-    if ((from[sourceKey] || 0) < amount) return false;
-    from[sourceKey] -= amount;
-    to[targetKey] = (to[targetKey] || 0) + amount;
-    return true;
-  }
-  function moveChestGold(s, toChest, amount) {
-    const f = ensureFarmSystems(s);
-    if (s.provinceId !== "trangtrai" || !Number.isSafeInteger(amount) || amount <= 0) return false;
-    const from = toChest ? s : f.chest, to = toChest ? f.chest : s;
-    if (from.gold < amount) return false;
-    from.gold -= amount;
-    to.gold += amount;
-    return true;
-  }
-  function moveChestGear(s, uid, toChest) {
-    const f = ensureFarmSystems(s);
-    if (s.provinceId !== "trangtrai") return false;
-    const from = toChest ? s.gearBag : f.chest.gear, to = toChest ? f.chest.gear : s.gearBag, i = from.findIndex((g) => g.uid === uid);
-    if (i < 0) return false;
-    to.push(from.splice(i, 1)[0]);
-    return true;
-  }
-  function upgradeDevilTree(s) {
-    const t = ensureFarmSystems(s).devilTree;
-    if (s.provinceId !== "trangtrai" || t.level >= 9 || t.harvestXP < TREE_HARVEST_REQUIREMENTS[t.level - 1]) return false;
-    const before = t.level;
-    if (t.level >= t.unlockedLevel) {
-      if (!buyTreeBlueprint(s, t.unlockedLevel + 1)) return false;
-    } else advanceTree(t);
-    return t.level > before;
-  }
-
-  // js/heroRaces.js
-  var HERO_RACES = Object.freeze({
-    dragon: { id: "dragon", name: "T\u1ED9c R\u1ED3ng", title: "Long du\u1EC7", description: "Chi\u1EBFn binh t\xF3c v\xE0ng \xB7 th\u1EE9c t\u1EC9nh th\xE0nh r\u1ED3ng.", form: "dragon", awakening: "H\xF3a R\u1ED3ng", portrait: "portrait.png" },
-    slime: { id: "slime", name: "T\u1ED9c Slime", title: "Linh d\u1ECBch", description: "D\xE1ng ng\u01B0\u1EDDi xanh ng\u1ECDc \xB7 th\u1EE9c t\u1EC9nh th\xE0nh slime.", form: "slime-awakened", awakening: "Ch\xE2n Th\u1EC3 Slime", portrait: "hero-slime-portrait.png" },
-    demon: { id: "demon", name: "T\u1ED9c \xC1c Qu\u1EF7", title: "Ma du\u1EC7", description: "Gi\xE1p tay v\xE0 s\u1EEBng \u0111en \xB7 th\u1EE9c t\u1EC9nh ma l\u1EF1c.", form: "demon-awakened", awakening: "Th\u1EE9c T\u1EC9nh \xC1c Qu\u1EF7", portrait: "hero-demon-portrait.png" }
-  });
-  function heroRace(value) {
-    return HERO_RACES[typeof value === "string" ? value : value?.heroRace] || HERO_RACES.dragon;
-  }
-
-  // js/data/items.js
-  var ACADEMIES = {
-    hoa: {
-      id: "hoa",
-      name: "H\u1ECFa Ph\xF9 L\u1EE5c",
-      desc: "Tinh th\xF4ng h\u1ECFa thu\u1EADt & b\xF9a n\u1ED5, s\xE1t th\u01B0\u01A1ng ph\xE9p b\xF9ng n\u1ED5 m\u1EA1nh m\u1EBD.",
-      bonus: { INT: 4, STR: 2 },
-      palette: {
-        robe: ["#ffb088", "#e63b2e", "#9e1c20", "#540c14"],
-        trim: ["#fff0a6", "#f0b424", "#a86c10", "#593408"],
-        hair: ["#3a221c", "#261412", "#14090a", "#090406"],
-        hat: ["#c42b2b", "#8a1820", "#4d0b14", "#29050a"],
-        crystal: ["#ffffff", "#ffd866", "#ff6a2b", "#c41e1e"]
-      }
-    },
-    thuy: {
-      id: "thuy",
-      name: "Th\u1EE7y \u1EA4n S\u01B0",
-      desc: "Kh\u1ED1ng ch\u1EBF b\u0103ng th\u1EE7y & h\u1ED3i ph\u1EE5c linh l\u1EF1c, b\u1EC1n b\u1EC9 giao tranh d\xE0i h\u01A1i.",
-      bonus: { SPI: 4, VIT: 2 },
-      palette: {
-        robe: ["#9ce8ff", "#2e8ce6", "#18509e", "#0b2654"],
-        trim: ["#ffffff", "#a8dcff", "#5c92c4", "#2e5278"],
-        hair: ["#283b66", "#1a2647", "#10162b", "#080b17"],
-        hat: ["#256bc4", "#174285", "#0c2452", "#06122b"],
-        crystal: ["#ffffff", "#b4f4ff", "#38b6ff", "#1560bd"]
-      }
-    },
-    loi: {
-      id: "loi",
-      name: "L\xF4i Ph\xE1p Gi\u1EA3",
-      desc: "T\u1ED1c \u0111\u1ED9 thi tri\u1EC3n & ch\xED m\u1EA1ng c\u1EF1c cao, tri\u1EC7u h\u1ED3i thi\xEAn l\xF4i li\xEAn ho\xE0n.",
-      bonus: { AGI: 4, INT: 2 },
-      palette: {
-        robe: ["#e4a8ff", "#9b42e6", "#5c1e9e", "#2d0b54"],
-        trim: ["#fff8b8", "#ffd447", "#b58112", "#5e3e08"],
-        hair: ["#dad4eb", "#a49bc2", "#6c638c", "#3b3552"],
-        hat: ["#7430b8", "#4c1a82", "#2b0c52", "#150529"],
-        crystal: ["#ffffff", "#f5b8ff", "#b84aff", "#6818b8"]
-      }
-    }
-  };
-  var HERBS = {
-    huyet_nguyet: {
-      id: "huyet_nguyet",
-      name: "Linh Th\u1EA3o Huy\u1EBFt Nguy\u1EC7t",
-      seedCost: 250,
-      growSec: 36,
-      sellGold: 1150,
-      sellDiamond: 2,
-      hpRestore: 600,
-      color: ["#ff4d6d", "#c9184a", "#800f2f"],
-      desc: "Th\u1EA3o d\u01B0\u1EE3c \xE1nh tr\u0103ng \u0111\u1ECF, b\xE1n gi\xE1 cao ho\u1EB7c luy\u1EC7n \u0111an t\u0103ng c\xF4ng k\xEDch."
-    },
-    nam_tim: {
-      id: "nam_tim",
-      name: "N\u1EA5m T\xEDm C\u1ED5 Ng\u1EEF",
-      seedCost: 420,
-      growSec: 52,
-      sellGold: 1950,
-      sellDiamond: 4,
-      mpRestore: 450,
-      color: ["#e0aaff", "#9d4edd", "#5a189a"],
-      desc: "H\u1EA5p th\u1EE5 linh kh\xED c\u1ED5 ng\u1EEF, h\u1ED3i ph\u1EE5c MP d\u1ED3i d\xE0o v\xE0 r\u1EA5t \u0111\u01B0\u1EE3c s\u0103n \u0111\xF3n \u1EDF Ch\u1EE3."
-    },
-    hoa_bang: {
-      id: "hoa_bang",
-      name: "Hoa B\u0103ng Tinh Th\u1EC3",
-      seedCost: 680,
-      growSec: 72,
-      sellGold: 3200,
-      sellDiamond: 7,
-      expBonus: 180,
-      color: ["#caf0f8", "#48cae4", "#0077b6"],
-      desc: "B\xF4ng hoa k\u1EBFt tinh t\u1EEB s\u01B0\u01A1ng l\u1EA1nh v\xF9ng cao, d\xF9ng ch\u1EBF b\xF9a & b\xE1n sinh l\u1EDDi l\u1EDBn."
-    }
-  };
-  var FARM_STEP_NAMES = [
-    "0. \u0110\u1EA5t Hoang",
-    "1. \u0110\xE3 X\u1EDBi \u0110\u1EA5t Ph\xE9p",
-    "2. \u0110\xE3 Gieo H\u1EA1t",
-    "3. \u0110ang T\u01B0\u1EDBi & B\xF3n Ph\xE2n",
-    "4. Ph\xE1t Sinh S\xE2u B\u1ECD / B\u1ECD L\u1EEDa!",
-    "5. \u0110ang Sinh Tr\u01B0\u1EDFng S\u1EA1ch S\xE2u",
-    "6. Ch\xEDn M\u1ECDng \u2014 S\u1EB5n S\xE0ng Thu Ho\u1EA1ch!",
-    "7. H\xE9o \xDAa (Qu\xE1 H\u1EA1n 24h)"
-  ];
-  var PETS_CATALOG = [
-    // Tier A
-    { id: "meo_den", name: "\u0110\u1ED1m L\u1EEDa Ti\xEAn Tri", tier: "A", fx: "wisp", color: "#a855f7", goldBonus: 0.15, mpRegen: 4, atkPct: 0.18, desc: "+15% V\xE0ng r\u01A1i & h\u1ED3i MP." },
-    { id: "coc_vang", name: "C\xF3c V\xE0ng Ng\u1EADm Ti\u1EC1n", tier: "A", fx: "slime", color: "#facc15", defBonus: 0.18, goldBonus: 0.2, atkPct: 0.15, desc: "+18% Ph\xF2ng Th\u1EE7 & +20% V\xE0ng." },
-    { id: "doi_tinh", name: "D\u01A1i Tinh Th\u1EC3", tier: "A", fx: "bat", color: "#38bdf8", critBonus: 0.08, atkPct: 0.22, desc: "+8% Ch\xED M\u1EA1ng & h\u1ED7 tr\u1EE3 \u0111\xE1nh t\u1EA7m xa." },
-    { id: "linh_cau", name: "H\u1ED9 V\u1EC7 T\xED Hon", tier: "A", fx: "ghost", color: "#fb923c", farmGuard: true, atkPct: 0.24, desc: "Canh gi\u1EEF V\u01B0\u1EDDn Linh Th\u1EA3o & \u0111\u1EA5m h\u1ED7 tr\u1EE3." },
-    // Tier S
-    { id: "tieu_long", name: "Ti\u1EC3u Long Tinh Th\u1EC3", tier: "S", fx: "wisp", color: "#22d3ee", critBonus: 0.15, atkBonus: 0.22, atkPct: 0.42, desc: "Phun c\u1EA7u n\u0103ng l\u01B0\u1EE3ng, +15% Ch\xED M\u1EA1ng, +22% S\xE1t Th\u01B0\u01A1ng." },
-    { id: "ho_ly_tinh", name: "H\u1ED3 Ly Ch\xEDn \u0110u\xF4i", tier: "S", fx: "ghost", color: "#f472b6", mpRegen: 12, spellBonus: 0.25, atkPct: 0.45, desc: "+25% S\xE1t Th\u01B0\u01A1ng Ph\xE9p & h\u1ED3i MP li\xEAn t\u1EE5c." },
-    // Tier SSR
-    { id: "phuong_hoang", name: "Ph\u01B0\u1EE3ng Ho\xE0ng L\u1EEDa", tier: "SSR", fx: "spirit-flame", color: "#ff6b2b", atkBonus: 0.4, reviveOnce: true, farmGuard: true, atkPct: 0.78, desc: "H\u1ED3i sinh 1 l\u1EA7n m\u1ED7i b\u1EA3n \u0111\u1ED3, +40% C\xF4ng & b\u1EA3o v\u1EC7 n\xF4ng tr\u1EA1i!" },
-    { id: "co_long", name: "C\u1ED5 Long Th\u1EA7n Tho\u1EA1i", tier: "SSR", fx: "arcane-orb", color: "#ffd84a", atkBonus: 0.45, allStatsPct: 0.25, farmGuard: true, atkPct: 0.85, desc: "H\xE0o quang C\u1ED5 Long: +45% C\xF4ng, +25% to\xE0n ch\u1EC9 s\u1ED1 & t\u1EF1 \u0111\xE1nh + gi\u1EEF v\u01B0\u1EDDn!" }
-  ];
-  var MOUNTS = [
-    { id: "none", name: "\u0110i B\u1ED9", domain: "T\u1EF1 do", speedBonus: 0, costGold: 0, desc: "Di chuy\u1EC3n b\u1EB1ng hai ch\xE2n." },
-    { id: "su_tu", name: "S\u01B0 T\u1EED L\u1EEDa Ho\xE0ng Kim", domain: "M\u1EB7t \u0110\u1EA5t", speedBonus: 0.45, costGold: 2500, desc: "[M\u1EB7t \u0110\u1EA5t] +45% T\u1ED1c \u0110\u1ED9, b\u1EDDm l\u1EEDa uy m\xE3nh c\xE0n qu\xE9t \u0111\u1ECBa h\xECnh." },
-    { id: "dai_bang", name: "\u0110\u1EA1i B\xE0ng B\xE3o T\u1ED1", domain: "Tr\xEAn Kh\xF4ng", speedBonus: 0.65, costGold: 12e3, desc: "[Tr\xEAn Kh\xF4ng] +65% T\u1ED1c \u0110\u1ED9 bay l\u01B0\u1EE3n, s\u1EA3i c\xE1nh th\u1ED1ng l\u0129nh b\u1EA7u tr\u1EDDi." },
-    { id: "ca_map", name: "C\xE1 M\u1EADp S\xF3ng Th\u1EA7n", domain: "\u0110\u1EA1i D\u01B0\u01A1ng", speedBonus: 0.8, costGold: 28e3, desc: "[\u0110\u1EA1i D\u01B0\u01A1ng] +80% T\u1ED1c \u0110\u1ED9 l\u01B0\u1EDBt tr\xEAn ng\u1ECDn s\xF3ng xanh hung m\xE3nh." },
-    { id: "ca_voi", name: "C\xE1 Voi Lam Huy\u1EC1n Tho\u1EA1i", domain: "\u0110\u1EA1i D\u01B0\u01A1ng", speedBonus: 0.95, costGold: 65e3, desc: "[\u0110\u1EA1i D\u01B0\u01A1ng] +95% T\u1ED1c \u0110\u1ED9, linh th\xFA bi\u1EC3n kh\u01A1i phun tr\xE0o linh th\u1EE7y." },
-    { id: "rong_xanh", name: "R\u1ED3ng Thi\xEAng \u0110\u1EA1i Vi\u1EC7t", domain: "Th\u1EA7n Tho\u1EA1i", speedBonus: 1.25, costGold: 13e4, desc: "[Th\u1EA7n Tho\u1EA1i] +125% T\u1ED1c \u0110\u1ED9 & h\xE0o quang r\u1ED3ng thi\xEAng r\u1EF1c s\xE1ng." }
-  ];
-  var EQUIP_SLOTS = [
-    { id: "staff", name: "H\u1ED9 Th\u1EE7 Linh Quy\u1EC1n", stat: "atk", base: 18 },
-    { id: "robe", name: "\xC1o Cho\xE0ng", stat: "def", base: 12 },
-    { id: "hat", name: "B\u0103ng V\xF5 S\u0129", stat: "maxHp", base: 140 },
-    { id: "ring", name: "Nh\u1EABn C\u1ED5 Ng\u1EEF", stat: "maxMp", base: 90 }
-  ];
-  var DRAGON_JEWELS = [
-    "Ng\u1ECDc Linh 1 (Th\u0103ng Long)",
-    "Ng\u1ECDc Linh 2 (H\u1EA1 Long)",
-    "Ng\u1ECDc Linh 3 (B\u1EA3n Gi\u1ED1c)",
-    "Ng\u1ECDc Linh 4 (H\u1ED3ng L\u0129nh)",
-    "Ng\u1ECDc Linh 5 (Ch\u01B0 \u0110\u0103ng Ya)",
-    "Ng\u1ECDc Linh 6 (B\xE0 \u0110en)",
-    "Ng\u1ECDc Linh 7 (S\xF4ng H\u1EADu)"
-  ];
-  var MARKET_TAX = {
-    gold: 0.05,
-    // Thuế 5% trên giao dịch Vàng
-    diamond: 0.02
-    // Thuế 2% trên giao dịch Kim Cương / Linh Thạch
-  };
-  var MARKET_ITEMS_BASE = [
-    { id: "stone_1", name: "\u0110\xE1 C\u01B0\u1EDDng H\xF3a Linh Th\u1EA1ch", currency: "gold", basePrice: 650, type: "stone", amount: 1, desc: "Nguy\xEAn li\u1EC7u \u0111\u1EADp \u0111\u1ED3 L\xF2 R\xE8n +0  th\xE0nh  +15." },
-    { id: "egg_pet_a", name: "Tr\u1EE9ng Pet Huy\u1EC1n B\xED (Tier A)", currency: "gold", basePrice: 4800, type: "petEgg", amount: 1, desc: "N\u1EDF ng\u1EABu nhi\xEAn 1 Pet Tier A \u0111\u1EC3 luy\u1EC7n ho\u1EB7c Tr\xF9ng \xD4n." },
-    { id: "seed_hy", name: "H\u1EA1t Linh Th\u1EA3o Huy\u1EBFt Nguy\u1EC7t", currency: "gold", basePrice: 240, type: "seed", seedId: "huyet_nguyet", amount: 1, desc: "Gieo tr\u1ED3ng trong V\u01B0\u1EDDn Linh Th\u1EA3o 8 b\u01B0\u1EDBc." },
-    { id: "seed_nt", name: "H\u1EA1t N\u1EA5m T\xEDm C\u1ED5 Ng\u1EEF", currency: "gold", basePrice: 410, type: "seed", seedId: "nam_tim", amount: 1, desc: "N\u1EA5m qu\xFD gi\xE1 tr\u1ECB kinh t\u1EBF cao." },
-    { id: "seed_hb", name: "H\u1EA1t Hoa B\u0103ng Tinh Th\u1EC3", currency: "diamond", basePrice: 3, type: "seed", seedId: "hoa_bang", amount: 1, desc: "Hoa b\u0103ng hi\u1EBFm, giao d\u1ECBch b\u1EB1ng Kim C\u01B0\u01A1ng (thu\u1EBF 2%)." },
-    { id: "stone_pack", name: "T\xFAi 10 \u0110\xE1 Linh Th\u1EA1ch Cao C\u1EA5p", currency: "diamond", basePrice: 8, type: "stone", amount: 10, desc: "\u0110\u1EADp Ph\xE1p Kh\xED m\u1ED1c +9 tr\u1EDF l\xEAn." },
-    { id: "jewel_chest", name: "M\u1EA3nh Ng\u1ECDc Linh C\u1ED5 Ng\u1EEF", currency: "diamond", basePrice: 25, type: "jewel", amount: 1, desc: "Nh\u1EADn ngay 1 vi\xEAn Ng\u1ECDc Linh Vi\u1EC7t c\xF2n thi\u1EBFu." }
-  ];
-
-  // js/mountProgression.js
-  var CARE_COOLDOWN = 3e4;
-  var mountXpForNext = (level) => Math.ceil(1500 * Math.pow(level, 2.2));
-  var EXP = { su_tu: 0.02, dai_bang: 0.035, ca_map: 0.04, ca_voi: 0.05, rong_xanh: 0.07 };
-  function ensureMountProgression(state2) {
-    state2.mountProgression ??= {};
-    for (const id of state2.ownedMounts || []) if (id !== "none" && MOUNTS.some((m) => m.id === id)) {
-      const r = state2.mountProgression[id] ??= { level: 1, exp: 0 };
-      r.level = Math.max(1, Math.min(9, Math.floor(r.level || 1)));
-      r.exp = Math.max(0, Number(r.exp) || 0);
-      if (r.level === 9) r.exp = 0;
-    }
-    return state2.mountProgression;
-  }
-  function grantMountXP(state2, id, amount) {
-    const r = ensureMountProgression(state2)[id];
-    if (!r || r.level === 9) return 0;
-    r.exp += Math.max(0, Math.floor(amount));
-    let count = 0;
-    while (r.level < 9 && r.exp >= mountXpForNext(r.level)) {
-      r.exp -= mountXpForNext(r.level);
-      r.level++;
-      count++;
-    }
-    if (r.level === 9) r.exp = 0;
-    return count;
-  }
-  function mountStats(state2, id) {
-    const r = ensureMountProgression(state2)[id], spec = MOUNTS.find((m) => m.id === id);
-    if (!r || !spec) return { speed: 0, exp: 0, level: 0 };
-    return { speed: spec.speedBonus + (r.level - 1) * 0.03, exp: (EXP[id] || 0) + (r.level - 1) * 5e-3, level: r.level };
-  }
-  function activeMountBonuses(state2) {
-    return state2.awakenedTimer > 0 ? { speed: 0, exp: 0, level: 0 } : mountStats(state2, state2.activeMount);
-  }
-  function nurtureAnimal(state2, kind, id, now = Date.now(), rng = Math.random) {
-    if (state2.provinceId !== "trangtrai") return { ok: false, message: "Ch\u1EC9 ch\u0103m s\xF3c t\u1EA1i Trang Tr\u1EA1i." };
-    const animal = kind === "pet" ? state2.pets?.find((p) => p.uid === id) : kind === "mount" ? ensureMountProgression(state2)[id] : null;
-    if (!animal) return { ok: false, message: "B\u1EA1n ch\u01B0a s\u1EDF h\u1EEFu linh th\xFA n\xE0y." };
-    if (kind === "pet") ensurePet(animal);
-    if (animal.level >= 9) return { ok: false, message: "\u0110\xE3 \u0111\u1EA1t c\u1EA5p t\u1ED1i \u0111a." };
-    const wait = CARE_COOLDOWN - (now - (animal.lastCareAt || 0));
-    if (wait > 0) return { ok: false, message: "Linh th\xFA \u0111ang ngh\u1EC9 \xB7 c\xF2n " + Math.ceil(wait / 1e3) + " gi\xE2y." };
-    const herb = Object.keys(state2.inventory.herbs).find((k) => state2.inventory.herbs[k] > 0);
-    if (state2.gold < 100 || !herb) return { ok: false, message: "C\u1EA7n 100 v\xE0ng v\xE0 1 linh th\u1EA3o \u0111\xE3 thu ho\u1EA1ch." };
-    state2.gold -= 100;
-    state2.inventory.herbs[herb]--;
-    animal.lastCareAt = now;
-    const levels = kind === "pet" ? grantPetXP(animal, 750, rng) : grantMountXP(state2, id, 250);
-    return { ok: true, levels, message: "\u0110\xE3 ch\u0103m s\xF3c \xB7 +" + (kind === "pet" ? 750 : 250) + " XP" + (levels ? " \xB7 L\xEAn " + levels + " c\u1EA5p!" : ".") };
-  }
-
-  // js/levelGrowth.js
-  var GROWTH_KEYS = ["STR", "AGI", "VIT", "INT", "SPI"];
-  function companionAutoStats(d, profile = "ifrit") {
-    d.autoStats ??= { STR: 0, AGI: 0, VIT: 0, INT: 0, SPI: 0 };
-    for (const k of GROWTH_KEYS) d.autoStats[k] ??= 0;
-    d.autoAllocatedLevel ??= 1;
-    for (const k of GROWTH_KEYS) d.autoStats[k] = Math.min(99, d.autoStats[k]);
-    const order = profile === "zegion" ? ["STR", "STR", "VIT", "AGI", "SPI"] : ["INT", "INT", "SPI", "VIT", "AGI"];
-    while (d.autoAllocatedLevel < d.level) {
-      for (const k of order) {
-        const target = d.autoStats[k] < 99 ? k : GROWTH_KEYS.find((key2) => d.autoStats[key2] < 99);
-        if (target) d.autoStats[target]++;
-        else d.autoReserve = (d.autoReserve || 0) + 1;
-      }
-      d.autoAllocatedLevel++;
-    }
-    return d.autoStats;
+  // js/villageNPCs.js
+  var VILLAGERS = [{ name: "M\u1ED9c An", role: "Th\u01B0\u01A1ng nh\xE2n", menu: "shop" }, { name: "H\u1EA3i Du", role: "D\u1EABn \u0111\u01B0\u1EDDng", menu: "map" }, { name: "R\xEAu Nh\u1ECF", role: "L\xE0m v\u01B0\u1EDDn", menu: "farm" }, { name: "Minh Th\u01B0", role: "B\u1EA3n \u0111\u1ED3", menu: "map" }, { name: "B\xE0 Di\u1EC7p", role: "D\u01B0\u1EE3c s\u01B0", menu: "shop" }, { name: "H\u1ED3ng Luy\u1EC7n", role: "Th\u1EE3 r\xE8n", menu: "forge" }, { name: "T\u1EED V\xE2n", role: "Th\u1EA7y luy\u1EC7n", menu: "disciple" }, { name: "Lam Chi", role: "Ng\u01B0\u1EDDi h\u01B0\u1EDBng d\u1EABn", menu: "stats" }];
+  var HUB_MAPS = Object.freeze(["hanoi", "danang", "hcm", "quangtri"]);
+  var NPC_PLACEMENTS = { hanoi: [0, 1, 2], danang: [5, 7], hcm: [0, 4, 6], quangtri: [3, 5, 6], trangtrai: [2] };
+  function villagersFor(world2) {
+    const id = world2.province?.id, ids = NPC_PLACEMENTS[id] || [], list = ids.map((index, i) => ({ ...VILLAGERS[index], index, x: 445 + i * 180, y: 232 }));
+    if (HUB_MAPS.includes(id)) list.push({ name: { hanoi: "An B\xECnh", danang: "H\u1EA3i An", hcm: "Gia An", quangtri: "Th\xE0nh An" }[id], role: "Tr\u01B0\u1EDFng l\xE0ng \xB7 Nhi\u1EC7m v\u1EE5 & h\u1ED3i sinh", menu: "residence", index: 7, x: 220, y: 232 });
+    return list;
   }
 
   // js/balance.js
@@ -735,315 +62,6 @@
   function killXpAward(base, owner = "hero") {
     const xp = Math.max(0, Math.floor((base || 0) * BALANCE.xpRate));
     return owner === "ifrit" || owner === "zegion" ? { hero: Math.floor(xp * 0.3), companion: xp, owner } : { hero: xp, companion: 0, owner: "hero" };
-  }
-
-  // js/companionCatalog.js
-  var COMPANION_CATALOG = Object.freeze({ ifrit: { id: "ifrit", name: "Ifrit", profile: "ifrit", skin: "disciple-female", transform: "ifrit-dragon" }, zegion: { id: "zegion", name: "Zegion", profile: "zegion", skin: "zegion", transform: "zegion-beetle" }, lam_diem: { id: "lam_diem", name: "Lumier", profile: "ifrit", skin: "lumier", transform: "lumier-form" }, hai_lam: { id: "hai_lam", name: "Azur", profile: "zegion", skin: "azur", transform: "azur-form" } });
-  function ensureCollection(state2) {
-    state2.companionRoster ??= {};
-    const legacyNames = { lam_diem: "L\xE2m Di\u1EC7m", hai_lam: "H\u1EA3i Lam" };
-    for (const [id, oldName] of Object.entries(legacyNames)) {
-      const entry = COMPANION_CATALOG[id], record = state2.companionRoster[id];
-      if (record?.name === oldName) record.name = entry.name;
-      for (const slot of [state2.disciple, state2.secondDisciple]) if (slot?.characterId === id && slot.name === oldName) slot.name = entry.name;
-    }
-    for (const [id, entry] of Object.entries(COMPANION_CATALOG)) state2.companionRoster[id] ??= { id, name: entry.name, owned: false, level: 1, exp: 0 };
-    for (const [slot, fallback] of [[state2.disciple, "ifrit"], [state2.secondDisciple, "zegion"]]) {
-      if (!slot) continue;
-      slot.characterId ??= fallback;
-      const record = state2.companionRoster[slot.characterId];
-      if (record && slot.unlocked) {
-        record.owned = true;
-        record.level = slot.level;
-        record.exp = slot.exp || 0;
-        record.skillMastery = slot.skillMastery || {};
-        record.rangedSkill = slot.rangedSkill;
-        record.autoStats = { ...slot.autoStats };
-        record.autoAllocatedLevel = slot.autoAllocatedLevel;
-        record.equipment = slot.equipment;
-        record.bag = slot.bag;
-        record.gearInitialized = slot.gearInitialized;
-      }
-    }
-    return state2;
-  }
-  function selectedCompanion(state2, kind) {
-    const d = kind === "ifrit" ? state2.disciple : state2.secondDisciple;
-    return COMPANION_CATALOG[d?.characterId || (kind === "ifrit" ? "ifrit" : "zegion")];
-  }
-  function equipCompanion(state2, id, kind) {
-    ensureCollection(state2);
-    const entry = COMPANION_CATALOG[id], record = state2.companionRoster[id], slot = kind === "ifrit" ? state2.disciple : state2.secondDisciple, other = kind === "ifrit" ? state2.secondDisciple : state2.disciple;
-    if (!entry || !record?.owned || other?.unlocked && other.characterId === id) return false;
-    Object.assign(slot, { characterId: id, name: entry.name, unlocked: true, level: record.level, exp: record.exp || 0, autoStats: record.autoStats ? { ...record.autoStats } : void 0, autoAllocatedLevel: record.autoAllocatedLevel, equipment: record.equipment, bag: record.bag, gearInitialized: record.gearInitialized, rangedSkill: record.rangedSkill, skillMastery: record.skillMastery || {} });
-    return true;
-  }
-  function companionVisual(state2, kind, actor) {
-    const entry = selectedCompanion(state2, kind);
-    if (actor?.formTimer > 0) return entry.transform;
-    if (entry.id === "ifrit") return state2.disciple.rageTimer > 0 ? "disciple-rage" : "disciple-female";
-    return entry.skin;
-  }
-
-  // js/companionProgression.js
-  var COMPANION_SKILLS = Object.freeze({
-    ifrit: [{ id: "basic", name: "H\u1ECFa quy\u1EC1n", level: 1, mult: 0.7, cd: 0.9 }, { id: "fireball", name: "Ch\u01B0\u1EDFng l\u1EEDa", level: 6, mult: 1.1, cd: 2 }, { id: "lightning", name: "S\u1EA5m l\u1EEDa", level: 15, mult: 1.45, cd: 4 }, { id: "clones", name: "Ph\xE2n th\xE2n", level: 30, mult: 0.35, cd: 18 }, { id: "transform", name: "H\xF3a r\u1ED3ng l\u1EEDa", level: 40, mult: 1.5, cd: 30 }],
-    zegion: [{ id: "basic", name: "\u0110\u1EA5m xuy\xEAn gi\xE1p", level: 1, mult: 0.85, cd: 0.9 }, { id: "icelance", name: "Ch\u01B0\u1EDFng gi\xE1p", level: 6, mult: 0.9, cd: 2.5 }, { id: "mist", name: "S\u01B0\u01A1ng m\xF9", level: 10, mult: 0, cd: 11 }, { id: "lightning", name: "S\u1EA5m s\xE9t", level: 20, mult: 1.35, cd: 4.5 }, { id: "clones", name: "Ph\xE2n th\xE2n", level: 30, mult: 0.35, cd: 18 }, { id: "transform", name: "H\xF3a b\u1ECD", level: 40, mult: 1.5, cd: 30 }]
-  });
-  var companionXpForNext = companionXpCurve;
-  function ensureCompanionProgression(state2) {
-    if (!state2.secondDisciple) state2.secondDisciple = { name: "Zegion", unlocked: false, level: 1, mode: "attack" };
-    for (const d of [state2.disciple, state2.secondDisciple]) {
-      if (!["attack", "defend", "follow", "rest"].includes(d.mode)) d.mode = "attack";
-      ensureCompanionEquipment(d);
-      d.level = Math.max(1, Math.min(120, Math.floor(d.level || 1)));
-      if (!Number.isFinite(d.exp) || d.exp < 0) d.exp = 0;
-    }
-    for (const kind of ["ifrit", "zegion"]) {
-      const d = kind === "ifrit" ? state2.disciple : state2.secondDisciple;
-      companionAutoStats(d, selectedCompanion(state2, kind).profile);
-    }
-    ensureCollection(state2);
-    return state2;
-  }
-  function companionSkillCatalog(state2, kind) {
-    const d = kind === "ifrit" ? state2.disciple : state2.secondDisciple, entry = selectedCompanion(state2, kind);
-    return COMPANION_SKILLS[entry.profile].map((original) => {
-      let spec = original;
-      if (entry.id === "lam_diem") spec = { ...spec, id: spec.id === "fireball" ? "icelance" : spec.id, name: { basic: "Th\u1EE7y quy\u1EC1n", fireball: "Th\u1EE7y li\xEAn \u0111\u1EA1n", lightning: "Th\u1EE7y l\xF4i", transform: "Ch\xE2n th\u1EC3 Slime" }[spec.id] || spec.name };
-      if (entry.id === "hai_lam") spec = { ...spec, name: { basic: "H\u1EA3i quy\u1EC1n", icelance: "H\u1EA3i l\u01B0u", mist: "S\u01B0\u01A1ng bi\u1EC3n", lightning: "S\u1EA5m bi\u1EC3n", transform: "H\xF3a c\xE1 m\u1EADp" }[spec.id] || spec.name };
-      return spec.level === 6 && ["fireball", "icelance", "lightning"].includes(d.rangedSkill) ? { ...spec, id: d.rangedSkill, name: { fireball: "Ch\u01B0\u1EDFng l\u1EEDa", icelance: "B\u0103ng ti\u1EC5n", lightning: "Ch\u01B0\u1EDFng s\u1EA5m" }[d.rangedSkill] } : spec;
-    });
-  }
-  function unlockedCompanionSkills(state2, kind) {
-    ensureCompanionProgression(state2);
-    const d = kind === "ifrit" ? state2.disciple : state2.secondDisciple;
-    return d.unlocked ? companionSkillCatalog(state2, kind).filter((s) => d.level >= s.level && (d.level > 5 || s.id === "basic")) : [];
-  }
-  function grantCompanionXP(state2, enemyXp, kind = null) {
-    ensureCompanionProgression(state2);
-    const amount = Math.max(0, Math.floor((enemyXp || 0) * (kind ? 1 : 0.6) * (1 + Math.min(0.99, (petBonuses(state2.pets?.find((p) => p.uid === state2.activePetUid)).exp || 0) + ((state2.xpBoostUntil || 0) > Date.now() ? 0.25 : 0)))));
-    for (const [slot, d] of [["ifrit", state2.disciple], ["zegion", state2.secondDisciple]]) if (d.unlocked && (!kind || kind === slot)) {
-      d.exp += amount;
-      while (d.level < 120 && d.exp >= companionXpForNext(d.level)) {
-        d.exp -= companionXpForNext(d.level);
-        d.level++;
-      }
-      if (d.level === 120) d.exp = 0;
-    }
-    ensureCompanionProgression(state2);
-  }
-  function companionPower(state2, kind) {
-    const d = kind === "ifrit" ? state2.disciple : state2.secondDisciple;
-    const auto = companionAutoStats(d, selectedCompanion(state2, kind).profile), gear = companionGearStats(d), stats = Object.fromEntries(Object.keys(auto).map((k) => [k, auto[k] + gear[k]]));
-    const pet = state2.pets?.find((p) => p.uid === state2.activePetUid) || state2.pets?.find((p) => p.id === state2.activePet), bonus = petBonuses(pet);
-    return Math.min(999, (1 * 1.11 ** (d.level - 1) + stats.STR * 0.09 + stats.INT * 0.11 + stats.VIT * 0.02) * (1 + (bonus.damage || 0) + Math.max(pet?.atkBonus || 0, pet?.spellBonus || 0)));
-  }
-
-  // assets/painted/actions71-geometry.js
-  var actions71_geometry_default = { "flight71-slime-takeoff": { "pivot": [238, 408], "hand": [356, 167.5], "body": [82, 132, 357, 408], "unitHeight": 364 }, "flight71-slime-flight": { "pivot": [237.5, 370], "hand": [422, 172], "body": [41, 115, 423, 370], "unitHeight": 364 }, "flight71-slime-cast": { "pivot": [237.5, 371], "hand": [432, 164.5], "body": [45, 115, 433, 371], "unitHeight": 364 }, "flight71-slime-descend": { "pivot": [238, 419], "hand": [360, 217], "body": [79, 55, 361, 419], "unitHeight": 364 }, "flight71-demon-takeoff": { "pivot": [238, 409], "hand": [358, 147.5], "body": [58, 98, 359, 409], "unitHeight": 389 }, "flight71-demon-flight": { "pivot": [237.5, 369], "hand": [427, 159], "body": [39, 79, 428, 369], "unitHeight": 389 }, "flight71-demon-cast": { "pivot": [237.5, 369], "hand": [433, 151.5], "body": [42, 79, 434, 369], "unitHeight": 389 }, "flight71-demon-descend": { "pivot": [238, 420], "hand": [361, 213], "body": [77, 31, 362, 420], "unitHeight": 389 }, "companion71-baby-ifrit-takeoff": { "pivot": [156, 288], "hand": [287, 145.5], "body": [70, 50, 288, 288], "unitHeight": 244 }, "companion71-baby-ifrit-flight": { "pivot": [156.5, 249], "hand": [296, 136], "body": [57, 45, 297, 249], "unitHeight": 244 }, "companion71-baby-ifrit-cast": { "pivot": [156, 286], "hand": [271, 162.5], "body": [78, 42, 272, 286], "unitHeight": 244 }, "companion71-baby-ifrit-hurt": { "pivot": [156.5, 286], "hand": [247, 169], "body": [39, 44, 253, 286], "unitHeight": 244 }, "companion71-baby-ifrit-land": { "pivot": [156, 287], "hand": [259, 177], "body": [42, 79, 260, 287], "unitHeight": 244 }, "companion71-baby-zegion-takeoff": { "pivot": [156, 281], "hand": [273, 135.5], "body": [66, 34, 274, 281], "unitHeight": 260 }, "companion71-baby-zegion-flight": { "pivot": [156.5, 250], "hand": [296, 165], "body": [51, 27, 297, 250], "unitHeight": 260 }, "companion71-baby-zegion-cast": { "pivot": [156, 282], "hand": [267, 153], "body": [73, 22, 268, 282], "unitHeight": 260 }, "companion71-baby-zegion-hurt": { "pivot": [156.5, 281], "hand": [245, 156.5], "body": [33, 25, 267, 281], "unitHeight": 260 }, "companion71-baby-zegion-land": { "pivot": [156, 282], "hand": [248, 137], "body": [43, 50, 249, 282], "unitHeight": 260 }, "companion71-baby-lumier-takeoff": { "pivot": [156, 271], "hand": [277, 116], "body": [67, 24, 278, 271], "unitHeight": 256 }, "companion71-baby-lumier-flight": { "pivot": [156.5, 234], "hand": [296, 152], "body": [64, 24, 297, 234], "unitHeight": 256 }, "companion71-baby-lumier-cast": { "pivot": [156, 272], "hand": [266, 141.5], "body": [57, 16, 267, 272], "unitHeight": 256 }, "companion71-baby-lumier-hurt": { "pivot": [156.5, 272], "hand": [242, 136], "body": [20, 16, 267, 272], "unitHeight": 256 }, "companion71-baby-lumier-land": { "pivot": [156, 273], "hand": [264, 146], "body": [46, 48, 265, 273], "unitHeight": 256 }, "companion71-baby-azur-takeoff": { "pivot": [156, 281], "hand": [267, 120], "body": [81, 25, 268, 281], "unitHeight": 265 }, "companion71-baby-azur-flight": { "pivot": [156.5, 244], "hand": [293, 161], "body": [72, 16, 294, 244], "unitHeight": 265 }, "companion71-baby-azur-cast": { "pivot": [156, 281], "hand": [266, 149], "body": [66, 16, 267, 281], "unitHeight": 265 }, "companion71-baby-azur-hurt": { "pivot": [156.5, 281], "hand": [246, 144], "body": [31, 16, 263, 281], "unitHeight": 265 }, "companion71-baby-azur-land": { "pivot": [156, 282], "hand": [255, 142], "body": [45, 50, 256, 282], "unitHeight": 265 }, "companion71-child-ifrit-takeoff": { "pivot": [156, 271], "hand": [246, 132], "body": [79, 75, 247, 271], "unitHeight": 206 }, "companion71-child-ifrit-flight": { "pivot": [156.5, 236], "hand": [281, 148.5], "body": [72, 80, 282, 236], "unitHeight": 206 }, "companion71-child-ifrit-cast": { "pivot": [156, 271], "hand": [242, 135], "body": [94, 65, 243, 271], "unitHeight": 206 }, "companion71-child-ifrit-hurt": { "pivot": [156.5, 271], "hand": [203, 170], "body": [91, 65, 211, 271], "unitHeight": 206 }, "companion71-child-ifrit-land": { "pivot": [156, 269], "hand": [223, 173], "body": [79, 118, 224, 269], "unitHeight": 206 }, "companion71-child-zegion-takeoff": { "pivot": [156, 260], "hand": [239, 110], "body": [80, 59, 240, 260], "unitHeight": 220 }, "companion71-child-zegion-flight": { "pivot": [156.5, 221], "hand": [280, 144], "body": [68, 48, 281, 221], "unitHeight": 220 }, "companion71-child-zegion-cast": { "pivot": [156, 263], "hand": [240, 121.5], "body": [93, 43, 241, 263], "unitHeight": 220 }, "companion71-child-zegion-hurt": { "pivot": [156.5, 264], "hand": [212, 151], "body": [75, 44, 215, 264], "unitHeight": 220 }, "companion71-child-zegion-land": { "pivot": [156, 267], "hand": [218, 145], "body": [67, 90, 227, 267], "unitHeight": 220 }, "companion71-child-lumier-takeoff": { "pivot": [156, 257], "hand": [241, 120], "body": [78, 56, 242, 257], "unitHeight": 223 }, "companion71-child-lumier-flight": { "pivot": [156.5, 218], "hand": [276, 130], "body": [64, 43, 277, 218], "unitHeight": 223 }, "companion71-child-lumier-cast": { "pivot": [156, 258], "hand": [238, 109], "body": [82, 35, 239, 258], "unitHeight": 223 }, "companion71-child-lumier-hurt": { "pivot": [156.5, 257], "hand": [230, 179], "body": [73, 41, 231, 257], "unitHeight": 223 }, "companion71-child-lumier-land": { "pivot": [156, 257], "hand": [222, 160], "body": [62, 91, 223, 257], "unitHeight": 223 }, "companion71-child-azur-takeoff": { "pivot": [156, 250], "hand": [239, 111], "body": [93, 62, 240, 250], "unitHeight": 210 }, "companion71-child-azur-flight": { "pivot": [156.5, 217], "hand": [275, 127], "body": [68, 46, 276, 217], "unitHeight": 210 }, "companion71-child-azur-cast": { "pivot": [156, 248], "hand": [236, 116], "body": [93, 38, 237, 248], "unitHeight": 210 }, "companion71-child-azur-hurt": { "pivot": [156.5, 249], "hand": [200, 151], "body": [99, 46, 203, 249], "unitHeight": 210 }, "companion71-child-azur-land": { "pivot": [156, 248], "hand": [223, 147], "body": [72, 82, 224, 248], "unitHeight": 210 }, "companion71-adult-ifrit-takeoff": { "pivot": [214.5, 354], "hand": [311, 152], "body": [94, 109, 312, 354], "unitHeight": 280 }, "companion71-adult-ifrit-flight": { "pivot": [214, 317], "hand": [374, 173], "body": [67, 112, 375, 317], "unitHeight": 280 }, "companion71-adult-ifrit-cast": { "pivot": [214.5, 316], "hand": [394, 166], "body": [75, 112, 395, 316], "unitHeight": 280 }, "companion71-adult-ifrit-hurt": { "pivot": [214, 355], "hand": [337, 203], "body": [139, 75, 338, 355], "unitHeight": 280 }, "companion71-adult-ifrit-land": { "pivot": [214.5, 357], "hand": [299, 201], "body": [88, 148, 331, 357], "unitHeight": 280 }, "companion71-adult-zegion-takeoff": { "pivot": [214.5, 331], "hand": [295, 131], "body": [108, 85, 296, 331], "unitHeight": 267 }, "companion71-adult-zegion-flight": { "pivot": [214, 285], "hand": [376, 157.5], "body": [63, 77, 377, 285], "unitHeight": 267 }, "companion71-adult-zegion-cast": { "pivot": [214.5, 285], "hand": [388, 149], "body": [78, 81, 389, 285], "unitHeight": 267 }, "companion71-adult-zegion-hurt": { "pivot": [214, 332], "hand": [333, 189], "body": [157, 65, 334, 332], "unitHeight": 267 }, "companion71-adult-zegion-land": { "pivot": [214.5, 336], "hand": [310, 177], "body": [110, 126, 325, 336], "unitHeight": 267 }, "companion71-baby-ifrit-aircast": { "pivot": [238, 382], "hand": [418, 257], "body": [65, 79, 419, 382], "unitHeight": 359.9 }, "companion71-baby-zegion-aircast": { "pivot": [237.5, 376], "hand": [422, 260], "body": [56, 71, 423, 376], "unitHeight": 387.8861788617886 }, "companion71-baby-lumier-aircast": { "pivot": [237.5, 381], "hand": [423, 261], "body": [79, 89, 424, 381], "unitHeight": 379.0557939914163 }, "companion71-baby-azur-aircast": { "pivot": [238, 376], "hand": [423, 262.5], "body": [81, 89, 424, 376], "unitHeight": 409.43693693693695 }, "companion71-child-ifrit-aircast": { "pivot": [238, 406], "hand": [437, 203], "body": [63, 57, 438, 406], "unitHeight": 367.85714285714283 }, "companion71-child-zegion-aircast": { "pivot": [237.5, 380], "hand": [434, 196], "body": [65, 44, 435, 380], "unitHeight": 382.15962441314554 }, "companion71-child-lumier-aircast": { "pivot": [237.5, 392], "hand": [435, 199], "body": [72, 60, 436, 392], "unitHeight": 381.0892018779343 }, "companion71-child-azur-aircast": { "pivot": [238, 394], "hand": [434, 200], "body": [73, 61, 435, 394], "unitHeight": 365.4807692307692 } };
-
-  // js/visualScale70.js
-  var HUMAN_HEIGHT = 64;
-  function companionHeight70(level) {
-    const lv = Math.max(1, Number(level) || 1);
-    return lv < 10 ? 18 + Math.min(8, lv - 1) : lv < 20 ? 36 + (lv - 10) * 1.2 : HUMAN_HEIGHT;
-  }
-  function adultCompanionScale70(key2) {
-    const native = { "disciple-female": 289 / 4.5, "disciple-rage": 289 / 4.5, zegion: 288 / 4.5, lumier: 216 / 4, azur: 216 / 4 };
-    return native[key2] ? HUMAN_HEIGHT / native[key2] : 1;
-  }
-
-  // js/flightPose71.js
-  function flightPose71(actor, animState) {
-    if (animState === "cast") return "cast";
-    if (actor.flightLandingTimer > 0 || actor.landingTimer > 0) return "descend";
-    if (!actor.isFlying) return (actor.vy || 0) > 0 ? "descend" : "takeoff";
-    return (actor.flightArtTime ?? actor.flightPoseTime ?? 1) < 0.14 ? "takeoff" : "flight";
-  }
-
-  // js/companionAction71.js
-  var COMPANION_ACTION_FILES = Object.keys(actions71_geometry_default).filter((k) => k.startsWith("companion71-")).map((k) => k + ".png");
-  var names = { "disciple-female": "ifrit", "disciple-rage": "ifrit", zegion: "zegion", lumier: "lumier", azur: "azur" };
-  function companionActionKey71(key2, o) {
-    const name = names[key2], level = o.level || o.actor?.level || 1;
-    if (!name || o.formTimer > 0 || o.actor?.formTimer > 0) return null;
-    const stage = level >= 20 ? "adult" : level >= 10 ? "child" : "baby";
-    if (stage === "adult" && ["lumier", "azur"].includes(name)) return null;
-    const a = o.actor || o, air = a.isFlying || ["fly", "jump"].includes(o.animState);
-    let pose;
-    if (o.hitFlash > 0 || a.hitFlash > 0) pose = "hurt";
-    else if (a.landingTimer > 0) pose = "land";
-    else if (air) {
-      if (o.animState === "attack") {
-        const phase = (o.actionTime ?? a.actionTime ?? 0) / (o.actionDuration || a.actionDuration || 0.42);
-        pose = phase < 0.28 ? "takeoff" : "flight";
-      } else if (o.animState === "cast") pose = stage === "adult" ? "cast" : "aircast";
-      else {
-        const travel = flightPose71(a, o.animState);
-        pose = travel === "descend" ? "land" : travel;
-      }
-    } else if (o.animState === "cast" && stage !== "adult") pose = "cast";
-    else return null;
-    const id = `companion71-${stage}-${name}-${pose}`;
-    return actions71_geometry_default[id] ? id : null;
-  }
-  function drawCompanionAction71(c, assets2, x, y, key2, o) {
-    const id = companionActionKey71(key2, o), im = id && assets2[id + ".png"];
-    if (!im) return false;
-    const g = actions71_geometry_default[id], level = o.level || o.actor?.level || 1, scale = g.unitHeight / companionHeight70(level);
-    c.save();
-    c.translate(x, y);
-    c.scale(o.flip ? -1 : 1, 1);
-    c.globalAlpha *= o.alpha ?? 1;
-    c.imageSmoothingEnabled = true;
-    if (o.hitFlash > 0) c.filter = "brightness(1.4)";
-    c.drawImage(im, -g.pivot[0] / scale, -g.pivot[1] / scale, im.width / scale, im.height / scale);
-    c.restore();
-    return true;
-  }
-  function companionActionOrigin71(a, kind) {
-    if (kind === "hero" || a.formTimer > 0) return null;
-    const name = a.companionId === "lam_diem" ? "lumier" : a.companionId === "hai_lam" ? "azur" : a.companionId || kind, key2 = name === "ifrit" ? "disciple-female" : name, id = companionActionKey71(key2, { ...a, animState: "cast", actor: a, level: a.level });
-    if (!id) return null;
-    const g = actions71_geometry_default[id], scale = g.unitHeight / companionHeight70(a.level), dir = a.flip ? -1 : 1;
-    return { x: a.x + dir * (g.hand[0] - g.pivot[0]) / scale, y: a.y + (g.hand[1] - g.pivot[1]) / scale };
-  }
-
-  // js/bossEligibility.js
-  function bossEligible(level, province, enemy = null) {
-    return Number(level) <= Math.max(1, enemy?.level || province?.minLevel || 1) + 5;
-  }
-
-  // js/heroSkillUnlocks.js
-  var HERO_SKILL_LEVELS = Object.freeze({ basic: 1, fireball: 3, dash: 5, icelance: 8, lightning: 12, clones: 18, meteor: 25, blackhole: 35, awaken: 40 });
-  function heroSkillLevel(id) {
-    return HERO_SKILL_LEVELS[id] ?? Infinity;
-  }
-  function heroSkillUnlocked(state2, id) {
-    return Number(state2.level) >= heroSkillLevel(id);
-  }
-
-  // js/raceSkills.js
-  var kits = {
-    dragon: { clones: { name: "Long B\u1EA1o Ch\u1EA5n", mp: 40, cd: 12, power: 1.5, desc: "B\u1ED9c ph\xE1t long l\u1EF1c quanh ng\u01B0\u1EDDi, s\xE1t th\u01B0\u01A1ng lan v\xE0 \u0111\u1EA9y l\xF9i qu\xE1i; kh\xF4ng t\u1EA1o ph\xE2n th\xE2n." } },
-    slime: {
-      basic: { name: "D\u1ECBch quy\u1EC1n", mp: 0, cd: 0.36, power: 0.92, desc: "\u0110\u1EA5m b\u1EB1ng linh d\u1ECBch; \u0111\xF2n th\u1EE9 ba h\u1ED3i MP." },
-      fireball: { name: "Ch\u01B0\u1EDFng Linh D\u1ECBch", mp: 12, cd: 1.1, power: 0.9, aoe: 46, desc: "Ph\xF3ng c\u1EA7u d\u1ECBch xanh n\u1ED5 lan trong v\xF9ng r\u1ED9ng." },
-      icelance: { name: "Th\u1EE7y li\xEAn \u0111\u1EA1n", mp: 16, cd: 2.2, power: 0.65, shots: 5, slow: 4, desc: "N\u0103m tia n\u01B0\u1EDBc xuy\xEAn m\u1EE5c ti\xEAu, l\xE0m ch\u1EADm trong 4 gi\xE2y." },
-      lightning: { name: "D\u1ECBch \u0102n M\xF2n", mp: 26, cd: 3.8, power: 0.8, desc: "B\u1EADt/t\u1EAFt d\u1ECBch \u0103n m\xF2n quanh ng\u01B0\u1EDDi; qu\xE1i nhi\u1EC5m ch\u1ECBu s\xE1t th\u01B0\u01A1ng th\xEAm 3 gi\xE2y. Duy tr\xEC 6 MP/s." },
-      clones: { name: "T\xE1ch th\u1EC3", mp: 38, cd: 13, desc: "T\xE1ch hai b\u1EA3n sao trong 5,5 gi\xE2y, d\xF9ng k\u1EF9 n\u0103ng \u0111\xE3 m\u1EDF." },
-      dash: { name: "Tr\u01B0\u1EE3t d\u1ECBch", mp: 8, cd: 1.6, distance: 118, invuln: 0.4, desc: "L\u01B0\u1EDBt xa b\u1EB1ng linh d\u1ECBch, mi\u1EC5n nhi\u1EC5m 0,4 gi\xE2y." },
-      meteor: { name: "M\u01B0a axit", mp: 50, cd: 9, power: 0.8, count: 8, desc: "T\xE1m \u0111\u1EE3t d\u1ECBch r\u01A1i c\xE0n qu\xE9t ph\xEDa tr\u01B0\u1EDBc." },
-      blackhole: { name: "Nu\u1ED1t ch\u1EEDng", mp: 58, cd: 12, power: 0.85, pull: 1.2, mpGain: 2, desc: "Xo\xE1y n\u01B0\u1EDBc h\xFAt qu\xE1i; m\u1ED7i nh\u1ECBp tr\xFAng m\u1EE5c ti\xEAu h\u1ED3i 2 MP." },
-      awaken: { name: "Ch\xE2n th\u1EC3 Slime", mp: 0, cd: 28, desc: "Th\u1EE9c t\u1EC9nh d\u1EA1ng Slime trong 20 gi\xE2y v\xE0 h\u1ED3i \u0111\u1EA7y MP." }
-    },
-    demon: {
-      basic: { name: "Ma quy\u1EC1n", mp: 0, cd: 0.36, power: 1.2, desc: "Quy\u1EC1n c\u1EADn chi\u1EBFn m\u1EA1nh; \u0111\xF2n th\u1EE9 ba h\u1ED3i MP." },
-      fireball: { name: "Ch\u01B0\u1EDFng H\u1ECFa Ng\u1EE5c", mp: 18, cd: 1.6, power: 1.18, aoe: 30, desc: "\u0110\u1EA1n h\u1ECFa ng\u1EE5c m\u1EA1nh, v\xF9ng n\u1ED5 g\u1ECDn." },
-      icelance: { name: "Ma tr\u1EA3o", mp: 20, cd: 2.3, power: 2.2, shots: 1, slow: 0, desc: "M\u1ED9t ma tr\u1EA3o l\u1EDBn xuy\xEAn m\u1EE5c ti\xEAu, s\xE1t th\u01B0\u01A1ng t\u1EADp trung." },
-      lightning: { name: "Huy\u1EBFt V\u1EF1c", mp: 30, cd: 4.2, power: 1.12, desc: "B\u1EADt/t\u1EAFt huy\u1EBFt v\u1EF1c quanh ng\u01B0\u1EDDi, g\xE2y s\xE1t th\u01B0\u01A1ng v\xE0 h\xFAt 25% m\xE1u th\u1EF1c g\xE2y ra. Duy tr\xEC 7 MP/s." },
-      clones: { name: "Huy\u1EBFt Li\xEAn", mp: 44, cd: 14, power: 1.1, desc: "Li\xEAn k\u1EBFt t\u1ED1i \u0111a ba k\u1EBB \u0111\u1ECBch, g\xE2y s\xE1t th\u01B0\u01A1ng v\xE0 h\xFAt 30% m\xE1u th\u1EF1c g\xE2y ra." },
-      dash: { name: "\u1EA2nh b\u1ED9", mp: 12, cd: 2.1, distance: 106, invuln: 0.65, desc: "D\u1ECBch chuy\u1EC3n b\u1EB1ng b\xF3ng t\u1ED1i, mi\u1EC5n nhi\u1EC5m 0,65 gi\xE2y." },
-      meteor: { name: "Tr\u1EE5 h\u1ECFa ng\u1EE5c", mp: 60, cd: 10, power: 1.45, count: 3, desc: "Ba tr\u1EE5 h\u1ECFa ng\u1EE5c g\xE2y s\xE1t th\u01B0\u01A1ng l\u1EDBn ph\xEDa tr\u01B0\u1EDBc." },
-      blackhole: { name: "\u1EA4n h\u1EAFc ng\u1EE5c", mp: 65, cd: 12, power: 1.3, pull: 0, duration: 3.2, desc: "Ph\xE1p \u1EA5n g\xE2y s\xE1t th\u01B0\u01A1ng theo nh\u1ECBp, kh\xF4ng h\xFAt m\u1EE5c ti\xEAu." },
-      awaken: { name: "Th\u1EE9c t\u1EC9nh \xC1c Qu\u1EF7", mp: 0, cd: 28, desc: "Th\u1EE9c t\u1EC9nh d\u1EA1ng \xC1c Qu\u1EF7 trong 20 gi\xE2y v\xE0 h\u1ED3i \u0111\u1EA7y MP." }
-    }
-  };
-  function heroSkill(base, race = "dragon") {
-    return base && kits[race]?.[base.id] ? { ...base, ...kits[race][base.id] } : base;
-  }
-  function heroSkillArt(id, race = "dragon") {
-    if (id === "lightning" || id === "clones" && race !== "slime") return "racial-" + race + "-" + id;
-    return race === "dragon" ? id : kits[race] ? race + "-" + id : id;
-  }
-
-  // assets/painted/companion-animation-geometry.js
-  var companion_animation_geometry_default = { "lumier": { "cell": 384, "pivot": [192, 352], "worldScale": 4, "releaseHand": [288, 181] }, "azur": { "cell": 384, "pivot": [192, 352], "worldScale": 4, "releaseHand": [274, 182] } };
-
-  // js/companionMotion.js
-  function settleCompanionFeet(a, dt, platforms, owner = null) {
-    const ground = 232, gravity = 560, previous = a.y, wasGrounded = a.isGrounded, wasFlying = a.isFlying;
-    a.landingTimer = Math.max(0, (a.landingTimer || 0) - dt);
-    const flying = owner?.isFlying && !owner?.isGrounded;
-    if (flying) {
-      a.flightPoseTime = wasFlying ? (a.flightPoseTime || 0) + dt : 0;
-      a.isFlying = true;
-      a.isGrounded = false;
-      a.vy = 0;
-      a.y += (owner.y - a.y) * (1 - Math.exp(-dt * 8));
-      if (a.actionTimer <= 0) a.animState = "fly";
-      return;
-    }
-    a.isFlying = false;
-    a.vy = Number.isFinite(a.vy) ? a.vy : 0;
-    if (a.isGrounded && a.desiredY < a.y - 6) {
-      const step = platforms.find((p) => p.y < a.y - 5 && p.y >= a.y - 44 && a.x >= p.x - 20 && a.x <= p.x + p.w + 20);
-      if (step) {
-        a.vy = -220;
-        a.isGrounded = false;
-      }
-    }
-    a.vy += gravity * dt;
-    a.y += a.vy * dt;
-    a.isGrounded = false;
-    if (a.vy >= 0) {
-      const support = platforms.filter((p) => a.x >= p.x - 2 && a.x <= p.x + p.w + 2 && previous <= p.y + 1 && a.y >= p.y).sort((p, q) => p.y - q.y)[0];
-      if (support) {
-        a.y = support.y;
-        a.vy = 0;
-        a.isGrounded = true;
-      }
-    }
-    if (a.y >= ground) {
-      a.y = ground;
-      a.vy = 0;
-      a.isGrounded = true;
-    }
-    if (a.isGrounded && !wasGrounded) a.landingTimer = 0.16;
-    if (!a.isGrounded && a.actionTimer <= 0) a.animState = "jump";
-  }
-
-  // js/recovery.js
-  function recoverEnemy(e, dt, now = Date.now()) {
-    e.lastCombatAt ??= now;
-    if (e.hp > 0 && now - e.lastCombatAt >= 6e4) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.05 * dt);
-  }
-  function companionVitals88(s, d, profile = "ifrit") {
-    const auto = companionAutoStats(d, profile), gear = companionGearStats(d), pet = s.pets?.find((p) => p.uid === s.activePetUid), bonus = petBonuses(pet), vit = auto.VIT + gear.VIT, intel = auto.INT + gear.INT, spi = auto.SPI + gear.SPI, all = 1 + (pet?.allStatsPct || 0);
-    return { maxHp: Math.min(999999, 50 * 1.06 ** (d.level - 1) * (1 + vit * 0.01) * (1 + bonus.hp) * all), maxMp: Math.min(999999, 50 * 1.05 ** (d.level - 1) * (1 + (intel + spi) * 0.01) * (1 + bonus.mp) * all), def: Math.min(99, vit * 0.05), regen: 1 + spi * 0.01 };
-  }
-  function recoverParty(s, dt, player2, now = Date.now()) {
-    const regen = 1 + (s.derived.spi || 0) * 0.01;
-    if (s.hp > 0 && now - (s.combatAt || 0) >= 1e4) {
-      s.hp = Math.min(s.derived.maxHp, s.hp + s.derived.maxHp * 0.01 * regen * dt);
-      if (!player2.isFlying && !s.auraMaintained) s.mp = Math.min(s.derived.maxMp, s.mp + s.derived.maxMp * 0.02 * regen * dt);
-    }
-    for (const [kind, d] of [["ifrit", s.disciple], ["zegion", s.secondDisciple]]) {
-      if (!d?.unlocked) continue;
-      const v = companionVitals88(s, d, selectedCompanion(s, kind).profile);
-      d.maxHp = v.maxHp;
-      d.maxMp = v.maxMp;
-      d.def = v.def;
-      d.hp = Math.max(0, Math.min(v.maxHp, d.hp ?? v.maxHp));
-      d.mp = Math.max(0, Math.min(v.maxMp, d.mp ?? v.maxMp));
-      if (d.deadUntil && now >= d.deadUntil) {
-        d.deadUntil = 0;
-        d.hp = d.maxHp * 0.5;
-      }
-      if (d.hp > 0 && now - (d.combatAt || 0) >= 1e4) {
-        d.hp = Math.min(d.maxHp, d.hp + d.maxHp * 0.01 * v.regen * dt);
-        d.mp = Math.min(d.maxMp, d.mp + d.maxMp * 0.02 * v.regen * dt);
-      }
-    }
-  }
-  function hurtCompanion(d, damage, now = Date.now()) {
-    if (!d?.unlocked || d.deadUntil > now) return false;
-    d.maxHp ??= 50 * 1.06 ** (d.level - 1);
-    d.hp = Math.max(0, (d.hp ?? d.maxHp) - Math.max(1, Math.floor(damage - (d.def || 0) * 0.45)));
-    d.combatAt = now;
-    if (d.hp <= 0) d.deadUntil = now + 3e4;
-    return true;
   }
 
   // js/bossBalance.js
@@ -1061,29 +79,16 @@
     butterfly: { hp: 1, atk: 1.1, exp: 1.05 }
   });
   function mapMonsterProfile(province = {}, template = {}, level = province.minLevel || 1) {
-    const lv = Math.max(1, Math.min(120, Math.floor(Number(level) || 1))), n = lv - 1, growth = 1.035 ** Math.max(0, n - 1), species = MONSTER_SPECIES[template.fx] || MONSTER_SPECIES.wolf;
-    return { level: lv, hp: Math.ceil((100 + 50 * n) * growth * species.hp), atk: Math.ceil((10 + 3 * n) * growth * species.atk), exp: Math.ceil(25 * lv ** 1.65 * species.exp), gold: Math.max(1, Math.floor(1 + lv / 8)) };
+    const lv = Math.max(1, Math.min(120, Math.floor(Number(level) || 1))), n = lv - 1, base = baseHeroStats102(lv), species = MONSTER_SPECIES[template.fx] || MONSTER_SPECIES.wolf;
+    return { level: lv, hp: Math.ceil(Math.max(100 + 50 * n, base.hp * 2) * species.hp), atk: Math.ceil(Math.max(10 + 3 * n, base.attack * 1.4) * species.atk), exp: Math.ceil(heroXpCurve(lv) / (6 + 6 * n / 119) * species.exp), gold: Math.max(1, Math.floor(8 + lv * 1.2)) };
   }
   function mapBossProfile(province = {}) {
     const normal = mapMonsterProfile(province, province.boss || {}), lv = normal.level;
-    return { level: lv, hp: normal.hp * 4, mp: Math.ceil(50 * 1.05 ** (lv - 1)), atk: Math.ceil(normal.atk * 2.3), exp: normal.exp * 6, gold: normal.gold * 2 };
+    return { level: lv, hp: normal.hp * 5, mp: Math.ceil(50 * 1.05 ** (lv - 1)), atk: Math.ceil(normal.atk * 1.8), exp: normal.exp * 7, gold: normal.gold * 8 };
   }
   function relativeMonsterXp(enemyLevel, attackerLevel) {
     const gap = Math.floor(enemyLevel) - Math.floor(attackerLevel);
     return gap >= 0 ? Math.min(3, 1 + gap * 0.15) : Math.max(0.01, 0.85 ** -gap);
-  }
-
-  // assets/painted/terrain-geometry.js
-  var terrain_geometry_default = { "cave": { "width": 433, "height": 343, "padding": 16, "surface": 0.65 }, "wood": { "width": 433, "height": 231, "padding": 16, "surface": 0.41 }, "karst": { "width": 433, "height": 323, "padding": 16, "surface": 0.58 }, "citadel": { "width": 437, "height": 213, "padding": 16, "surface": 0.46 }, "volcano": { "width": 433, "height": 249, "padding": 16, "surface": 0.34 }, "roof": { "width": 434, "height": 275, "padding": 16, "surface": 0.55 }, "dock": { "width": 432, "height": 289, "padding": 16, "surface": 0.56 }, "coast": { "width": 436, "height": 313, "padding": 16, "surface": 0.54 }, "stone": { "width": 2061, "height": 281, "padding": 16, "surface": 0.12 }, "bridge": { "width": 2133, "height": 344, "padding": 16, "surface": 0.62, "profile": [68, 44, 40.5, 37, 37, 45, 45, 43.5, 40.5, 36, 29, 22, 16.5, 14, 14, 15, 15, 13, 9, 5, 25, 23.5, 19.5, 13, 41.5, 36.5, 28.5, 25, 25, 200, 195, 160.5, 159, 162, 145, 130.5, 120, 130.5, 117.5, 107, 99.5, 95.5, 103.5, 96, 91, 87, 85, 96.5, 93.5, 92, 91, 91, 106, 106, 108, 111, 130, 133.5, 138.5, 145.5, 165, 172.5, 178, 161, 159, 208, 209, 208, 205.5, 164, 159, 179.5, 171.5, 154, 134.5, 117.5, 104, 111, 103, 88.5, 74.5, 63, 53.5, 49, 59.5, 49.5, 39.5, 32.5, 26.5, 22, 18, 33.5, 29, 24, 21, 18, 16, 16, 30.5, 29, 28, 28, 28.5, 30, 48, 49, 51, 53, 57, 78, 81, 85.5, 90.5, 106, 119, 125, 132, 156, 163, 170.5, 184.5, 161.5, 159.5, 210, 211, 211, 209, 164, 159, 185, 176.5, 160.5, 144.5, 132.5, 138.5, 128.5, 117, 108.5, 101.5, 110, 103.5, 96.5, 91, 87, 86, 98.5, 95, 93, 93, 94, 108, 109, 111, 115, 135, 139, 145, 152.5, 173.5, 181.5, 176.5, 160, 160, 209, 207.5, 202.5, 193.5, 180.5, 162, 144, 132.5, 126.5, 131.5, 121.5, 116, 114, 114, 112, 108, 102], "worldX": 1080, "worldWidth": 720 } };
-
-  // js/villageNPCs.js
-  var VILLAGERS = [{ name: "M\u1ED9c An", role: "Th\u01B0\u01A1ng nh\xE2n", menu: "shop" }, { name: "H\u1EA3i Du", role: "D\u1EABn \u0111\u01B0\u1EDDng", menu: "map" }, { name: "R\xEAu Nh\u1ECF", role: "L\xE0m v\u01B0\u1EDDn", menu: "farm" }, { name: "Minh Th\u01B0", role: "B\u1EA3n \u0111\u1ED3", menu: "map" }, { name: "B\xE0 Di\u1EC7p", role: "D\u01B0\u1EE3c s\u01B0", menu: "disciple" }, { name: "H\u1ED3ng Luy\u1EC7n", role: "Th\u1EE3 r\xE8n", menu: "forge" }, { name: "T\u1EED V\xE2n", role: "Th\u1EA7y luy\u1EC7n", menu: "disciple" }, { name: "Lam Chi", role: "Ng\u01B0\u1EDDi h\u01B0\u1EDBng d\u1EABn", menu: "stats" }];
-  var HUB_MAPS = Object.freeze(["hanoi", "danang", "hcm", "quangtri"]);
-  var NPC_PLACEMENTS = { hanoi: [0, 1, 2], danang: [5, 7], hcm: [0, 4, 6], quangtri: [3, 5, 6], trangtrai: [2] };
-  function villagersFor(world2) {
-    const id = world2.province?.id, ids = NPC_PLACEMENTS[id] || [], list = ids.map((index, i) => ({ ...VILLAGERS[index], index, x: 445 + i * 180, y: 232 }));
-    if (HUB_MAPS.includes(id)) list.push({ name: { hanoi: "An B\xECnh", danang: "H\u1EA3i An", hcm: "Gia An", quangtri: "Th\xE0nh An" }[id], role: "Tr\u01B0\u1EDFng l\xE0ng \xB7 Nhi\u1EC7m v\u1EE5 & h\u1ED3i sinh", menu: "residence", index: 7, x: 220, y: 232 });
-    return list;
   }
 
   // js/data/provinceVisuals.js
@@ -1600,6 +605,1086 @@
     return REGIONS.find((r) => r.id === regionId) || REGIONS[0];
   }
 
+  // js/provinceQuests96.js
+  function recordProvinceKill96(state2, provinceId, boss = false) {
+    if (!PROVINCES.some((p) => p.id === provinceId)) return;
+    state2.provinceKills96 ??= {};
+    state2.provinceBossKills96 ??= {};
+    state2.provinceKills96[provinceId] = (state2.provinceKills96[provinceId] || 0) + 1;
+    if (boss) state2.provinceBossKills96[provinceId] = (state2.provinceBossKills96[provinceId] || 0) + 1;
+  }
+  var PROVINCE_QUESTS96 = [...PROVINCES].sort((a, b) => a.minLevel - b.minLevel).flatMap((p) => {
+    const base = { provinceId: p.id, minLevel: p.minLevel, landmark: p.landmark };
+    const survey = { ...base, id: `province-${p.id}-survey`, name: `Kh\xE1m ph\xE1 ${p.landmark.split("  -  ")[0]}`, kind: "survey", goal: 1, metric: (s) => Number((s.visitedProvinces || []).includes(p.id)), hint: `\u0110\u1EBFn ${p.name}: ${p.landmark}. Y\xEAu c\u1EA7u Lv.${p.minLevel}.`, gold: 300 + p.minLevel * 25, xp: 300 };
+    if (HUB_MAPS.includes(p.id)) return [survey];
+    return [
+      survey,
+      { ...base, id: `province-${p.id}-hunt`, name: `B\u1EA3o v\u1EC7 ${p.landmark.split("  -  ")[0]}`, kind: "hunt", goal: 8, metric: (s) => s.provinceKills96?.[p.id] || 0, hint: `H\u1EA1 8 qu\xE1i t\u1EA1i ${p.name} sau khi nh\u1EADn nhi\u1EC7m v\u1EE5: ${p.monsters.map((m) => m.name).join(", ")}.`, gold: 600 + p.minLevel * 45, xp: 600 },
+      { ...base, id: `province-${p.id}-boss`, name: `Th\u1EE7 l\u0129nh ${p.name}`, kind: "boss", goal: 1, metric: (s) => s.provinceBossKills96?.[p.id] || 0, hint: `\u0110\xE1nh b\u1EA1i ${p.boss.name} t\u1EA1i ${p.landmark} sau khi nh\u1EADn nhi\u1EC7m v\u1EE5.`, gold: 1200 + p.minLevel * 80, xp: 1200 }
+    ];
+  });
+
+  // js/quests.js
+  var STARTER_QUESTS = [
+    { id: "explore", name: "B\u01B0\u1EDBc ch\xE2n \u0111\u1EA7u ti\xEAn", goal: 2, metric: (s) => new Set(s.visitedProvinces || []).size, hint: "B\u1EA5m \u0111\xE1 d\u1ECBch chuy\u1EC3n, ch\u1ECDn m\u1ED9t map \u0111\u1EE7 c\u1EA5p r\u1ED3i d\u1ECBch chuy\u1EC3n \u0111\u1EC3 kh\xE1m ph\xE1.", gold: 300, xp: 100 },
+    { id: "hunt", name: "R\xE8n luy\u1EC7n linh l\u1EF1c", goal: 10, metric: (s) => s.kills || 0, hint: "R\u1EDDi map ch\xEDnh, \u0111\xE1nh b\u1EA1i 10 qu\xE1i v\u1EADt.", gold: 700, xp: 300 },
+    { id: "boss", name: "Th\u1EED th\xE1ch th\u1EE7 l\u0129nh", goal: 1, metric: (s) => s.bossKills || 0, hint: "T\xECm v\xE0 \u0111\xE1nh b\u1EA1i m\u1ED9t boss ngo\xE0i map ch\xEDnh.", gold: 1200, xp: 800 },
+    { id: "farm-harvest", name: "Qu\u1EA3 qu\u1EF7 \u0111\u1EA7u m\xF9a", goal: 1, metric: (s) => s.farm?.devilTree?.totalHarvests || 0, hint: "\u0110\u1EBFn Trang Tr\u1EA1i, thu ho\u1EA1ch c\xE2y qu\u1EF7 khi c\xF3 qu\u1EA3.", gold: 150, xp: 150 },
+    { id: "farm-fruit", name: "H\u1ED3i ph\u1EE5c linh l\u1EF1c", goal: 1, metric: (s) => s.devilFruitUsed || 0, hint: "M\u1EDF Trang b\u1ECB \u2192 H\xE0nh trang, d\xF9ng m\u1ED9t qu\u1EA3 qu\u1EF7 \u0111\u1EC3 h\u1ED3i HP/MP.", gold: 150, xp: 200 },
+    { id: "equipment", name: "Trang b\u1ECB chi\u1EBFn l\u1EE3i ph\u1EA9m", goal: 1, metric: (s) => Object.values(s.wornGear || {}).filter(Boolean).length, hint: "Nh\u1EB7t trang b\u1ECB t\u1EEB qu\xE1i v\xE0 m\u1EB7c trong H\xE0nh trang.", gold: 200, xp: 250 }
+  ];
+  function questXp94(q, level) {
+    const lv = Math.max(1, Math.min(120, Math.floor(Number(q.minLevel || level) || 1))), normal = mapMonsterProfile({}, { fx: "flying-skull" }, lv).exp;
+    if (q.id === "hunt" || q.kind === "hunt") return Math.max(q.xp, normal * q.goal * 2);
+    if (q.id === "boss" || q.kind === "boss") return Math.max(q.xp, mapBossProfile({ minLevel: lv, boss: { fx: "flying-skull" } }).exp * 2);
+    const share = { explore: 0.75, "farm-harvest": 0.6, "farm-fruit": 0.5, equipment: 0.75 }[q.id] || 0.5;
+    return Math.max(q.xp, Math.ceil(heroXpCurve(lv) * share));
+  }
+  function currentQuest(state2) {
+    state2.questClaims ??= [];
+    const all = [...STARTER_QUESTS, ...PROVINCE_QUESTS96], remaining = all.filter((q2) => !state2.questClaims.includes(q2.id));
+    const q = remaining.find((q2) => q2.id === state2.acceptedQuestId) || remaining[0];
+    if (!q) return null;
+    const accepted = state2.acceptedQuestId === q.id;
+    if (accepted && state2.questReward94?.id !== q.id) state2.questReward94 = { id: q.id, level: state2.level, xp: questXp94(q, state2.level), baseline: q.kind && q.kind !== "survey" ? q.metric(state2) : 0 };
+    const progress = Math.max(0, Math.min(q.goal, q.metric(state2) - (accepted ? state2.questReward94.baseline || 0 : q.kind && q.kind !== "survey" ? q.metric(state2) : 0)));
+    return { ...q, xp: accepted ? state2.questReward94.xp : questXp94(q, Math.max(state2.level, q.minLevel || 1)), progress, ready: progress >= q.goal, locked: state2.level < (q.minLevel || 1) };
+  }
+  function acceptQuest(state2) {
+    const q = currentQuest(state2);
+    if (!q || q.locked) return null;
+    if (state2.acceptedQuestId !== q.id) {
+      state2.acceptedQuestId = q.id;
+      state2.questReward94 = { id: q.id, level: state2.level, xp: q.xp, baseline: q.kind && q.kind !== "survey" ? q.metric(state2) : 0 };
+    }
+    return currentQuest(state2);
+  }
+  function claimQuest(state2) {
+    const q = currentQuest(state2);
+    if (!q?.ready || state2.acceptedQuestId !== q.id) return null;
+    state2.acceptedQuestId = null;
+    state2.questReward94 = null;
+    state2.inventory.potionsHp = (state2.inventory.potionsHp || 0) + 2;
+    state2.inventory.potionsMp = (state2.inventory.potionsMp || 0) + 2;
+    state2.questClaims.push(q.id);
+    state2.gold += q.gold;
+    return q;
+  }
+
+  // js/teleport88.js
+  var teleportStoneX88 = (province) => province?.isFarm || province?.id === "trangtrai" ? 840 : 960;
+  function teleportDestination88(s, id) {
+    const p = [...PROVINCES, FARM_MAP].find((p2) => p2.id === id);
+    return p && s.level >= p.minLevel ? p : null;
+  }
+  function stoneScreenRect88(view, camX, province) {
+    const scale = Math.max(view.width / 640, view.height / 360), ox = (view.width - 640 * scale) / 2, oy = (view.height - 360 * scale) / 2;
+    return { x: view.left + ox + (teleportStoneX88(province) - camX - 21) * scale, y: view.top + oy + (308 - 52 * 372 / 384) * scale, width: 42 * scale, height: 52 * scale };
+  }
+  var disposeStone88;
+  function installTeleportStone88(s, world2, ui2, renderer2) {
+    disposeStone88?.();
+    const canvas = document.getElementById("game-canvas"), hit = document.createElement("button");
+    let view = canvas.getBoundingClientRect();
+    const observer = new ResizeObserver(() => view = canvas.getBoundingClientRect());
+    observer.observe(canvas);
+    hit.id = "teleport-stone-hit";
+    hit.type = "button";
+    hit.setAttribute("aria-label", "\u0110\xE1 d\u1ECBch chuy\u1EC3n: ch\u1ECDn v\xE0 l\u01B0u b\u1EA3n \u0111\u1ED3");
+    hit.title = "\u0110\xE1 d\u1ECBch chuy\u1EC3n \xB7 Ch\u1ECDn map & l\u01B0u \u0111i\u1EC3m h\u1ED3i sinh";
+    hit.onclick = () => {
+      ui2.selectedMap88 = world2.province.id;
+      ui2.openModal("map", s, world2);
+    };
+    document.getElementById("viewport-stage").append(hit);
+    function update() {
+      const r = stoneScreenRect88(view, renderer2.camX || 0, world2.province);
+      hit.hidden = !!ui2.activeModal || r.x + r.width < view.left || r.x > view.right || r.y > view.bottom;
+      hit.style.transform = `translate3d(${r.x}px,${r.y}px,0)`;
+      hit.style.width = r.width + "px";
+      hit.style.height = r.height + "px";
+    }
+    disposeStone88 = () => {
+      observer.disconnect();
+      hit.remove();
+    };
+    update();
+    return { update };
+  }
+
+  // js/respawn.js
+  function respawnPoint(state2) {
+    const p = state2.respawnPoint;
+    if (p?.kind === "stone") {
+      const map = teleportDestination88(state2, p.provinceId);
+      if (map) return { provinceId: map.id, x: teleportStoneX88(map), y: 232 };
+    }
+    return p && HUB_MAPS.includes(p.provinceId) ? { provinceId: p.provinceId, x: 220, y: 232 } : { provinceId: "hanoi", x: 220, y: 232 };
+  }
+  function saveRespawnPoint(state2, provinceId) {
+    if (!HUB_MAPS.includes(provinceId)) return false;
+    state2.respawnPoint = { provinceId, x: 220, y: 232 };
+    return true;
+  }
+  function saveStoneRespawn88(state2, id) {
+    const map = teleportDestination88(state2, id);
+    if (!map || state2.provinceId !== id) return false;
+    state2.respawnPoint = { provinceId: id, kind: "stone" };
+    return true;
+  }
+
+  // js/heroProgression.js
+  function migrateHeroPotential(s) {
+    if (s.potentialVersion === 62) return;
+    s.statPoints ??= 0;
+    if (s.potentialVersion === 55) {
+      for (const key2 of ["STR", "AGI", "VIT", "INT", "SPI"]) {
+        const old = Math.max(0, s.stats[key2] || 0);
+        s.stats[key2] = Math.min(99, old);
+        s.statPoints += old - s.stats[key2];
+      }
+    } else {
+      s.stats = { STR: 0, AGI: 0, VIT: 0, INT: 0, SPI: 0 };
+      s.statPoints = Math.max(0, (s.level - 1) * 3);
+    }
+    s.potentialVersion = 62;
+  }
+  function racialBase(s) {
+    return baseHeroStats102(s.level, s.heroRace);
+  }
+
+  // js/petProgression.js
+  var petXpForNext = (level) => Math.ceil(6e3 * Math.pow(level, 3));
+  var REWARDS = ["exp", "hp", "mp", "damage", "crit", "gold"];
+  function ensurePet(p) {
+    if (p.id === "meo_den" && p.name === "M\xE8o \u0110en Ti\xEAn Tri") p.name = "\u0110\u1ED1m L\u1EEDa Ti\xEAn Tri";
+    if (p.id === "linh_cau" && p.name === "Linh C\u1EA9u Canh Tr\u01B0\u1EDDn") p.name = "H\u1ED9 V\u1EC7 T\xED Hon";
+    p.level = Math.max(1, Math.min(9, Math.floor(p.level || 1)));
+    p.exp = Math.max(0, Number(p.exp) || 0);
+    p.bonusRolls ??= [];
+    return p;
+  }
+  function petPickupRadius(p) {
+    return p ? 80 + (ensurePet(p).level - 1) * 22 : 0;
+  }
+  function grantPetXP(p, amount, rng = Math.random) {
+    if (!p) return 0;
+    ensurePet(p);
+    if (p.level === 9) {
+      p.exp = 0;
+      return 0;
+    }
+    p.exp += Math.max(0, Math.floor(amount));
+    let levels = 0;
+    while (p.level < 9 && p.exp >= petXpForNext(p.level)) {
+      p.exp -= petXpForNext(p.level);
+      p.level++;
+      levels++;
+      p.bonusRolls.push({ level: p.level, stat: REWARDS[Math.min(5, Math.floor(rng() * 6))], value: 0.02 });
+    }
+    if (p.level === 9) p.exp = 0;
+    return levels;
+  }
+  function petBonuses(p) {
+    const b = { exp: 0, hp: 0, mp: 0, damage: 0, crit: 0, gold: 0 };
+    if (p) {
+      for (const r of ensurePet(p).bonusRolls) if (r.stat in b) b[r.stat] += r.value;
+    }
+    return b;
+  }
+  function magnetLoot(dt, state2, world2, player2, companions, collect) {
+    const pet = state2.pets?.find((p) => p.uid === state2.activePetUid);
+    const radius = petPickupRadius(pet);
+    for (const drop of [...world2.drops]) {
+      const closePet = pet && Math.hypot(drop.x - player2.x, drop.y - player2.y) < radius;
+      const closeDisc = companions.some((a) => a.enabled && Math.hypot(drop.x - a.x, drop.y - a.y) < 145);
+      if (closePet || closeDisc) drop.magnetized = true;
+      if (!drop.magnetized) continue;
+      const dx = player2.x - drop.x, dy = player2.y - 12 - drop.y, d = Math.hypot(dx, dy), step = Math.min(d, dt * (260 + d * 3));
+      if (d < 15) {
+        collect(drop);
+        continue;
+      }
+      drop.x += dx / d * step;
+      drop.y += dy / d * step;
+      drop.vx = 0;
+      drop.vy = 0;
+    }
+  }
+
+  // js/farmSystems.js
+  var TREE_HARVEST_REQUIREMENTS = [99, 999, 999, 9999, 99999, 999999, 9999999, 99999999];
+  var BLUEPRINT_PRICES = { 2: 1e3, 3: 1e4, 4: 1e5, 5: 1e6, 6: 1e7, 7: 1e8, 8: 1e9, 9: 1e10 };
+  function ensureFarmSystems(s, now = Date.now()) {
+    s.farm ??= {};
+    const f = s.farm;
+    if (s.market?.listings) s.market.listings = s.market.listings.filter((i) => i.isPlayer || i.type !== "petEgg");
+    f.pasturePetUids = [...new Set(f.pasturePetUids || [])].filter((id) => s.pets.some((p) => p.uid === id)).slice(0, 2);
+    f.chest ??= { stacks: {}, gear: [], gold: 0 };
+    f.chest.stacks ??= {};
+    f.chest.gear ??= [];
+    f.chest.gold ??= 0;
+    f.devilTree ??= { level: 1, unlockedLevel: 1, harvestXP: 0, totalHarvests: 0, readyAt: now + 3e4 };
+    f.pastureTickAt ??= now;
+    s.inventory.devilFruit ??= {};
+    s.inventory.xpScrolls ??= 0;
+    s.gearBag ??= [];
+    s.wornGear ??= {};
+    if (f.pasturePetUids.includes(s.activePetUid)) s.activePetUid = null;
+    return f;
+  }
+  function advanceTree(t) {
+    while (t.level < 9 && t.level < t.unlockedLevel && t.harvestXP >= TREE_HARVEST_REQUIREMENTS[t.level - 1]) {
+      t.harvestXP -= TREE_HARVEST_REQUIREMENTS[t.level - 1];
+      t.level++;
+    }
+    if (t.level === 9) t.harvestXP = 0;
+  }
+  function harvestDevilTree(s, now = Date.now()) {
+    const t = ensureFarmSystems(s, now).devilTree;
+    if (s.provinceId !== "trangtrai" || now < t.readyAt) return false;
+    const level = t.level;
+    s.inventory.devilFruit[level] = (s.inventory.devilFruit[level] || 0) + level;
+    t.harvestXP++;
+    t.totalHarvests++;
+    t.readyAt = now + 3e4;
+    advanceTree(t);
+    return { fruitLevel: level, fruitCount: level, treeLevel: t.level };
+  }
+  function buyTreeBlueprint(s, requestedLevel = null) {
+    const t = ensureFarmSystems(s).devilTree, next = t.unlockedLevel + 1, cost = BLUEPRINT_PRICES[next];
+    if (requestedLevel !== null && requestedLevel !== next || !cost || s.gold < cost) return false;
+    s.gold -= cost;
+    t.unlockedLevel = next;
+    advanceTree(t);
+    return true;
+  }
+  function setPasturePet(s, uid) {
+    const f = ensureFarmSystems(s);
+    tickPasture(s);
+    if (s.provinceId !== "trangtrai" || !s.pets.some((p) => p.uid === uid)) return false;
+    const i = f.pasturePetUids.indexOf(uid);
+    if (i >= 0) {
+      f.pasturePetUids.splice(i, 1);
+      return true;
+    }
+    if (f.pasturePetUids.length >= 2) return false;
+    f.pasturePetUids.push(uid);
+    if (s.activePetUid === uid) s.activePetUid = null;
+    return true;
+  }
+  function tickPasture(s, now = Date.now()) {
+    const f = ensureFarmSystems(s, now), seconds = Math.max(0, Math.min(8 * 3600, (now - f.pastureTickAt) / 1e3));
+    if (now < f.pastureTickAt) return;
+    f.pastureTickAt = now;
+    for (const uid of f.pasturePetUids) {
+      const pet = s.pets.find((p) => p.uid === uid);
+      pet.farmXPBuffer = (pet.farmXPBuffer || 0) + seconds * 0.1;
+      const xp = Math.floor(pet.farmXPBuffer);
+      pet.farmXPBuffer -= xp;
+      if (xp) grantPetXP(pet, xp);
+    }
+  }
+  function pastureGuardChance(s) {
+    const f = ensureFarmSystems(s);
+    return Math.min(0.95, f.pasturePetUids.reduce((n, id) => {
+      const p = s.pets.find((p2) => p2.uid === id);
+      return n + 0.2 + ((p.level || 1) - 1) * 0.025 + (p.farmGuard ? 0.15 : 0);
+    }, 0));
+  }
+  function moveChestStack(s, key2, toChest, amount = 1) {
+    const f = ensureFarmSystems(s);
+    if (s.provinceId !== "trangtrai" || !Number.isSafeInteger(amount) || amount <= 0) return false;
+    const parts = key2.split(".");
+    if (["__proto__", "constructor", "prototype"].includes(parts.at(-1))) return false;
+    if (!(["stones", "potionsHp", "potionsMp", "xpScrolls"].includes(key2) || parts.length === 2 && ["herbs", "seeds", "devilFruit", "stoneTiers"].includes(parts[0]))) return false;
+    const bag = parts.length === 2 ? s.inventory[parts[0]] ??= {} : s.inventory, k = parts.at(-1), from = toChest ? bag : f.chest.stacks, to = toChest ? f.chest.stacks : bag, sourceKey = toChest ? k : key2, targetKey = toChest ? key2 : k;
+    if ((from[sourceKey] || 0) < amount) return false;
+    from[sourceKey] -= amount;
+    to[targetKey] = (to[targetKey] || 0) + amount;
+    return true;
+  }
+  function moveChestGold(s, toChest, amount) {
+    const f = ensureFarmSystems(s);
+    if (s.provinceId !== "trangtrai" || !Number.isSafeInteger(amount) || amount <= 0) return false;
+    const from = toChest ? s : f.chest, to = toChest ? f.chest : s;
+    if (from.gold < amount) return false;
+    from.gold -= amount;
+    to.gold += amount;
+    return true;
+  }
+  function moveChestGear(s, uid, toChest) {
+    const f = ensureFarmSystems(s);
+    if (s.provinceId !== "trangtrai") return false;
+    const from = toChest ? s.gearBag : f.chest.gear, to = toChest ? f.chest.gear : s.gearBag, i = from.findIndex((g) => g.uid === uid);
+    if (i < 0) return false;
+    to.push(from.splice(i, 1)[0]);
+    return true;
+  }
+  function upgradeDevilTree(s) {
+    const t = ensureFarmSystems(s).devilTree;
+    if (s.provinceId !== "trangtrai" || t.level >= 9 || t.harvestXP < TREE_HARVEST_REQUIREMENTS[t.level - 1]) return false;
+    const before = t.level;
+    if (t.level >= t.unlockedLevel) {
+      if (!buyTreeBlueprint(s, t.unlockedLevel + 1)) return false;
+    } else advanceTree(t);
+    return t.level > before;
+  }
+
+  // js/equipmentSystem.js
+  var GEAR_RARITIES = ["Tr\u1EAFng", "L\u1EE5c", "Lam", "T\xEDm", "Cam", "\u0110\u1ECF"];
+  var GEAR_COLORS = ["#eee7da", "#86cf7b", "#80bfff", "#c59bff", "#ffbe65", "#ff7974"];
+  var GEAR_SLOTS = ["staff", "robe", "hat", "boots", "ring", "amulet"];
+  var GEAR_SLOT_NAMES = { staff: "V\u0169 kh\xED", robe: "\xC1o", hat: "N\xF3n", boots: "Gi\xE0y", ring: "Trang s\u1EE9c 1", amulet: "Trang s\u1EE9c 2" };
+  var slotNames = GEAR_SLOT_NAMES;
+  function normalizeGear(g) {
+    g.rarity = Math.max(0, Math.min(5, Math.floor(g.rarity ?? (g.quality || 1) - 1)));
+    g.enhance = Math.max(0, Math.min(9, Math.floor(g.enhance || 0)));
+    g.level = Math.max(1, Math.min(120, Math.floor(Number(g.level) || 1)));
+    g.amount = Math.max(1, Number(g.amount) || 1);
+    return g;
+  }
+  function gearName(g) {
+    normalizeGear(g);
+    return `${GEAR_RARITIES[g.rarity]} \xB7 ${slotNames[g.slot] || "Trang b\u1ECB"} Lv.${g.level} +${g.enhance}`;
+  }
+  function ensureEquipment(s) {
+    s.inventory ??= { stones: 0 };
+    s.equip ??= { staff: 0, robe: 0, hat: 0, ring: 0 };
+    s.gearBag ??= [];
+    s.wornGear ??= {};
+    s.inventory.stoneTiers ??= {};
+    if (s.equipmentVersion !== 62) {
+      for (const slot of GEAR_SLOTS) {
+        const old = s.equip[slot] || 0;
+        s.equip[slot] = Math.min(9, old);
+        if (old > 9) s.inventory.stones += (old - 9) * 3;
+      }
+      s.equipmentVersion = 62;
+    }
+    for (const slot of GEAR_SLOTS) s.equip[slot] = Math.max(0, Math.min(9, s.equip[slot] || 0));
+    for (const g of [...s.gearBag, ...Object.values(s.wornGear)].filter(Boolean)) normalizeGear(g);
+    return s;
+  }
+  function gearStats(g) {
+    normalizeGear(g);
+    const rarity = [1, 1.12, 1.27, 1.45, 1.68, 1.95][g.rarity], enhance = 1 + g.enhance * 0.1 + g.enhance * g.enhance * 4e-3, p = gearLevelPower102(g.level) * rarity * enhance;
+    const w = { staff: [1, 1.1, 2, 4, 2e-3], robe: [0.02, 0.03, 18, 5, 0.035], hat: [0, 0.02, 12, 6, 0.015], boots: [0.04, 0.02, 10, 3, 0.025], ring: [0.15, 0.15, 4, 12, 3e-3], amulet: [0.12, 0.15, 5, 10, 8e-3] }[g.slot] || [0, 0, 0, 0, 0];
+    return { attack: p * w[0], spell: p * w[1], hp: p * w[2], mp: p * w[3], def: p * w[4], crit: Math.min(2e-3, (g.rarity + 1) * 8e-5 * enhance), xp: ["ring", "amulet"].includes(g.slot) ? Math.min(0.08, ((g.rarity + 1) * 2e-3 + g.level * 2e-4) * enhance) : 0 };
+  }
+  function allGear(s) {
+    ensureEquipment(s);
+    return [...s.gearBag, ...Object.values(s.wornGear)].filter(Boolean);
+  }
+  function gearScore(g) {
+    const b = gearStats(g);
+    return b.attack * 10 + b.spell * 6 + b.hp * 0.1 + b.mp * 0.08 + b.def * 4 + b.crit * 200;
+  }
+  function equipBestGear(s) {
+    ensureEquipment(s);
+    let count = 0;
+    for (const slot of GEAR_SLOTS) {
+      const current = s.wornGear[slot], best = s.gearBag.filter((g) => g.slot === slot && g.level <= (s.level || 1)).sort((a, b) => gearScore(b) - gearScore(a))[0];
+      if (best && (!current || gearScore(best) > gearScore(current))) {
+        s.gearBag = s.gearBag.filter((g) => g.uid !== best.uid);
+        if (current) s.gearBag.push(current);
+        s.wornGear[slot] = best;
+        count++;
+      }
+    }
+    return count;
+  }
+  function stoneCount(s, tier) {
+    ensureEquipment(s);
+    return tier === 1 ? s.inventory.stones || 0 : s.inventory.stoneTiers[tier] || 0;
+  }
+  function enhanceChance(level, tier = 1) {
+    return Math.min(0.98, [1, 0.95, 0.9, 0.82, 0.72, 0.6, 0.48, 0.36, 0.25][Math.max(0, Math.min(8, level))] + (Math.max(1, Math.min(9, tier)) - 1) * 0.06);
+  }
+  function enhancementQuote(s, id, tier = 1) {
+    ensureEquipment(s);
+    const base = id.startsWith("base:"), g = base ? null : allGear(s).find((g2) => g2.uid === id), slot = id.slice(5), level = base ? s.equip[slot] : g?.enhance;
+    if (!Number.isInteger(tier) || tier < 1 || tier > 9 || base && !GEAR_SLOTS.includes(slot) || level == null) return null;
+    return { g, base, slot, level, stones: 1 + Math.floor(level / 3), gold: Math.ceil((100 + level * 100) * (1 + (g?.rarity || 0) * 0.3) * (g ? 1 + (g.level - 1) / 20 : 1)), chance: level >= 9 ? 0 : enhanceChance(level, tier) };
+  }
+  function enhanceGear(s, id, tier = 1, rng = Math.random) {
+    const q = enhancementQuote(s, id, tier);
+    if (!q || q.level >= 9) return { ok: false, message: "Trang b\u1ECB kh\xF4ng h\u1EE3p l\u1EC7 ho\u1EB7c \u0111\xE3 +9." };
+    if (stoneCount(s, tier) < q.stones || s.gold < q.gold) return { ok: false, message: "Kh\xF4ng \u0111\u1EE7 \u0111\xE1 ho\u1EB7c v\xE0ng." };
+    if (tier === 1) s.inventory.stones -= q.stones;
+    else s.inventory.stoneTiers[tier] -= q.stones;
+    s.gold -= q.gold;
+    const success = rng() < q.chance, next = success ? q.level + 1 : q.level >= 4 ? q.level - 1 : q.level;
+    if (q.base) s.equip[q.slot] = next;
+    else {
+      q.g.enhance = next;
+      q.g.name = gearName(q.g);
+    }
+    return { ok: true, success, level: next, message: success ? "C\u01B0\u1EDDng h\xF3a th\xE0nh c\xF4ng +" + next : next < q.level ? "Th\u1EA5t b\u1EA1i, gi\u1EA3m v\u1EC1 +" + next : "Th\u1EA5t b\u1EA1i, gi\u1EEF +" + next };
+  }
+  function quickEnhance(s, id, tier = 1, rng = Math.random, limit = 20) {
+    let attempts = 0, result;
+    while (attempts < Math.min(20, limit)) {
+      result = enhanceGear(s, id, tier, rng);
+      if (!result.ok) break;
+      attempts++;
+      if (result.level === 9) break;
+    }
+    return { attempts, level: enhancementQuote(s, id, tier)?.level, message: attempts ? `\u0110\xE3 c\u01B0\u1EDDng h\xF3a ${attempts} l\u01B0\u1EE3t \xB7 +${enhancementQuote(s, id, tier)?.level}` : result?.message };
+  }
+  function fuseGear(s, mainUid, materialUids, rng = Math.random) {
+    ensureEquipment(s);
+    const main = allGear(s).find((g) => g.uid === mainUid), mats = materialUids.map((id) => s.gearBag.find((g) => g.uid === id));
+    if (!main || main.rarity === 5 || materialUids.length !== 2 || (/* @__PURE__ */ new Set([mainUid, ...materialUids])).size !== 3 || mats.some((g) => !g || g.slot !== main.slot || g.rarity !== main.rarity || g.enhance > 0)) return { ok: false, message: "Ch\u1ECDn \u0111\u1ED3 ch\xEDnh v\xE0 2 nguy\xEAn li\u1EC7u c\xF9ng lo\u1EA1i/m\xE0u, ch\u01B0a c\u01B0\u1EDDng h\xF3a. \u0110\u1ED3 \u0111\xE3 c\u01B0\u1EDDng h\xF3a \u0111\u01B0\u1EE3c b\u1EA3o v\u1EC7." };
+    s.gearBag = s.gearBag.filter((g) => !materialUids.includes(g.uid));
+    const success = rng() < [0.85, 0.75, 0.65, 0.55, 0.4][main.rarity];
+    if (success) {
+      main.rarity++;
+      main.quality = main.rarity + 1;
+      main.level = Math.max(main.level, ...mats.map((g) => g.level));
+      main.amount = Math.max(main.amount, ...mats.map((g) => g.amount));
+      main.name = gearName(main);
+    }
+    return { ok: true, success, main, message: success ? "Dung h\u1EE3p th\xE0nh c\xF4ng: " + gearName(main) : "Dung h\u1EE3p th\u1EA5t b\u1EA1i: gi\u1EEF \u0111\u1ED3 ch\xEDnh v\xE0 c\u1EA5p c\u01B0\u1EDDng h\xF3a; m\u1EA5t 2 nguy\xEAn li\u1EC7u." };
+  }
+  function quickFuseGear(s, rng = Math.random) {
+    for (const main of allGear(s).sort((a, b) => a.rarity - b.rarity || b.enhance - a.enhance)) {
+      if (main.rarity >= 5) continue;
+      const mats = s.gearBag.filter((g) => g.uid !== main.uid && g.rarity === main.rarity && g.slot === main.slot && g.enhance === 0).slice(0, 2);
+      if (mats.length === 2) return fuseGear(s, main.uid, mats.map((g) => g.uid), rng);
+    }
+    return { ok: false, message: "Ch\u01B0a c\xF3 \u0111\u1EE7 3 m\xF3n c\xF9ng lo\u1EA1i/m\xE0u; kh\xF4ng d\xF9ng \u0111\u1ED3 \u0111\xE3 c\u01B0\u1EDDng h\xF3a l\xE0m nguy\xEAn li\u1EC7u." };
+  }
+  function mergeStones(s, tier) {
+    if (!Number.isInteger(tier) || tier < 1 || tier >= 9 || stoneCount(s, tier) < 3) return false;
+    if (tier === 1) s.inventory.stones -= 3;
+    else s.inventory.stoneTiers[tier] -= 3;
+    s.inventory.stoneTiers[tier + 1] = (s.inventory.stoneTiers[tier + 1] || 0) + 1;
+    return true;
+  }
+
+  // js/lootEconomy.js
+  var DROP_RATES = { gold: 1, bossGold: 1, stone: 0.08, bossStone: 0.65, diamond: 2e-3, bossDiamond: 0.05, gear: 0.08, bossGear: 0.5, xpScroll: 5e-3, bossXpScroll: 0.03, jewel: 0.01 };
+  function rollGear(province = {}, rng = Math.random) {
+    const slots = GEAR_SLOTS, slot = slots[Math.min(slots.length - 1, Math.floor(rng() * slots.length))], level = Math.max(1, province.minLevel || 1), r = rng(), quality = r < 5e-4 ? 6 : r < 3e-3 ? 5 : r < 0.015 ? 4 : r < 0.06 ? 3 : r < 0.25 ? 2 : 1;
+    return { slot, level, quality, rarity: quality - 1, enhance: 0, name: GEAR_SLOT_NAMES[slot] + ` Lv.${level} +${quality}`, amount: Math.ceil((2 + level * 0.4) * quality) };
+  }
+  function gearBonuses(s) {
+    ensureEquipment(s);
+    const b = { attack: 0, spell: 0, def: 0, hp: 0, mp: 0, crit: 0, xp: 0 };
+    for (const g of Object.values(s.wornGear)) {
+      if (!g) continue;
+      const stats = gearStats({ ...g, level: Math.min(g.level, s.level || 1) });
+      for (const k of Object.keys(b)) b[k] += stats[k] || 0;
+    }
+    for (const slot of GEAR_SLOTS) if (!s.wornGear[slot] && s.equip[slot] > 0) {
+      const stats = gearStats({ slot, level: s.level || 1, rarity: 0, enhance: s.equip[slot], amount: 1 });
+      for (const k of Object.keys(b)) b[k] += stats[k] || 0;
+    }
+    return b;
+  }
+  function equipHeroGear(s, uid) {
+    s.gearBag ??= [];
+    s.wornGear ??= {};
+    const i = s.gearBag.findIndex((g2) => g2.uid === uid);
+    if (i < 0 || s.gearBag[i].level > (s.level || 1)) return false;
+    const g = s.gearBag.splice(i, 1)[0];
+    if (s.wornGear[g.slot]) s.gearBag.push(s.wornGear[g.slot]);
+    s.wornGear[g.slot] = g;
+    return true;
+  }
+  function unequipHeroGear(s, slot) {
+    s.gearBag ??= [];
+    s.wornGear ??= {};
+    if (!s.wornGear[slot]) return false;
+    s.gearBag.push(s.wornGear[slot]);
+    delete s.wornGear[slot];
+    return true;
+  }
+  function consumeXpScroll(s, now = Date.now()) {
+    if (!(s.inventory.xpScrolls > 0) || s.hp <= 0) return false;
+    s.inventory.xpScrolls--;
+    s.xpBoostUntil = Math.max(now, s.xpBoostUntil || 0) + 15 * 6e4;
+    return true;
+  }
+
+  // js/heroRaces.js
+  var HERO_RACES = Object.freeze({
+    dragon: { id: "dragon", name: "T\u1ED9c R\u1ED3ng", title: "Long du\u1EC7", description: "Chi\u1EBFn binh t\xF3c v\xE0ng \xB7 th\u1EE9c t\u1EC9nh th\xE0nh r\u1ED3ng.", form: "dragon", awakening: "H\xF3a R\u1ED3ng", portrait: "portrait.png" },
+    slime: { id: "slime", name: "T\u1ED9c Slime", title: "Linh d\u1ECBch", description: "D\xE1ng ng\u01B0\u1EDDi xanh ng\u1ECDc \xB7 th\u1EE9c t\u1EC9nh th\xE0nh slime.", form: "slime-awakened", awakening: "Ch\xE2n Th\u1EC3 Slime", portrait: "hero-slime-portrait.png" },
+    demon: { id: "demon", name: "T\u1ED9c \xC1c Qu\u1EF7", title: "Ma du\u1EC7", description: "Gi\xE1p tay v\xE0 s\u1EEBng \u0111en \xB7 th\u1EE9c t\u1EC9nh ma l\u1EF1c.", form: "demon-awakened", awakening: "Th\u1EE9c T\u1EC9nh \xC1c Qu\u1EF7", portrait: "hero-demon-portrait.png" }
+  });
+  function heroRace(value) {
+    return HERO_RACES[typeof value === "string" ? value : value?.heroRace] || HERO_RACES.dragon;
+  }
+
+  // js/data/items.js
+  var ACADEMIES = {
+    hoa: {
+      id: "hoa",
+      name: "H\u1ECFa Ph\xF9 L\u1EE5c",
+      desc: "Tinh th\xF4ng h\u1ECFa thu\u1EADt & b\xF9a n\u1ED5, s\xE1t th\u01B0\u01A1ng ph\xE9p b\xF9ng n\u1ED5 m\u1EA1nh m\u1EBD.",
+      bonus: { INT: 4, STR: 2 },
+      palette: {
+        robe: ["#ffb088", "#e63b2e", "#9e1c20", "#540c14"],
+        trim: ["#fff0a6", "#f0b424", "#a86c10", "#593408"],
+        hair: ["#3a221c", "#261412", "#14090a", "#090406"],
+        hat: ["#c42b2b", "#8a1820", "#4d0b14", "#29050a"],
+        crystal: ["#ffffff", "#ffd866", "#ff6a2b", "#c41e1e"]
+      }
+    },
+    thuy: {
+      id: "thuy",
+      name: "Th\u1EE7y \u1EA4n S\u01B0",
+      desc: "Kh\u1ED1ng ch\u1EBF b\u0103ng th\u1EE7y & h\u1ED3i ph\u1EE5c linh l\u1EF1c, b\u1EC1n b\u1EC9 giao tranh d\xE0i h\u01A1i.",
+      bonus: { SPI: 4, VIT: 2 },
+      palette: {
+        robe: ["#9ce8ff", "#2e8ce6", "#18509e", "#0b2654"],
+        trim: ["#ffffff", "#a8dcff", "#5c92c4", "#2e5278"],
+        hair: ["#283b66", "#1a2647", "#10162b", "#080b17"],
+        hat: ["#256bc4", "#174285", "#0c2452", "#06122b"],
+        crystal: ["#ffffff", "#b4f4ff", "#38b6ff", "#1560bd"]
+      }
+    },
+    loi: {
+      id: "loi",
+      name: "L\xF4i Ph\xE1p Gi\u1EA3",
+      desc: "T\u1ED1c \u0111\u1ED9 thi tri\u1EC3n & ch\xED m\u1EA1ng c\u1EF1c cao, tri\u1EC7u h\u1ED3i thi\xEAn l\xF4i li\xEAn ho\xE0n.",
+      bonus: { AGI: 4, INT: 2 },
+      palette: {
+        robe: ["#e4a8ff", "#9b42e6", "#5c1e9e", "#2d0b54"],
+        trim: ["#fff8b8", "#ffd447", "#b58112", "#5e3e08"],
+        hair: ["#dad4eb", "#a49bc2", "#6c638c", "#3b3552"],
+        hat: ["#7430b8", "#4c1a82", "#2b0c52", "#150529"],
+        crystal: ["#ffffff", "#f5b8ff", "#b84aff", "#6818b8"]
+      }
+    }
+  };
+  var HERBS = {
+    huyet_nguyet: {
+      id: "huyet_nguyet",
+      name: "Linh Th\u1EA3o Huy\u1EBFt Nguy\u1EC7t",
+      seedCost: 250,
+      growSec: 36,
+      sellGold: 1150,
+      sellDiamond: 2,
+      hpRestore: 600,
+      color: ["#ff4d6d", "#c9184a", "#800f2f"],
+      desc: "Th\u1EA3o d\u01B0\u1EE3c \xE1nh tr\u0103ng \u0111\u1ECF, b\xE1n gi\xE1 cao ho\u1EB7c luy\u1EC7n \u0111an t\u0103ng c\xF4ng k\xEDch."
+    },
+    nam_tim: {
+      id: "nam_tim",
+      name: "N\u1EA5m T\xEDm C\u1ED5 Ng\u1EEF",
+      seedCost: 420,
+      growSec: 52,
+      sellGold: 1950,
+      sellDiamond: 4,
+      mpRestore: 450,
+      color: ["#e0aaff", "#9d4edd", "#5a189a"],
+      desc: "H\u1EA5p th\u1EE5 linh kh\xED c\u1ED5 ng\u1EEF, h\u1ED3i ph\u1EE5c MP d\u1ED3i d\xE0o v\xE0 r\u1EA5t \u0111\u01B0\u1EE3c s\u0103n \u0111\xF3n \u1EDF Ch\u1EE3."
+    },
+    hoa_bang: {
+      id: "hoa_bang",
+      name: "Hoa B\u0103ng Tinh Th\u1EC3",
+      seedCost: 680,
+      growSec: 72,
+      sellGold: 3200,
+      sellDiamond: 7,
+      expBonus: 180,
+      color: ["#caf0f8", "#48cae4", "#0077b6"],
+      desc: "B\xF4ng hoa k\u1EBFt tinh t\u1EEB s\u01B0\u01A1ng l\u1EA1nh v\xF9ng cao, d\xF9ng ch\u1EBF b\xF9a & b\xE1n sinh l\u1EDDi l\u1EDBn."
+    }
+  };
+  var FARM_STEP_NAMES = [
+    "0. \u0110\u1EA5t Hoang",
+    "1. \u0110\xE3 X\u1EDBi \u0110\u1EA5t Ph\xE9p",
+    "2. \u0110\xE3 Gieo H\u1EA1t",
+    "3. \u0110ang T\u01B0\u1EDBi & B\xF3n Ph\xE2n",
+    "4. Ph\xE1t Sinh S\xE2u B\u1ECD / B\u1ECD L\u1EEDa!",
+    "5. \u0110ang Sinh Tr\u01B0\u1EDFng S\u1EA1ch S\xE2u",
+    "6. Ch\xEDn M\u1ECDng \u2014 S\u1EB5n S\xE0ng Thu Ho\u1EA1ch!",
+    "7. H\xE9o \xDAa (Qu\xE1 H\u1EA1n 24h)"
+  ];
+  var PETS_CATALOG = [
+    // Tier A
+    { id: "meo_den", name: "\u0110\u1ED1m L\u1EEDa Ti\xEAn Tri", tier: "A", fx: "wisp", color: "#a855f7", goldBonus: 0.15, mpRegen: 4, atkPct: 0.18, desc: "+15% V\xE0ng r\u01A1i & h\u1ED3i MP." },
+    { id: "coc_vang", name: "C\xF3c V\xE0ng Ng\u1EADm Ti\u1EC1n", tier: "A", fx: "slime", color: "#facc15", defBonus: 0.18, goldBonus: 0.2, atkPct: 0.15, desc: "+18% Ph\xF2ng Th\u1EE7 & +20% V\xE0ng." },
+    { id: "doi_tinh", name: "D\u01A1i Tinh Th\u1EC3", tier: "A", fx: "bat", color: "#38bdf8", critBonus: 0.08, atkPct: 0.22, desc: "+8% Ch\xED M\u1EA1ng & h\u1ED7 tr\u1EE3 \u0111\xE1nh t\u1EA7m xa." },
+    { id: "linh_cau", name: "H\u1ED9 V\u1EC7 T\xED Hon", tier: "A", fx: "ghost", color: "#fb923c", farmGuard: true, atkPct: 0.24, desc: "Canh gi\u1EEF V\u01B0\u1EDDn Linh Th\u1EA3o & \u0111\u1EA5m h\u1ED7 tr\u1EE3." },
+    // Tier S
+    { id: "tieu_long", name: "Ti\u1EC3u Long Tinh Th\u1EC3", tier: "S", fx: "wisp", color: "#22d3ee", critBonus: 0.15, atkBonus: 0.22, atkPct: 0.42, desc: "Phun c\u1EA7u n\u0103ng l\u01B0\u1EE3ng, +15% Ch\xED M\u1EA1ng, +22% S\xE1t Th\u01B0\u01A1ng." },
+    { id: "ho_ly_tinh", name: "H\u1ED3 Ly Ch\xEDn \u0110u\xF4i", tier: "S", fx: "ghost", color: "#f472b6", mpRegen: 12, spellBonus: 0.25, atkPct: 0.45, desc: "+25% S\xE1t Th\u01B0\u01A1ng Ph\xE9p & h\u1ED3i MP li\xEAn t\u1EE5c." },
+    // Tier SSR
+    { id: "phuong_hoang", name: "Ph\u01B0\u1EE3ng Ho\xE0ng L\u1EEDa", tier: "SSR", fx: "spirit-flame", color: "#ff6b2b", atkBonus: 0.4, reviveOnce: true, farmGuard: true, atkPct: 0.78, desc: "H\u1ED3i sinh 1 l\u1EA7n m\u1ED7i b\u1EA3n \u0111\u1ED3, +40% C\xF4ng & b\u1EA3o v\u1EC7 n\xF4ng tr\u1EA1i!" },
+    { id: "co_long", name: "C\u1ED5 Long Th\u1EA7n Tho\u1EA1i", tier: "SSR", fx: "arcane-orb", color: "#ffd84a", atkBonus: 0.45, allStatsPct: 0.25, farmGuard: true, atkPct: 0.85, desc: "H\xE0o quang C\u1ED5 Long: +45% C\xF4ng, +25% to\xE0n ch\u1EC9 s\u1ED1 & t\u1EF1 \u0111\xE1nh + gi\u1EEF v\u01B0\u1EDDn!" }
+  ];
+  var MOUNTS = [
+    { id: "none", name: "\u0110i B\u1ED9", domain: "T\u1EF1 do", speedBonus: 0, costGold: 0, desc: "Di chuy\u1EC3n b\u1EB1ng hai ch\xE2n." },
+    { id: "su_tu", name: "S\u01B0 T\u1EED L\u1EEDa Ho\xE0ng Kim", domain: "M\u1EB7t \u0110\u1EA5t", speedBonus: 0.45, costGold: 2500, desc: "[M\u1EB7t \u0110\u1EA5t] +45% T\u1ED1c \u0110\u1ED9, b\u1EDDm l\u1EEDa uy m\xE3nh c\xE0n qu\xE9t \u0111\u1ECBa h\xECnh." },
+    { id: "dai_bang", name: "\u0110\u1EA1i B\xE0ng B\xE3o T\u1ED1", domain: "Tr\xEAn Kh\xF4ng", speedBonus: 0.65, costGold: 12e3, desc: "[Tr\xEAn Kh\xF4ng] +65% T\u1ED1c \u0110\u1ED9 bay l\u01B0\u1EE3n, s\u1EA3i c\xE1nh th\u1ED1ng l\u0129nh b\u1EA7u tr\u1EDDi." },
+    { id: "ca_map", name: "C\xE1 M\u1EADp S\xF3ng Th\u1EA7n", domain: "\u0110\u1EA1i D\u01B0\u01A1ng", speedBonus: 0.8, costGold: 28e3, desc: "[\u0110\u1EA1i D\u01B0\u01A1ng] +80% T\u1ED1c \u0110\u1ED9 l\u01B0\u1EDBt tr\xEAn ng\u1ECDn s\xF3ng xanh hung m\xE3nh." },
+    { id: "ca_voi", name: "C\xE1 Voi Lam Huy\u1EC1n Tho\u1EA1i", domain: "\u0110\u1EA1i D\u01B0\u01A1ng", speedBonus: 0.95, costGold: 65e3, desc: "[\u0110\u1EA1i D\u01B0\u01A1ng] +95% T\u1ED1c \u0110\u1ED9, linh th\xFA bi\u1EC3n kh\u01A1i phun tr\xE0o linh th\u1EE7y." },
+    { id: "rong_xanh", name: "R\u1ED3ng Thi\xEAng \u0110\u1EA1i Vi\u1EC7t", domain: "Th\u1EA7n Tho\u1EA1i", speedBonus: 1.25, costGold: 13e4, desc: "[Th\u1EA7n Tho\u1EA1i] +125% T\u1ED1c \u0110\u1ED9 & h\xE0o quang r\u1ED3ng thi\xEAng r\u1EF1c s\xE1ng." }
+  ];
+  var EQUIP_SLOTS = [
+    { id: "staff", name: "V\u0169 kh\xED", stat: "atk", base: 1 },
+    { id: "robe", name: "\xC1o", stat: "def", base: 1 },
+    { id: "hat", name: "N\xF3n", stat: "maxHp", base: 1 },
+    { id: "boots", name: "Gi\xE0y", stat: "maxHp", base: 1 },
+    { id: "ring", name: "Trang s\u1EE9c 1", stat: "maxMp", base: 1 },
+    { id: "amulet", name: "Trang s\u1EE9c 2", stat: "maxMp", base: 1 }
+  ];
+  var DRAGON_JEWELS = [
+    "Ng\u1ECDc Linh 1 (Th\u0103ng Long)",
+    "Ng\u1ECDc Linh 2 (H\u1EA1 Long)",
+    "Ng\u1ECDc Linh 3 (B\u1EA3n Gi\u1ED1c)",
+    "Ng\u1ECDc Linh 4 (H\u1ED3ng L\u0129nh)",
+    "Ng\u1ECDc Linh 5 (Ch\u01B0 \u0110\u0103ng Ya)",
+    "Ng\u1ECDc Linh 6 (B\xE0 \u0110en)",
+    "Ng\u1ECDc Linh 7 (S\xF4ng H\u1EADu)"
+  ];
+  var MARKET_TAX = {
+    gold: 0.05,
+    // Thuế 5% trên giao dịch Vàng
+    diamond: 0.02
+    // Thuế 2% trên giao dịch Kim Cương / Linh Thạch
+  };
+  var MARKET_ITEMS_BASE = [
+    { id: "stone_1", name: "\u0110\xE1 C\u01B0\u1EDDng H\xF3a Linh Th\u1EA1ch", currency: "gold", basePrice: 650, type: "stone", amount: 1, desc: "Nguy\xEAn li\u1EC7u \u0111\u1EADp \u0111\u1ED3 L\xF2 R\xE8n +0  th\xE0nh  +15." },
+    { id: "egg_pet_a", name: "Tr\u1EE9ng Pet Huy\u1EC1n B\xED (Tier A)", currency: "gold", basePrice: 4800, type: "petEgg", amount: 1, desc: "N\u1EDF ng\u1EABu nhi\xEAn 1 Pet Tier A \u0111\u1EC3 luy\u1EC7n ho\u1EB7c Tr\xF9ng \xD4n." },
+    { id: "seed_hy", name: "H\u1EA1t Linh Th\u1EA3o Huy\u1EBFt Nguy\u1EC7t", currency: "gold", basePrice: 240, type: "seed", seedId: "huyet_nguyet", amount: 1, desc: "Gieo tr\u1ED3ng trong V\u01B0\u1EDDn Linh Th\u1EA3o 8 b\u01B0\u1EDBc." },
+    { id: "seed_nt", name: "H\u1EA1t N\u1EA5m T\xEDm C\u1ED5 Ng\u1EEF", currency: "gold", basePrice: 410, type: "seed", seedId: "nam_tim", amount: 1, desc: "N\u1EA5m qu\xFD gi\xE1 tr\u1ECB kinh t\u1EBF cao." },
+    { id: "seed_hb", name: "H\u1EA1t Hoa B\u0103ng Tinh Th\u1EC3", currency: "diamond", basePrice: 3, type: "seed", seedId: "hoa_bang", amount: 1, desc: "Hoa b\u0103ng hi\u1EBFm, giao d\u1ECBch b\u1EB1ng Kim C\u01B0\u01A1ng (thu\u1EBF 2%)." },
+    { id: "stone_pack", name: "T\xFAi 10 \u0110\xE1 Linh Th\u1EA1ch Cao C\u1EA5p", currency: "diamond", basePrice: 8, type: "stone", amount: 10, desc: "\u0110\u1EADp Ph\xE1p Kh\xED m\u1ED1c +9 tr\u1EDF l\xEAn." },
+    { id: "jewel_chest", name: "M\u1EA3nh Ng\u1ECDc Linh C\u1ED5 Ng\u1EEF", currency: "diamond", basePrice: 25, type: "jewel", amount: 1, desc: "Nh\u1EADn ngay 1 vi\xEAn Ng\u1ECDc Linh Vi\u1EC7t c\xF2n thi\u1EBFu." }
+  ];
+
+  // js/mountProgression.js
+  var CARE_COOLDOWN = 3e4;
+  var mountXpForNext = (level) => Math.ceil(1500 * Math.pow(level, 2.2));
+  var EXP = { su_tu: 0.02, dai_bang: 0.035, ca_map: 0.04, ca_voi: 0.05, rong_xanh: 0.07 };
+  function ensureMountProgression(state2) {
+    state2.mountProgression ??= {};
+    for (const id of state2.ownedMounts || []) if (id !== "none" && MOUNTS.some((m) => m.id === id)) {
+      const r = state2.mountProgression[id] ??= { level: 1, exp: 0 };
+      r.level = Math.max(1, Math.min(9, Math.floor(r.level || 1)));
+      r.exp = Math.max(0, Number(r.exp) || 0);
+      if (r.level === 9) r.exp = 0;
+    }
+    return state2.mountProgression;
+  }
+  function grantMountXP(state2, id, amount) {
+    const r = ensureMountProgression(state2)[id];
+    if (!r || r.level === 9) return 0;
+    r.exp += Math.max(0, Math.floor(amount));
+    let count = 0;
+    while (r.level < 9 && r.exp >= mountXpForNext(r.level)) {
+      r.exp -= mountXpForNext(r.level);
+      r.level++;
+      count++;
+    }
+    if (r.level === 9) r.exp = 0;
+    return count;
+  }
+  function mountStats(state2, id) {
+    const r = ensureMountProgression(state2)[id], spec = MOUNTS.find((m) => m.id === id);
+    if (!r || !spec) return { speed: 0, exp: 0, level: 0 };
+    return { speed: spec.speedBonus + (r.level - 1) * 0.03, exp: (EXP[id] || 0) + (r.level - 1) * 5e-3, level: r.level };
+  }
+  function activeMountBonuses(state2) {
+    return state2.awakenedTimer > 0 ? { speed: 0, exp: 0, level: 0 } : mountStats(state2, state2.activeMount);
+  }
+  function nurtureAnimal(state2, kind, id, now = Date.now(), rng = Math.random) {
+    if (state2.provinceId !== "trangtrai") return { ok: false, message: "Ch\u1EC9 ch\u0103m s\xF3c t\u1EA1i Trang Tr\u1EA1i." };
+    const animal = kind === "pet" ? state2.pets?.find((p) => p.uid === id) : kind === "mount" ? ensureMountProgression(state2)[id] : null;
+    if (!animal) return { ok: false, message: "B\u1EA1n ch\u01B0a s\u1EDF h\u1EEFu linh th\xFA n\xE0y." };
+    if (kind === "pet") ensurePet(animal);
+    if (animal.level >= 9) return { ok: false, message: "\u0110\xE3 \u0111\u1EA1t c\u1EA5p t\u1ED1i \u0111a." };
+    const wait = CARE_COOLDOWN - (now - (animal.lastCareAt || 0));
+    if (wait > 0) return { ok: false, message: "Linh th\xFA \u0111ang ngh\u1EC9 \xB7 c\xF2n " + Math.ceil(wait / 1e3) + " gi\xE2y." };
+    const herb = Object.keys(state2.inventory.herbs).find((k) => state2.inventory.herbs[k] > 0);
+    if (state2.gold < 100 || !herb) return { ok: false, message: "C\u1EA7n 100 v\xE0ng v\xE0 1 linh th\u1EA3o \u0111\xE3 thu ho\u1EA1ch." };
+    state2.gold -= 100;
+    state2.inventory.herbs[herb]--;
+    animal.lastCareAt = now;
+    const levels = kind === "pet" ? grantPetXP(animal, 750, rng) : grantMountXP(state2, id, 250);
+    return { ok: true, levels, message: "\u0110\xE3 ch\u0103m s\xF3c \xB7 +" + (kind === "pet" ? 750 : 250) + " XP" + (levels ? " \xB7 L\xEAn " + levels + " c\u1EA5p!" : ".") };
+  }
+
+  // js/levelGrowth.js
+  var GROWTH_KEYS = ["STR", "AGI", "VIT", "INT", "SPI"];
+  function companionAutoStats(d, profile = "ifrit") {
+    d.autoStats ??= { STR: 0, AGI: 0, VIT: 0, INT: 0, SPI: 0 };
+    for (const k of GROWTH_KEYS) d.autoStats[k] ??= 0;
+    d.autoAllocatedLevel ??= 1;
+    for (const k of GROWTH_KEYS) d.autoStats[k] = Math.min(99, d.autoStats[k]);
+    const order = profile === "zegion" ? ["STR", "STR", "VIT", "AGI", "SPI"] : ["INT", "INT", "SPI", "VIT", "AGI"];
+    while (d.autoAllocatedLevel < d.level) {
+      for (const k of order) {
+        const target = d.autoStats[k] < 99 ? k : GROWTH_KEYS.find((key2) => d.autoStats[key2] < 99);
+        if (target) d.autoStats[target]++;
+        else d.autoReserve = (d.autoReserve || 0) + 1;
+      }
+      d.autoAllocatedLevel++;
+    }
+    return d.autoStats;
+  }
+
+  // js/companionEquipment.js
+  var COMPANION_GEAR = Object.freeze({
+    hat: { id: "hat", name: "B\u0103ng tr\xE1n h\u1ED9 v\u1EC7", slot: "hat", stat: "SPI", amount: 3 },
+    robe: { id: "robe", name: "\xC1o cho\xE0ng h\u1ED9 v\u1EC7", slot: "robe", stat: "VIT", amount: 5 },
+    staff: { id: "staff", name: "Gi\xE1p tay chi\u1EBFn \u0111\u1EA5u", slot: "staff", stat: "STR", amount: 5 },
+    ring: { id: "ring", name: "Nh\u1EABn linh l\u1EF1c", slot: "ring", stat: "INT", amount: 5 }
+  });
+  function ensureCompanionEquipment(d) {
+    d.equipment ??= { hat: null, robe: null, staff: null, ring: null };
+    d.bag ??= [];
+    if (d.unlocked && !d.gearInitialized) {
+      for (const item of Object.values(COMPANION_GEAR)) d.bag.push({ uid: (d.characterId || "companion") + "-" + item.id, itemId: item.id });
+      d.gearInitialized = true;
+    }
+    return d;
+  }
+  function companionGearStats(d) {
+    ensureCompanionEquipment(d);
+    const stats = { STR: 0, AGI: 0, VIT: 0, INT: 0, SPI: 0 };
+    for (const item of Object.values(d.equipment)) {
+      const spec = COMPANION_GEAR[item?.itemId];
+      if (spec) stats[spec.stat] += spec.amount;
+    }
+    return stats;
+  }
+  function equipCompanionItem(d, uid) {
+    ensureCompanionEquipment(d);
+    if (!d.unlocked) return false;
+    const i = d.bag.findIndex((item2) => item2.uid === uid), item = d.bag[i], spec = COMPANION_GEAR[item?.itemId];
+    if (!spec) return false;
+    d.bag.splice(i, 1);
+    if (d.equipment[spec.slot]) d.bag.push(d.equipment[spec.slot]);
+    d.equipment[spec.slot] = item;
+    return true;
+  }
+  function unequipCompanionItem(d, slot) {
+    ensureCompanionEquipment(d);
+    if (!d.unlocked || !d.equipment[slot]) return false;
+    d.bag.push(d.equipment[slot]);
+    d.equipment[slot] = null;
+    return true;
+  }
+
+  // js/companionCatalog.js
+  var COMPANION_CATALOG = Object.freeze({ ifrit: { id: "ifrit", name: "Ifrit", profile: "ifrit", skin: "disciple-female", transform: "ifrit-dragon" }, zegion: { id: "zegion", name: "Zegion", profile: "zegion", skin: "zegion", transform: "zegion-beetle" }, lam_diem: { id: "lam_diem", name: "Lumier", profile: "ifrit", skin: "lumier", transform: "lumier-form" }, hai_lam: { id: "hai_lam", name: "Azur", profile: "zegion", skin: "azur", transform: "azur-form" } });
+  function ensureCollection(state2) {
+    state2.companionRoster ??= {};
+    const legacyNames = { lam_diem: "L\xE2m Di\u1EC7m", hai_lam: "H\u1EA3i Lam" };
+    for (const [id, oldName] of Object.entries(legacyNames)) {
+      const entry = COMPANION_CATALOG[id], record = state2.companionRoster[id];
+      if (record?.name === oldName) record.name = entry.name;
+      for (const slot of [state2.disciple, state2.secondDisciple]) if (slot?.characterId === id && slot.name === oldName) slot.name = entry.name;
+    }
+    for (const [id, entry] of Object.entries(COMPANION_CATALOG)) state2.companionRoster[id] ??= { id, name: entry.name, owned: false, level: 1, exp: 0 };
+    for (const [slot, fallback] of [[state2.disciple, "ifrit"], [state2.secondDisciple, "zegion"]]) {
+      if (!slot) continue;
+      slot.characterId ??= fallback;
+      const record = state2.companionRoster[slot.characterId];
+      if (record && slot.unlocked) {
+        record.owned = true;
+        record.level = slot.level;
+        record.exp = slot.exp || 0;
+        record.skillMastery = slot.skillMastery || {};
+        record.rangedSkill = slot.rangedSkill;
+        record.autoStats = { ...slot.autoStats };
+        record.autoAllocatedLevel = slot.autoAllocatedLevel;
+        record.equipment = slot.equipment;
+        record.bag = slot.bag;
+        record.gearInitialized = slot.gearInitialized;
+      }
+    }
+    return state2;
+  }
+  function selectedCompanion(state2, kind) {
+    const d = kind === "ifrit" ? state2.disciple : state2.secondDisciple;
+    return COMPANION_CATALOG[d?.characterId || (kind === "ifrit" ? "ifrit" : "zegion")];
+  }
+  function equipCompanion(state2, id, kind) {
+    ensureCollection(state2);
+    const entry = COMPANION_CATALOG[id], record = state2.companionRoster[id], slot = kind === "ifrit" ? state2.disciple : state2.secondDisciple, other = kind === "ifrit" ? state2.secondDisciple : state2.disciple;
+    if (!entry || !record?.owned || other?.unlocked && other.characterId === id) return false;
+    Object.assign(slot, { characterId: id, name: entry.name, unlocked: true, level: record.level, exp: record.exp || 0, autoStats: record.autoStats ? { ...record.autoStats } : void 0, autoAllocatedLevel: record.autoAllocatedLevel, equipment: record.equipment, bag: record.bag, gearInitialized: record.gearInitialized, rangedSkill: record.rangedSkill, skillMastery: record.skillMastery || {} });
+    return true;
+  }
+  function companionVisual(state2, kind, actor) {
+    const entry = selectedCompanion(state2, kind);
+    if (actor?.formTimer > 0) return entry.transform;
+    if (entry.id === "ifrit") return state2.disciple.rageTimer > 0 ? "disciple-rage" : "disciple-female";
+    return entry.skin;
+  }
+
+  // js/companionProgression.js
+  var COMPANION_SKILLS = Object.freeze({
+    ifrit: [{ id: "basic", name: "H\u1ECFa quy\u1EC1n", level: 1, mult: 0.7, cd: 0.9 }, { id: "fireball", name: "Ch\u01B0\u1EDFng l\u1EEDa", level: 6, mult: 1.1, cd: 2 }, { id: "lightning", name: "S\u1EA5m l\u1EEDa", level: 15, mult: 1.45, cd: 4 }, { id: "clones", name: "Ph\xE2n th\xE2n", level: 30, mult: 0.35, cd: 18 }, { id: "transform", name: "H\xF3a r\u1ED3ng l\u1EEDa", level: 40, mult: 1.5, cd: 30 }],
+    zegion: [{ id: "basic", name: "\u0110\u1EA5m xuy\xEAn gi\xE1p", level: 1, mult: 0.85, cd: 0.9 }, { id: "icelance", name: "Ch\u01B0\u1EDFng gi\xE1p", level: 6, mult: 0.9, cd: 2.5 }, { id: "mist", name: "S\u01B0\u01A1ng m\xF9", level: 10, mult: 0, cd: 11 }, { id: "lightning", name: "S\u1EA5m s\xE9t", level: 20, mult: 1.35, cd: 4.5 }, { id: "clones", name: "Ph\xE2n th\xE2n", level: 30, mult: 0.35, cd: 18 }, { id: "transform", name: "H\xF3a b\u1ECD", level: 40, mult: 1.5, cd: 30 }]
+  });
+  var companionXpForNext = companionXpCurve;
+  function ensureCompanionProgression(state2) {
+    if (!state2.secondDisciple) state2.secondDisciple = { name: "Zegion", unlocked: false, level: 1, mode: "attack" };
+    for (const d of [state2.disciple, state2.secondDisciple]) {
+      if (!["attack", "defend", "follow", "rest"].includes(d.mode)) d.mode = "attack";
+      ensureCompanionEquipment(d);
+      d.level = Math.max(1, Math.min(120, Math.floor(d.level || 1)));
+      if (!Number.isFinite(d.exp) || d.exp < 0) d.exp = 0;
+    }
+    for (const kind of ["ifrit", "zegion"]) {
+      const d = kind === "ifrit" ? state2.disciple : state2.secondDisciple;
+      companionAutoStats(d, selectedCompanion(state2, kind).profile);
+    }
+    ensureCollection(state2);
+    return state2;
+  }
+  function companionSkillCatalog(state2, kind) {
+    const d = kind === "ifrit" ? state2.disciple : state2.secondDisciple, entry = selectedCompanion(state2, kind);
+    return COMPANION_SKILLS[entry.profile].map((original) => {
+      let spec = original;
+      if (entry.id === "lam_diem") spec = { ...spec, id: spec.id === "fireball" ? "icelance" : spec.id, name: { basic: "Th\u1EE7y quy\u1EC1n", fireball: "Th\u1EE7y li\xEAn \u0111\u1EA1n", lightning: "Th\u1EE7y l\xF4i", transform: "Ch\xE2n th\u1EC3 Slime" }[spec.id] || spec.name };
+      if (entry.id === "hai_lam") spec = { ...spec, name: { basic: "H\u1EA3i quy\u1EC1n", icelance: "H\u1EA3i l\u01B0u", mist: "S\u01B0\u01A1ng bi\u1EC3n", lightning: "S\u1EA5m bi\u1EC3n", transform: "H\xF3a c\xE1 m\u1EADp" }[spec.id] || spec.name };
+      return spec.level === 6 && ["fireball", "icelance", "lightning"].includes(d.rangedSkill) ? { ...spec, id: d.rangedSkill, name: { fireball: "Ch\u01B0\u1EDFng l\u1EEDa", icelance: "B\u0103ng ti\u1EC5n", lightning: "Ch\u01B0\u1EDFng s\u1EA5m" }[d.rangedSkill] } : spec;
+    });
+  }
+  function unlockedCompanionSkills(state2, kind) {
+    ensureCompanionProgression(state2);
+    const d = kind === "ifrit" ? state2.disciple : state2.secondDisciple;
+    return d.unlocked ? companionSkillCatalog(state2, kind).filter((s) => d.level >= s.level && (d.level > 5 || s.id === "basic")) : [];
+  }
+  function grantCompanionXP(state2, enemyXp, kind = null) {
+    ensureCompanionProgression(state2);
+    const amount = Math.max(0, Math.floor((enemyXp || 0) * (kind ? 1 : 0.6) * (1 + Math.min(0.99, (petBonuses(state2.pets?.find((p) => p.uid === state2.activePetUid)).exp || 0) + ((state2.xpBoostUntil || 0) > Date.now() ? 0.25 : 0)))));
+    for (const [slot, d] of [["ifrit", state2.disciple], ["zegion", state2.secondDisciple]]) if (d.unlocked && (!kind || kind === slot)) {
+      d.exp += amount;
+      while (d.level < 120 && d.exp >= companionXpForNext(d.level)) {
+        d.exp -= companionXpForNext(d.level);
+        d.level++;
+      }
+      if (d.level === 120) d.exp = 0;
+    }
+    ensureCompanionProgression(state2);
+  }
+  function companionPower(state2, kind) {
+    const d = kind === "ifrit" ? state2.disciple : state2.secondDisciple;
+    const auto = companionAutoStats(d, selectedCompanion(state2, kind).profile), gear = companionGearStats(d), stats = Object.fromEntries(Object.keys(auto).map((k) => [k, auto[k] + gear[k]]));
+    const pet = state2.pets?.find((p) => p.uid === state2.activePetUid) || state2.pets?.find((p) => p.id === state2.activePet), bonus = petBonuses(pet);
+    return Math.min(999, (1 * 1.11 ** (d.level - 1) + stats.STR * 0.09 + stats.INT * 0.11 + stats.VIT * 0.02) * (1 + (bonus.damage || 0) + Math.max(pet?.atkBonus || 0, pet?.spellBonus || 0)));
+  }
+
+  // assets/painted/actions71-geometry.js
+  var actions71_geometry_default = { "flight71-slime-takeoff": { "pivot": [238, 408], "hand": [356, 167.5], "body": [82, 132, 357, 408], "unitHeight": 364 }, "flight71-slime-flight": { "pivot": [237.5, 370], "hand": [422, 172], "body": [41, 115, 423, 370], "unitHeight": 364 }, "flight71-slime-cast": { "pivot": [237.5, 371], "hand": [432, 164.5], "body": [45, 115, 433, 371], "unitHeight": 364 }, "flight71-slime-descend": { "pivot": [238, 419], "hand": [360, 217], "body": [79, 55, 361, 419], "unitHeight": 364 }, "flight71-demon-takeoff": { "pivot": [238, 409], "hand": [358, 147.5], "body": [58, 98, 359, 409], "unitHeight": 389 }, "flight71-demon-flight": { "pivot": [237.5, 369], "hand": [427, 159], "body": [39, 79, 428, 369], "unitHeight": 389 }, "flight71-demon-cast": { "pivot": [237.5, 369], "hand": [433, 151.5], "body": [42, 79, 434, 369], "unitHeight": 389 }, "flight71-demon-descend": { "pivot": [238, 420], "hand": [361, 213], "body": [77, 31, 362, 420], "unitHeight": 389 }, "companion71-baby-ifrit-takeoff": { "pivot": [156, 288], "hand": [287, 145.5], "body": [70, 50, 288, 288], "unitHeight": 244 }, "companion71-baby-ifrit-flight": { "pivot": [156.5, 249], "hand": [296, 136], "body": [57, 45, 297, 249], "unitHeight": 244 }, "companion71-baby-ifrit-cast": { "pivot": [156, 286], "hand": [271, 162.5], "body": [78, 42, 272, 286], "unitHeight": 244 }, "companion71-baby-ifrit-hurt": { "pivot": [156.5, 286], "hand": [247, 169], "body": [39, 44, 253, 286], "unitHeight": 244 }, "companion71-baby-ifrit-land": { "pivot": [156, 287], "hand": [259, 177], "body": [42, 79, 260, 287], "unitHeight": 244 }, "companion71-baby-zegion-takeoff": { "pivot": [156, 281], "hand": [273, 135.5], "body": [66, 34, 274, 281], "unitHeight": 260 }, "companion71-baby-zegion-flight": { "pivot": [156.5, 250], "hand": [296, 165], "body": [51, 27, 297, 250], "unitHeight": 260 }, "companion71-baby-zegion-cast": { "pivot": [156, 282], "hand": [267, 153], "body": [73, 22, 268, 282], "unitHeight": 260 }, "companion71-baby-zegion-hurt": { "pivot": [156.5, 281], "hand": [245, 156.5], "body": [33, 25, 267, 281], "unitHeight": 260 }, "companion71-baby-zegion-land": { "pivot": [156, 282], "hand": [248, 137], "body": [43, 50, 249, 282], "unitHeight": 260 }, "companion71-baby-lumier-takeoff": { "pivot": [156, 271], "hand": [277, 116], "body": [67, 24, 278, 271], "unitHeight": 256 }, "companion71-baby-lumier-flight": { "pivot": [156.5, 234], "hand": [296, 152], "body": [64, 24, 297, 234], "unitHeight": 256 }, "companion71-baby-lumier-cast": { "pivot": [156, 272], "hand": [266, 141.5], "body": [57, 16, 267, 272], "unitHeight": 256 }, "companion71-baby-lumier-hurt": { "pivot": [156.5, 272], "hand": [242, 136], "body": [20, 16, 267, 272], "unitHeight": 256 }, "companion71-baby-lumier-land": { "pivot": [156, 273], "hand": [264, 146], "body": [46, 48, 265, 273], "unitHeight": 256 }, "companion71-baby-azur-takeoff": { "pivot": [156, 281], "hand": [267, 120], "body": [81, 25, 268, 281], "unitHeight": 265 }, "companion71-baby-azur-flight": { "pivot": [156.5, 244], "hand": [293, 161], "body": [72, 16, 294, 244], "unitHeight": 265 }, "companion71-baby-azur-cast": { "pivot": [156, 281], "hand": [266, 149], "body": [66, 16, 267, 281], "unitHeight": 265 }, "companion71-baby-azur-hurt": { "pivot": [156.5, 281], "hand": [246, 144], "body": [31, 16, 263, 281], "unitHeight": 265 }, "companion71-baby-azur-land": { "pivot": [156, 282], "hand": [255, 142], "body": [45, 50, 256, 282], "unitHeight": 265 }, "companion71-child-ifrit-takeoff": { "pivot": [156, 271], "hand": [246, 132], "body": [79, 75, 247, 271], "unitHeight": 206 }, "companion71-child-ifrit-flight": { "pivot": [156.5, 236], "hand": [281, 148.5], "body": [72, 80, 282, 236], "unitHeight": 206 }, "companion71-child-ifrit-cast": { "pivot": [156, 271], "hand": [242, 135], "body": [94, 65, 243, 271], "unitHeight": 206 }, "companion71-child-ifrit-hurt": { "pivot": [156.5, 271], "hand": [203, 170], "body": [91, 65, 211, 271], "unitHeight": 206 }, "companion71-child-ifrit-land": { "pivot": [156, 269], "hand": [223, 173], "body": [79, 118, 224, 269], "unitHeight": 206 }, "companion71-child-zegion-takeoff": { "pivot": [156, 260], "hand": [239, 110], "body": [80, 59, 240, 260], "unitHeight": 220 }, "companion71-child-zegion-flight": { "pivot": [156.5, 221], "hand": [280, 144], "body": [68, 48, 281, 221], "unitHeight": 220 }, "companion71-child-zegion-cast": { "pivot": [156, 263], "hand": [240, 121.5], "body": [93, 43, 241, 263], "unitHeight": 220 }, "companion71-child-zegion-hurt": { "pivot": [156.5, 264], "hand": [212, 151], "body": [75, 44, 215, 264], "unitHeight": 220 }, "companion71-child-zegion-land": { "pivot": [156, 267], "hand": [218, 145], "body": [67, 90, 227, 267], "unitHeight": 220 }, "companion71-child-lumier-takeoff": { "pivot": [156, 257], "hand": [241, 120], "body": [78, 56, 242, 257], "unitHeight": 223 }, "companion71-child-lumier-flight": { "pivot": [156.5, 218], "hand": [276, 130], "body": [64, 43, 277, 218], "unitHeight": 223 }, "companion71-child-lumier-cast": { "pivot": [156, 258], "hand": [238, 109], "body": [82, 35, 239, 258], "unitHeight": 223 }, "companion71-child-lumier-hurt": { "pivot": [156.5, 257], "hand": [230, 179], "body": [73, 41, 231, 257], "unitHeight": 223 }, "companion71-child-lumier-land": { "pivot": [156, 257], "hand": [222, 160], "body": [62, 91, 223, 257], "unitHeight": 223 }, "companion71-child-azur-takeoff": { "pivot": [156, 250], "hand": [239, 111], "body": [93, 62, 240, 250], "unitHeight": 210 }, "companion71-child-azur-flight": { "pivot": [156.5, 217], "hand": [275, 127], "body": [68, 46, 276, 217], "unitHeight": 210 }, "companion71-child-azur-cast": { "pivot": [156, 248], "hand": [236, 116], "body": [93, 38, 237, 248], "unitHeight": 210 }, "companion71-child-azur-hurt": { "pivot": [156.5, 249], "hand": [200, 151], "body": [99, 46, 203, 249], "unitHeight": 210 }, "companion71-child-azur-land": { "pivot": [156, 248], "hand": [223, 147], "body": [72, 82, 224, 248], "unitHeight": 210 }, "companion71-adult-ifrit-takeoff": { "pivot": [214.5, 354], "hand": [311, 152], "body": [94, 109, 312, 354], "unitHeight": 280 }, "companion71-adult-ifrit-flight": { "pivot": [214, 317], "hand": [374, 173], "body": [67, 112, 375, 317], "unitHeight": 280 }, "companion71-adult-ifrit-cast": { "pivot": [214.5, 316], "hand": [394, 166], "body": [75, 112, 395, 316], "unitHeight": 280 }, "companion71-adult-ifrit-hurt": { "pivot": [214, 355], "hand": [337, 203], "body": [139, 75, 338, 355], "unitHeight": 280 }, "companion71-adult-ifrit-land": { "pivot": [214.5, 357], "hand": [299, 201], "body": [88, 148, 331, 357], "unitHeight": 280 }, "companion71-adult-zegion-takeoff": { "pivot": [214.5, 331], "hand": [295, 131], "body": [108, 85, 296, 331], "unitHeight": 267 }, "companion71-adult-zegion-flight": { "pivot": [214, 285], "hand": [376, 157.5], "body": [63, 77, 377, 285], "unitHeight": 267 }, "companion71-adult-zegion-cast": { "pivot": [214.5, 285], "hand": [388, 149], "body": [78, 81, 389, 285], "unitHeight": 267 }, "companion71-adult-zegion-hurt": { "pivot": [214, 332], "hand": [333, 189], "body": [157, 65, 334, 332], "unitHeight": 267 }, "companion71-adult-zegion-land": { "pivot": [214.5, 336], "hand": [310, 177], "body": [110, 126, 325, 336], "unitHeight": 267 }, "companion71-baby-ifrit-aircast": { "pivot": [238, 382], "hand": [418, 257], "body": [65, 79, 419, 382], "unitHeight": 359.9 }, "companion71-baby-zegion-aircast": { "pivot": [237.5, 376], "hand": [422, 260], "body": [56, 71, 423, 376], "unitHeight": 387.8861788617886 }, "companion71-baby-lumier-aircast": { "pivot": [237.5, 381], "hand": [423, 261], "body": [79, 89, 424, 381], "unitHeight": 379.0557939914163 }, "companion71-baby-azur-aircast": { "pivot": [238, 376], "hand": [423, 262.5], "body": [81, 89, 424, 376], "unitHeight": 409.43693693693695 }, "companion71-child-ifrit-aircast": { "pivot": [238, 406], "hand": [437, 203], "body": [63, 57, 438, 406], "unitHeight": 367.85714285714283 }, "companion71-child-zegion-aircast": { "pivot": [237.5, 380], "hand": [434, 196], "body": [65, 44, 435, 380], "unitHeight": 382.15962441314554 }, "companion71-child-lumier-aircast": { "pivot": [237.5, 392], "hand": [435, 199], "body": [72, 60, 436, 392], "unitHeight": 381.0892018779343 }, "companion71-child-azur-aircast": { "pivot": [238, 394], "hand": [434, 200], "body": [73, 61, 435, 394], "unitHeight": 365.4807692307692 } };
+
+  // js/visualScale70.js
+  var HUMAN_HEIGHT = 64;
+  function companionHeight70(level) {
+    const lv = Math.max(1, Number(level) || 1);
+    return lv < 10 ? 18 + Math.min(8, lv - 1) : lv < 20 ? 36 + (lv - 10) * 1.2 : HUMAN_HEIGHT;
+  }
+  function adultCompanionScale70(key2) {
+    const native = { "disciple-female": 289 / 4.5, "disciple-rage": 289 / 4.5, zegion: 288 / 4.5, lumier: 216 / 4, azur: 216 / 4 };
+    return native[key2] ? HUMAN_HEIGHT / native[key2] : 1;
+  }
+
+  // js/flightPose71.js
+  function flightPose71(actor, animState) {
+    if (animState === "cast") return "cast";
+    if (actor.flightLandingTimer > 0 || actor.landingTimer > 0) return "descend";
+    if (!actor.isFlying) return (actor.vy || 0) > 0 ? "descend" : "takeoff";
+    return (actor.flightArtTime ?? actor.flightPoseTime ?? 1) < 0.14 ? "takeoff" : "flight";
+  }
+
+  // js/companionAction71.js
+  var COMPANION_ACTION_FILES = Object.keys(actions71_geometry_default).filter((k) => k.startsWith("companion71-")).map((k) => k + ".png");
+  var names = { "disciple-female": "ifrit", "disciple-rage": "ifrit", zegion: "zegion", lumier: "lumier", azur: "azur" };
+  function companionActionKey71(key2, o) {
+    const name = names[key2], level = o.level || o.actor?.level || 1;
+    if (!name || o.formTimer > 0 || o.actor?.formTimer > 0) return null;
+    const stage = level >= 20 ? "adult" : level >= 10 ? "child" : "baby";
+    if (stage === "adult" && ["lumier", "azur"].includes(name)) return null;
+    const a = o.actor || o, air = a.isFlying || ["fly", "jump"].includes(o.animState);
+    let pose;
+    if (o.hitFlash > 0 || a.hitFlash > 0) pose = "hurt";
+    else if (a.landingTimer > 0) pose = "land";
+    else if (air) {
+      if (o.animState === "attack") {
+        const phase = (o.actionTime ?? a.actionTime ?? 0) / (o.actionDuration || a.actionDuration || 0.42);
+        pose = phase < 0.28 ? "takeoff" : "flight";
+      } else if (o.animState === "cast") pose = stage === "adult" ? "cast" : "aircast";
+      else {
+        const travel = flightPose71(a, o.animState);
+        pose = travel === "descend" ? "land" : travel;
+      }
+    } else if (o.animState === "cast" && stage !== "adult") pose = "cast";
+    else return null;
+    const id = `companion71-${stage}-${name}-${pose}`;
+    return actions71_geometry_default[id] ? id : null;
+  }
+  function drawCompanionAction71(c, assets2, x, y, key2, o) {
+    const id = companionActionKey71(key2, o), im = id && assets2[id + ".png"];
+    if (!im) return false;
+    const g = actions71_geometry_default[id], level = o.level || o.actor?.level || 1, scale = g.unitHeight / companionHeight70(level);
+    c.save();
+    c.translate(x, y);
+    c.scale(o.flip ? -1 : 1, 1);
+    c.globalAlpha *= o.alpha ?? 1;
+    c.imageSmoothingEnabled = true;
+    if (o.hitFlash > 0) c.filter = "brightness(1.4)";
+    c.drawImage(im, -g.pivot[0] / scale, -g.pivot[1] / scale, im.width / scale, im.height / scale);
+    c.restore();
+    return true;
+  }
+  function companionActionOrigin71(a, kind) {
+    if (kind === "hero" || a.formTimer > 0) return null;
+    const name = a.companionId === "lam_diem" ? "lumier" : a.companionId === "hai_lam" ? "azur" : a.companionId || kind, key2 = name === "ifrit" ? "disciple-female" : name, id = companionActionKey71(key2, { ...a, animState: "cast", actor: a, level: a.level });
+    if (!id) return null;
+    const g = actions71_geometry_default[id], scale = g.unitHeight / companionHeight70(a.level), dir = a.flip ? -1 : 1;
+    return { x: a.x + dir * (g.hand[0] - g.pivot[0]) / scale, y: a.y + (g.hand[1] - g.pivot[1]) / scale };
+  }
+
+  // js/bossEligibility.js
+  function bossEligible(level, province, enemy = null) {
+    return Number(level) <= Math.max(1, enemy?.level || province?.minLevel || 1) + 5;
+  }
+
+  // js/heroSkillUnlocks.js
+  var HERO_SKILL_LEVELS = Object.freeze({ basic: 1, fireball: 3, dash: 5, icelance: 8, lightning: 12, clones: 18, meteor: 25, blackhole: 35, awaken: 40 });
+  function heroSkillLevel(id) {
+    return HERO_SKILL_LEVELS[id] ?? Infinity;
+  }
+  function heroSkillUnlocked(state2, id) {
+    return Number(state2.level) >= heroSkillLevel(id);
+  }
+
+  // js/raceSkills.js
+  var kits = {
+    dragon: { clones: { name: "Long B\u1EA1o Ch\u1EA5n", mp: 40, cd: 12, power: 1.5, desc: "B\u1ED9c ph\xE1t long l\u1EF1c quanh ng\u01B0\u1EDDi, s\xE1t th\u01B0\u01A1ng lan v\xE0 \u0111\u1EA9y l\xF9i qu\xE1i; kh\xF4ng t\u1EA1o ph\xE2n th\xE2n." } },
+    slime: {
+      basic: { name: "D\u1ECBch quy\u1EC1n", mp: 0, cd: 0.36, power: 0.92, desc: "\u0110\u1EA5m b\u1EB1ng linh d\u1ECBch; \u0111\xF2n th\u1EE9 ba h\u1ED3i MP." },
+      fireball: { name: "Ch\u01B0\u1EDFng Linh D\u1ECBch", mp: 12, cd: 1.1, power: 0.9, aoe: 46, desc: "Ph\xF3ng c\u1EA7u d\u1ECBch xanh n\u1ED5 lan trong v\xF9ng r\u1ED9ng." },
+      icelance: { name: "Th\u1EE7y li\xEAn \u0111\u1EA1n", mp: 16, cd: 2.2, power: 0.65, shots: 5, slow: 4, desc: "N\u0103m tia n\u01B0\u1EDBc xuy\xEAn m\u1EE5c ti\xEAu, l\xE0m ch\u1EADm trong 4 gi\xE2y." },
+      lightning: { name: "D\u1ECBch \u0102n M\xF2n", mp: 26, cd: 3.8, power: 0.8, desc: "B\u1EADt/t\u1EAFt d\u1ECBch \u0103n m\xF2n quanh ng\u01B0\u1EDDi; qu\xE1i nhi\u1EC5m ch\u1ECBu s\xE1t th\u01B0\u01A1ng th\xEAm 3 gi\xE2y. Duy tr\xEC 6 MP/s." },
+      clones: { name: "T\xE1ch th\u1EC3", mp: 38, cd: 13, desc: "T\xE1ch hai b\u1EA3n sao trong 5,5 gi\xE2y, d\xF9ng k\u1EF9 n\u0103ng \u0111\xE3 m\u1EDF." },
+      dash: { name: "Tr\u01B0\u1EE3t d\u1ECBch", mp: 8, cd: 1.6, distance: 118, invuln: 0.4, desc: "L\u01B0\u1EDBt xa b\u1EB1ng linh d\u1ECBch, mi\u1EC5n nhi\u1EC5m 0,4 gi\xE2y." },
+      meteor: { name: "M\u01B0a axit", mp: 50, cd: 9, power: 0.8, count: 8, desc: "T\xE1m \u0111\u1EE3t d\u1ECBch r\u01A1i c\xE0n qu\xE9t ph\xEDa tr\u01B0\u1EDBc." },
+      blackhole: { name: "Nu\u1ED1t ch\u1EEDng", mp: 58, cd: 12, power: 0.85, pull: 1.2, mpGain: 2, desc: "Xo\xE1y n\u01B0\u1EDBc h\xFAt qu\xE1i; m\u1ED7i nh\u1ECBp tr\xFAng m\u1EE5c ti\xEAu h\u1ED3i 2 MP." },
+      awaken: { name: "Ch\xE2n th\u1EC3 Slime", mp: 0, cd: 28, desc: "Th\u1EE9c t\u1EC9nh d\u1EA1ng Slime trong 20 gi\xE2y v\xE0 h\u1ED3i \u0111\u1EA7y MP." }
+    },
+    demon: {
+      basic: { name: "Ma quy\u1EC1n", mp: 0, cd: 0.36, power: 1.2, desc: "Quy\u1EC1n c\u1EADn chi\u1EBFn m\u1EA1nh; \u0111\xF2n th\u1EE9 ba h\u1ED3i MP." },
+      fireball: { name: "Ch\u01B0\u1EDFng H\u1ECFa Ng\u1EE5c", mp: 18, cd: 1.6, power: 1.18, aoe: 30, desc: "\u0110\u1EA1n h\u1ECFa ng\u1EE5c m\u1EA1nh, v\xF9ng n\u1ED5 g\u1ECDn." },
+      icelance: { name: "Ma tr\u1EA3o", mp: 20, cd: 2.3, power: 2.2, shots: 1, slow: 0, desc: "M\u1ED9t ma tr\u1EA3o l\u1EDBn xuy\xEAn m\u1EE5c ti\xEAu, s\xE1t th\u01B0\u01A1ng t\u1EADp trung." },
+      lightning: { name: "Huy\u1EBFt V\u1EF1c", mp: 30, cd: 4.2, power: 1.12, desc: "B\u1EADt/t\u1EAFt huy\u1EBFt v\u1EF1c quanh ng\u01B0\u1EDDi, g\xE2y s\xE1t th\u01B0\u01A1ng v\xE0 h\xFAt 25% m\xE1u th\u1EF1c g\xE2y ra. Duy tr\xEC 7 MP/s." },
+      clones: { name: "Huy\u1EBFt Li\xEAn", mp: 44, cd: 14, power: 1.1, desc: "Li\xEAn k\u1EBFt t\u1ED1i \u0111a ba k\u1EBB \u0111\u1ECBch, g\xE2y s\xE1t th\u01B0\u01A1ng v\xE0 h\xFAt 30% m\xE1u th\u1EF1c g\xE2y ra." },
+      dash: { name: "\u1EA2nh b\u1ED9", mp: 12, cd: 2.1, distance: 106, invuln: 0.65, desc: "D\u1ECBch chuy\u1EC3n b\u1EB1ng b\xF3ng t\u1ED1i, mi\u1EC5n nhi\u1EC5m 0,65 gi\xE2y." },
+      meteor: { name: "Tr\u1EE5 h\u1ECFa ng\u1EE5c", mp: 60, cd: 10, power: 1.45, count: 3, desc: "Ba tr\u1EE5 h\u1ECFa ng\u1EE5c g\xE2y s\xE1t th\u01B0\u01A1ng l\u1EDBn ph\xEDa tr\u01B0\u1EDBc." },
+      blackhole: { name: "\u1EA4n h\u1EAFc ng\u1EE5c", mp: 65, cd: 12, power: 1.3, pull: 0, duration: 3.2, desc: "Ph\xE1p \u1EA5n g\xE2y s\xE1t th\u01B0\u01A1ng theo nh\u1ECBp, kh\xF4ng h\xFAt m\u1EE5c ti\xEAu." },
+      awaken: { name: "Th\u1EE9c t\u1EC9nh \xC1c Qu\u1EF7", mp: 0, cd: 28, desc: "Th\u1EE9c t\u1EC9nh d\u1EA1ng \xC1c Qu\u1EF7 trong 20 gi\xE2y v\xE0 h\u1ED3i \u0111\u1EA7y MP." }
+    }
+  };
+  function heroSkill(base, race = "dragon") {
+    return base && kits[race]?.[base.id] ? { ...base, ...kits[race][base.id] } : base;
+  }
+  function heroSkillArt(id, race = "dragon") {
+    if (id === "lightning" || id === "clones" && race !== "slime") return "racial-" + race + "-" + id;
+    return race === "dragon" ? id : kits[race] ? race + "-" + id : id;
+  }
+
+  // assets/painted/companion-animation-geometry.js
+  var companion_animation_geometry_default = { "lumier": { "cell": 384, "pivot": [192, 352], "worldScale": 4, "releaseHand": [288, 181] }, "azur": { "cell": 384, "pivot": [192, 352], "worldScale": 4, "releaseHand": [274, 182] } };
+
+  // js/companionMotion.js
+  function settleCompanionFeet(a, dt, platforms, owner = null) {
+    const ground = 232, gravity = 560, previous = a.y, wasGrounded = a.isGrounded, wasFlying = a.isFlying;
+    a.landingTimer = Math.max(0, (a.landingTimer || 0) - dt);
+    const flying = owner?.isFlying && !owner?.isGrounded;
+    if (flying) {
+      a.flightPoseTime = wasFlying ? (a.flightPoseTime || 0) + dt : 0;
+      a.isFlying = true;
+      a.isGrounded = false;
+      a.vy = 0;
+      a.y += (owner.y - a.y) * (1 - Math.exp(-dt * 8));
+      if (a.actionTimer <= 0) a.animState = "fly";
+      return;
+    }
+    a.isFlying = false;
+    a.vy = Number.isFinite(a.vy) ? a.vy : 0;
+    if (a.isGrounded && a.desiredY < a.y - 6) {
+      const step = platforms.find((p) => p.y < a.y - 5 && p.y >= a.y - 44 && a.x >= p.x - 20 && a.x <= p.x + p.w + 20);
+      if (step) {
+        a.vy = -220;
+        a.isGrounded = false;
+      }
+    }
+    a.vy += gravity * dt;
+    a.y += a.vy * dt;
+    a.isGrounded = false;
+    if (a.vy >= 0) {
+      const support = platforms.filter((p) => a.x >= p.x - 2 && a.x <= p.x + p.w + 2 && previous <= p.y + 1 && a.y >= p.y).sort((p, q) => p.y - q.y)[0];
+      if (support) {
+        a.y = support.y;
+        a.vy = 0;
+        a.isGrounded = true;
+      }
+    }
+    if (a.y >= ground) {
+      a.y = ground;
+      a.vy = 0;
+      a.isGrounded = true;
+    }
+    if (a.isGrounded && !wasGrounded) a.landingTimer = 0.16;
+    if (!a.isGrounded && a.actionTimer <= 0) a.animState = "jump";
+  }
+
+  // js/recovery.js
+  function recoverEnemy(e, dt, now = Date.now()) {
+    e.lastCombatAt ??= now;
+    if (e.hp > 0 && now - e.lastCombatAt >= 6e4) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.05 * dt);
+  }
+  function companionVitals88(s, d, profile = "ifrit") {
+    const auto = companionAutoStats(d, profile), gear = companionGearStats(d), pet = s.pets?.find((p) => p.uid === s.activePetUid), bonus = petBonuses(pet), vit = auto.VIT + gear.VIT, intel = auto.INT + gear.INT, spi = auto.SPI + gear.SPI, all = 1 + (pet?.allStatsPct || 0);
+    return { maxHp: Math.min(999999, 50 * 1.06 ** (d.level - 1) * (1 + vit * 0.01) * (1 + bonus.hp) * all), maxMp: Math.min(999999, 50 * 1.05 ** (d.level - 1) * (1 + (intel + spi) * 0.01) * (1 + bonus.mp) * all), def: Math.min(99, vit * 0.05), regen: 1 + spi * 0.01 };
+  }
+  function recoverParty(s, dt, player2, now = Date.now()) {
+    const regen = 1 + (s.derived.spi || 0) * 0.01;
+    if (s.hp > 0 && now - (s.combatAt || 0) >= 1e4) {
+      s.hp = Math.min(s.derived.maxHp, s.hp + s.derived.maxHp * 0.01 * regen * dt);
+      if (!player2.isFlying && !s.auraMaintained) s.mp = Math.min(s.derived.maxMp, s.mp + s.derived.maxMp * 0.02 * regen * dt);
+    }
+    for (const [kind, d] of [["ifrit", s.disciple], ["zegion", s.secondDisciple]]) {
+      if (!d?.unlocked) continue;
+      const v = companionVitals88(s, d, selectedCompanion(s, kind).profile);
+      d.maxHp = v.maxHp;
+      d.maxMp = v.maxMp;
+      d.def = v.def;
+      d.hp = Math.max(0, Math.min(v.maxHp, d.hp ?? v.maxHp));
+      d.mp = Math.max(0, Math.min(v.maxMp, d.mp ?? v.maxMp));
+      if (d.deadUntil && now >= d.deadUntil) {
+        d.deadUntil = 0;
+        d.hp = d.maxHp * 0.5;
+      }
+      if (d.hp > 0 && now - (d.combatAt || 0) >= 1e4) {
+        d.hp = Math.min(d.maxHp, d.hp + d.maxHp * 0.01 * v.regen * dt);
+        d.mp = Math.min(d.maxMp, d.mp + d.maxMp * 0.02 * v.regen * dt);
+      }
+    }
+  }
+  function hurtCompanion(d, damage, now = Date.now()) {
+    if (!d?.unlocked || d.deadUntil > now) return false;
+    d.maxHp ??= 50 * 1.06 ** (d.level - 1);
+    d.hp = Math.max(0, (d.hp ?? d.maxHp) - mitigatedDamage102(damage, d.def || 0));
+    d.combatAt = now;
+    if (d.hp <= 0) d.deadUntil = now + 3e4;
+    return true;
+  }
+
+  // assets/painted/terrain-geometry.js
+  var terrain_geometry_default = { "cave": { "width": 433, "height": 343, "padding": 16, "surface": 0.65 }, "wood": { "width": 433, "height": 231, "padding": 16, "surface": 0.41 }, "karst": { "width": 433, "height": 323, "padding": 16, "surface": 0.58 }, "citadel": { "width": 437, "height": 213, "padding": 16, "surface": 0.46 }, "volcano": { "width": 433, "height": 249, "padding": 16, "surface": 0.34 }, "roof": { "width": 434, "height": 275, "padding": 16, "surface": 0.55 }, "dock": { "width": 432, "height": 289, "padding": 16, "surface": 0.56 }, "coast": { "width": 436, "height": 313, "padding": 16, "surface": 0.54 }, "stone": { "width": 2061, "height": 281, "padding": 16, "surface": 0.12 }, "bridge": { "width": 2133, "height": 344, "padding": 16, "surface": 0.62, "profile": [68, 44, 40.5, 37, 37, 45, 45, 43.5, 40.5, 36, 29, 22, 16.5, 14, 14, 15, 15, 13, 9, 5, 25, 23.5, 19.5, 13, 41.5, 36.5, 28.5, 25, 25, 200, 195, 160.5, 159, 162, 145, 130.5, 120, 130.5, 117.5, 107, 99.5, 95.5, 103.5, 96, 91, 87, 85, 96.5, 93.5, 92, 91, 91, 106, 106, 108, 111, 130, 133.5, 138.5, 145.5, 165, 172.5, 178, 161, 159, 208, 209, 208, 205.5, 164, 159, 179.5, 171.5, 154, 134.5, 117.5, 104, 111, 103, 88.5, 74.5, 63, 53.5, 49, 59.5, 49.5, 39.5, 32.5, 26.5, 22, 18, 33.5, 29, 24, 21, 18, 16, 16, 30.5, 29, 28, 28, 28.5, 30, 48, 49, 51, 53, 57, 78, 81, 85.5, 90.5, 106, 119, 125, 132, 156, 163, 170.5, 184.5, 161.5, 159.5, 210, 211, 211, 209, 164, 159, 185, 176.5, 160.5, 144.5, 132.5, 138.5, 128.5, 117, 108.5, 101.5, 110, 103.5, 96.5, 91, 87, 86, 98.5, 95, 93, 93, 94, 108, 109, 111, 115, 135, 139, 145, 152.5, 173.5, 181.5, 176.5, 160, 160, 209, 207.5, 202.5, 193.5, 180.5, 162, 144, 132.5, 126.5, 131.5, 121.5, 116, 114, 114, 112, 108, 102], "worldX": 1080, "worldWidth": 720 } };
+
   // js/vexWorld.js
   var VEX_RULES = Object.freeze({ initialCount: 3, respawnMs: 15 * 60 * 1e3, normalHp: 12e3, superHp: 36e3 });
   function vexStats(mapId, stage, level) {
@@ -1620,7 +1705,7 @@
     const occupied = new Set(w.encounters.filter((e2) => e2.stage !== "cooldown").map((e2) => e2.mapId));
     const eligible = PROVINCES.filter((p) => !HUB_MAPS.includes(p.id)), free = eligible.filter((p) => !occupied.has(p.id));
     const map = pick(free.length ? free : eligible, rng), serial = w.nextSerial++;
-    const e = { id: `vex_${serial}`, serial, mapId: map.id, stage: "normal", companionId: pick(IDS, rng), level: Math.min(99, Math.max(30, map.minLevel || 30)), hp: vexStats(map.id, "normal").hp, maxHp: vexStats(map.id, "normal").hp, balanceVersion: 5, x: 1080 + rng() * 550, spawnedAt: now, readyAt: 0, revision: 0 };
+    const e = { id: `vex_${serial}`, serial, mapId: map.id, stage: "normal", companionId: pick(IDS, rng), level: Math.min(99, Math.max(30, map.minLevel || 30)), hp: vexStats(map.id, "normal").hp, maxHp: vexStats(map.id, "normal").hp, balanceVersion: 6, x: 1080 + rng() * 550, spawnedAt: now, readyAt: 0, revision: 0 };
     w.encounters.push(e);
     announce(w, e, now);
     return e;
@@ -1644,11 +1729,11 @@
       e.x = 1080 + rng() * 550;
       if (e.stage !== "cooldown") announce(w, e, now);
     }
-    for (const e of w.encounters) if ((e.balanceVersion || 0) < 5 && e.stage !== "cooldown") {
+    for (const e of w.encounters) if ((e.balanceVersion || 0) < 6 && e.stage !== "cooldown") {
       const hp = vexStats(e.mapId, e.stage, e.level).hp;
       e.hp = Math.max(1, Math.ceil(hp * e.hp / e.maxHp));
       e.maxHp = hp;
-      e.balanceVersion = 5;
+      e.balanceVersion = 6;
     }
     for (const e of w.encounters) if (e.stage !== "cooldown" && now - Math.max(e.spawnedAt ?? now, e.lastCombatAt || 0) >= 18e5) {
       e.stage = "cooldown";
@@ -2449,8 +2534,8 @@
     const bonuses = petBonuses(getActivePet(state2));
     const pet = getActivePet(state2);
     const allMul = 1 + (pet?.allStatsPct || 0) + (state2.disciple.fusionTimer > 0 ? 0.35 : 0);
-    const maxEquipLv = Math.min(9, Math.max(state2.equip.staff, state2.equip.robe, state2.equip.hat, state2.equip.ring));
     const gear = gearBonuses(state2);
+    const maxEquipLv = Math.min(9, Math.max(...Object.values(state2.equip), ...Object.values(state2.wornGear || {}).filter(Boolean).map((g) => g.enhance || 0)));
     const training = Math.min(0.18, Object.values(state2.skillMastery || {}).reduce((n, r) => n + Math.max(0, (r.level || 1) - 1) * 25e-4, 0));
     const growth = 0, base = racialBase(state2);
     const str = Math.floor(s.STR + growth);
@@ -2458,12 +2543,12 @@
     const vit = Math.floor(s.VIT + growth);
     const intel = Math.floor(s.INT + growth);
     const spi = Math.floor(s.SPI + growth);
-    const maxHp = roundStat((base.hp * (1 + vit * 0.01) + state2.equip.hat * 95 + gear.hp) * (1 + bonuses.hp) * allMul);
-    const maxMp = roundStat((base.mp * (1 + (intel + spi) * 0.01) + state2.equip.ring * 55 + gear.mp) * (1 + bonuses.mp) * allMul);
-    const physAtk = roundStat(base.attack * (1 + str * 0.01) + state2.equip.staff * 16 + gear.attack);
-    const spellAtk = roundStat(base.attack * (1 + (intel + spi * 0.25) * 0.01) + state2.equip.staff * 22 + gear.spell);
+    const maxHp = roundStat((base.hp + gear.hp) * (1 + vit * 0.01) * (1 + bonuses.hp) * allMul);
+    const maxMp = roundStat((base.mp + gear.mp) * (1 + (intel + spi) * 0.01) * (1 + bonuses.mp) * allMul);
+    const physAtk = roundStat((base.attack + gear.attack) * (1 + str * 0.01));
+    const spellAtk = roundStat((base.attack + gear.spell) * (1 + (intel + spi * 0.25) * 0.01));
     const dragonAwakened = state2.awakenedTimer > 0 && heroRace(state2).id === "dragon";
-    const def = roundStat((base.def * (1 + vit * 0.01) + state2.equip.robe * 10 + gear.def) * (1 + (pet?.defBonus || 0)) * allMul) * (dragonAwakened ? 2 : 1);
+    const def = roundStat((base.def + gear.def) * (1 + vit * 0.01) * (1 + (pet?.defBonus || 0)) * allMul) * (dragonAwakened ? 2 : 1);
     const critRate = Math.min(0.09, base.crit + agi * 5e-4 + (pet?.critBonus || 0) + bonuses.crit + gear.crit);
     const dodgeRate = Math.min(0.09, 0.03 + agi * 5e-4);
     const moveSpeed = 76 + agi * 0.28 + (state2.awakenedTimer > 0 ? 22 : 0);
@@ -2514,6 +2599,7 @@
     return { ok: true, msg: `\u0110\xE3 t\u0103ng +${addAmt} ${key2} (${state2.stats[key2]}/${STAT_CAP}).` };
   }
   function grantExp(state2, amount) {
+    const before102 = { level: state2.level, ...state2.derived || computeDerivedStats(state2) };
     const oldForm = getEvolution(state2.level);
     const expBonus = Math.min(0.99, Math.max(0, petBonuses(getActivePet(state2)).exp + activeMountBonuses(state2).exp + gearBonuses(state2).xp + ((state2.xpBoostUntil || 0) > Date.now() ? 0.25 : 0)));
     state2.exp += Math.max(0, Math.floor(amount * (1 + expBonus)));
@@ -2530,7 +2616,9 @@
       }
     }
     if (leveled > 0) {
-      recalcVitality(state2, true);
+      const after102 = recalcVitality(state2, true);
+      state2.lastLevelGrowth102 = { from: before102.level, to: state2.level, hp: roundStat(after102.maxHp - before102.maxHp), mp: roundStat(after102.maxMp - before102.maxMp), attack: roundStat(after102.physAtk - before102.physAtk), spell: roundStat(after102.spellAtk - before102.spellAtk) };
+      addLog(state2, `T\u1EF1 t\u0103ng ch\u1EC9 s\u1ED1: HP +${state2.lastLevelGrowth102.hp} \xB7 MP +${state2.lastLevelGrowth102.mp} \xB7 C\xF4ng +${state2.lastLevelGrowth102.attack} \xB7 Ph\xE9p +${state2.lastLevelGrowth102.spell}`);
       addLog(state2, `Th\u0103ng c\u1EA5p Lv.${state2.level}! Nh\u1EADn +${leveled * 3} \u0111i\u1EC3m Ti\u1EC1m N\u0103ng; ch\u1EC9 s\u1ED1 t\u0103ng theo t\u1EC9 l\u1EC7 ri\xEAng c\u1EE7a t\u1ED9c.`);
     }
     const newForm = getEvolution(state2.level);
@@ -2579,6 +2667,199 @@
   }
   function clearSavedState() {
     localStorage.removeItem(SAVE_KEY);
+  }
+
+  // js/npcInteraction102.js
+  function closeNpc102(ui2) {
+    document.getElementById("npc102-popover")?.remove();
+    ui2.npcMenu102 = null;
+  }
+  function showNpc102(ui2, s, world2, npc) {
+    closeNpc102(ui2);
+    ui2.cb.onModalOpen?.();
+    ui2.npcMenu102 = npc;
+    const panel = document.createElement("section");
+    panel.id = "npc102-popover";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", npc.name);
+    const title = document.createElement("b");
+    title.textContent = npc.name + " \xB7 " + npc.role;
+    panel.append(title);
+    const note = document.createElement("p");
+    panel.append(note);
+    const action = (id, label, fn, disabled = false) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.npcAction102 = id;
+      b.textContent = label;
+      b.disabled = disabled;
+      b.onclick = fn;
+      panel.append(b);
+      return b;
+    };
+    if (npc.menu === "residence") {
+      const q = currentQuest(s);
+      note.textContent = q ? q.name + " \xB7 " + q.progress + "/" + q.goal : "\u0110\xE3 ho\xE0n th\xE0nh to\xE0n b\u1ED9 nhi\u1EC7m v\u1EE5.";
+      action("accept", q && s.acceptedQuestId === q.id ? "\u0110ang th\u1EF1c hi\u1EC7n nhi\u1EC7m v\u1EE5" : "Nh\u1EADn nhi\u1EC7m v\u1EE5", () => {
+        const accepted = acceptQuest(s);
+        if (accepted) {
+          addLog(s, "\u0110\xE3 nh\u1EADn nhi\u1EC7m v\u1EE5: " + accepted.name);
+          saveState(s);
+          closeNpc102(ui2);
+        }
+      }, !q || q.locked || s.acceptedQuestId === q.id);
+      action("save", "L\u01B0u t\u1ECDa \u0111\u1ED9", () => {
+        if (saveRespawnPoint(s, world2.province.id)) {
+          saveState(s);
+          addLog(s, "\u0110\xE3 l\u01B0u t\u1ECDa \u0111\u1ED9 t\u1EA1i " + world2.province.name);
+          note.textContent = "\u0110\xE3 l\u01B0u t\u1ECDa \u0111\u1ED9 h\u1ED3i sinh.";
+        }
+      });
+      action("journal", "T\u1EA5t c\u1EA3 nhi\u1EC7m v\u1EE5", () => {
+        closeNpc102(ui2);
+        ui2.openModal("quests", s, world2);
+      });
+    } else {
+      note.textContent = "B\u1EA1n c\u1EA7n gi\xFAp g\xEC?";
+      const label = { shop: npc.role.includes("D\u01B0\u1EE3c") ? "Mua v\u1EADt ph\u1EA9m h\u1ED3i ph\u1EE5c" : "Mua b\xE1n v\u1EADt ph\u1EA9m", map: "M\u1EDF b\u1EA3n \u0111\u1ED3", farm: world2.province.isFarm ? "Qu\u1EA3n l\xFD trang tr\u1EA1i" : "\u0110\u1EBFn trang tr\u1EA1i", forge: "C\u01B0\u1EDDng h\xF3a & dung h\u1EE3p", disciple: "Hu\u1EA5n luy\u1EC7n \u0111\u1EC7 t\u1EED", stats: "Ti\u1EC1m n\u0103ng nh\xE2n v\u1EADt" }[npc.menu] || npc.role;
+      action("service", label, () => {
+        closeNpc102(ui2);
+        ui2.openModal(npc.menu, s, world2);
+      });
+    }
+    action("close", "\u0110\xF3ng", () => closeNpc102(ui2));
+    document.getElementById("viewport-stage").append(panel);
+    panel.querySelector("button:not(:disabled)")?.focus();
+  }
+  function installNpc102(getState, world2, ui2, renderer2) {
+    const stage = document.getElementById("viewport-stage"), canvas = document.getElementById("game-canvas"), layer = document.createElement("div");
+    layer.id = "npc102-hit-layer";
+    stage.append(layer);
+    let map = null, buttons = [], view = canvas.getBoundingClientRect();
+    new ResizeObserver(() => view = canvas.getBoundingClientRect()).observe(canvas);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeNpc102(ui2);
+    });
+    return { update() {
+      if (map !== world2.province.id) {
+        map = world2.province.id;
+        closeNpc102(ui2);
+        layer.replaceChildren();
+        buttons = villagersFor(world2).map((npc) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "npc102-hit";
+          b.setAttribute("aria-label", "N\xF3i chuy\u1EC7n v\u1EDBi " + npc.name);
+          b.dataset.npc102 = npc.menu;
+          b.onclick = () => showNpc102(ui2, getState(), world2, npc);
+          layer.append(b);
+          return { npc, b };
+        });
+      }
+      const scale = Math.max(view.width / 640, view.height / 360), ox = (view.width - 640 * scale) / 2, oy = (view.height - 360 * scale) / 2;
+      for (const { npc, b } of buttons) {
+        const x = ox + (npc.x - (renderer2.camX || 0) - 16) * scale, y = oy + (npc.y + 76 - 62) * scale;
+        b.hidden = !!ui2.activeModal || x + 32 * scale < 0 || x > view.width || y > view.height;
+        b.style.transform = `translate(${x}px,${y}px)`;
+        b.style.width = 32 * scale + "px";
+        b.style.height = 62 * scale + "px";
+      }
+    } };
+  }
+
+  // js/hudAssetMetrics101.js
+  var HUD_ASSET_METRICS101 = Object.freeze({ status: [2042, 717], bar: [2158, 170], level: [1774, 887] });
+  function hudAssetSizes101(width = 328) {
+    const compact = width === 260, barWidth = compact ? 176 : 228, levelWidth = compact ? 48 : 56;
+    return { fillWidth: barWidth - (compact ? 24 : 32), height: width * 717 / 2042, barWidth, barHeight: barWidth * 170 / 2158, levelWidth, levelHeight: levelWidth * 887 / 1774 };
+  }
+  function installHudAssetMetrics101() {
+    const root = document.documentElement;
+    for (const [width, suffix] of [[328, ""], [260, "-compact"]]) {
+      const g = hudAssetSizes101(width);
+      for (const [key2, value] of Object.entries(g)) root.style.setProperty("--hud101-" + key2 + suffix, value + "px");
+    }
+  }
+
+  // js/panelLayout98.js
+  function installEquipmentLayout98(ui2, body) {
+    delete body.dataset.equipmentPane98;
+    if (ui2.activeModal !== "equipment") return;
+    const profile = body.querySelector(":scope > .equipment-layout"), bag = body.querySelector(":scope > .inventory68");
+    if (!profile || !bag) return;
+    const nav = document.createElement("nav");
+    nav.className = "equipment98-switch";
+    nav.setAttribute("aria-label", "V\xF9ng nh\xE2n v\u1EADt v\xE0 h\xE0nh trang");
+    const selected = ui2.equipmentPane98 === "profile" ? "profile" : "bag";
+    body.dataset.equipmentPane98 = selected;
+    for (const [id, label] of [["profile", "Nh\xE2n v\u1EADt"], ["bag", "H\xE0nh trang"]]) {
+      const b = document.createElement("button");
+      b.className = "btn-sm";
+      b.type = "button";
+      b.dataset.equipmentPane98 = id;
+      b.textContent = label;
+      b.setAttribute("aria-pressed", String(selected === id));
+      b.onclick = () => {
+        ui2.equipmentPane98 = id;
+        body.dataset.equipmentPane98 = id;
+        nav.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        body.scrollTop = 0;
+      };
+      nav.append(b);
+    }
+    const top = body.querySelector(":scope > .character97-navigation");
+    if (top) top.after(nav);
+    else body.prepend(nav);
+  }
+  function installGroupedMenu98() {
+    const menu = document.querySelector(".quick-menu");
+    if (!menu || menu.dataset.grouped98) return;
+    menu.dataset.grouped98 = "true";
+    menu.setAttribute("aria-label", "Ch\u1EE9c n\u0103ng game");
+    const dismiss = document.createElement("button");
+    dismiss.type = "button";
+    dismiss.className = "menu98-dismiss";
+    dismiss.setAttribute("aria-label", "\u0110\xF3ng menu");
+    const close = () => {
+      document.querySelector(".hud-right-col")?.classList.remove("menu-open");
+      document.getElementById("btn-menu-tray")?.setAttribute("aria-expanded", "false");
+    };
+    dismiss.onclick = close;
+    menu.before(dismiss);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close();
+    });
+    const groups = [["Nh\xE2n v\u1EADt & \u0111\u1ED3ng h\xE0nh", ["btn-open-inventory", "btn-open-skill-loadout", "btn-open-disciple", "btn-open-pets", "btn-open-jewels", "btn-open-mount-hud"]], ["Th\u1EBF gi\u1EDBi & ho\u1EA1t \u0111\u1ED9ng", ["btn-open-map", "btn-open-quest-journal", "btn-open-farm", "btn-open-vex-world", "btn-community", "btn-rank69", "btn-attendance69"]], ["Ch\u1EBF t\u1EA1o & c\u1EEDa h\xE0ng", ["btn-open-forge", "btn-item-shop", "btn-open-market", "btn-open-disciple-shop"]], ["H\u1EC7 th\u1ED1ng", ["btn-open-settings90", "btn-reset-save"]]];
+    const assigned = /* @__PURE__ */ new Set();
+    for (const [label, ids] of groups) {
+      const section = document.createElement("section");
+      section.className = "menu98-group";
+      const heading = document.createElement("h4");
+      heading.textContent = label;
+      section.append(heading);
+      const grid = document.createElement("div");
+      grid.className = "menu98-grid";
+      for (const id of ids) {
+        const b = menu.querySelector("#" + id);
+        if (!b) continue;
+        grid.append(b);
+        assigned.add(b);
+      }
+      section.append(grid);
+      if (grid.children.length) menu.append(section);
+    }
+    const rest2 = [...menu.querySelectorAll(":scope > button")].filter((b) => !assigned.has(b) && !["btn-open-stats", "btn-titles"].includes(b.id));
+    if (rest2.length) {
+      const section = document.createElement("section");
+      section.className = "menu98-group";
+      const title = document.createElement("h4");
+      title.textContent = "Ti\u1EC7n \xEDch kh\xE1c";
+      const grid = document.createElement("div");
+      grid.className = "menu98-grid";
+      rest2.forEach((b) => grid.append(b));
+      section.append(title, grid);
+      menu.append(section);
+    }
   }
 
   // js/itemActions.js
@@ -2785,7 +3066,7 @@
     if (group === "stoneTiers") return stoneArtwork86(id);
     if (group === "herbs" || group === "seeds") return herbArtwork86(id, group === "seeds");
     if (group === "devilFruit") return "devil-fruit.png";
-    return { potionsHp: "loot-hp.png", potionsMp: "loot-mp.png", xpScrolls: "item-xp-scroll.png" }[key2] || "feature99-inventory.webp";
+    return { potionsHp: "loot-hp.png", potionsMp: "loot-mp.png", xpScrolls: "item-xp-scroll.png" }[key2] || "feature93-inventory.png";
   }
 
   // js/itemShop.js
@@ -2916,72 +3197,6 @@
     body.querySelector("#settings90-keys").onclick = () => ui2.openModal("skills", s, world2);
   }
 
-  // js/provinceQuests96.js
-  function recordProvinceKill96(state2, provinceId, boss = false) {
-    if (!PROVINCES.some((p) => p.id === provinceId)) return;
-    state2.provinceKills96 ??= {};
-    state2.provinceBossKills96 ??= {};
-    state2.provinceKills96[provinceId] = (state2.provinceKills96[provinceId] || 0) + 1;
-    if (boss) state2.provinceBossKills96[provinceId] = (state2.provinceBossKills96[provinceId] || 0) + 1;
-  }
-  var PROVINCE_QUESTS96 = [...PROVINCES].sort((a, b) => a.minLevel - b.minLevel).flatMap((p) => {
-    const base = { provinceId: p.id, minLevel: p.minLevel, landmark: p.landmark };
-    const survey = { ...base, id: `province-${p.id}-survey`, name: `Kh\xE1m ph\xE1 ${p.landmark.split("  -  ")[0]}`, kind: "survey", goal: 1, metric: (s) => Number((s.visitedProvinces || []).includes(p.id)), hint: `\u0110\u1EBFn ${p.name}: ${p.landmark}. Y\xEAu c\u1EA7u Lv.${p.minLevel}.`, gold: 300 + p.minLevel * 25, xp: 300 };
-    if (HUB_MAPS.includes(p.id)) return [survey];
-    return [
-      survey,
-      { ...base, id: `province-${p.id}-hunt`, name: `B\u1EA3o v\u1EC7 ${p.landmark.split("  -  ")[0]}`, kind: "hunt", goal: 8, metric: (s) => s.provinceKills96?.[p.id] || 0, hint: `H\u1EA1 8 qu\xE1i t\u1EA1i ${p.name} sau khi nh\u1EADn nhi\u1EC7m v\u1EE5: ${p.monsters.map((m) => m.name).join(", ")}.`, gold: 600 + p.minLevel * 45, xp: 600 },
-      { ...base, id: `province-${p.id}-boss`, name: `Th\u1EE7 l\u0129nh ${p.name}`, kind: "boss", goal: 1, metric: (s) => s.provinceBossKills96?.[p.id] || 0, hint: `\u0110\xE1nh b\u1EA1i ${p.boss.name} t\u1EA1i ${p.landmark} sau khi nh\u1EADn nhi\u1EC7m v\u1EE5.`, gold: 1200 + p.minLevel * 80, xp: 1200 }
-    ];
-  });
-
-  // js/quests.js
-  var STARTER_QUESTS = [
-    { id: "explore", name: "B\u01B0\u1EDBc ch\xE2n \u0111\u1EA7u ti\xEAn", goal: 2, metric: (s) => new Set(s.visitedProvinces || []).size, hint: "B\u1EA5m \u0111\xE1 d\u1ECBch chuy\u1EC3n, ch\u1ECDn m\u1ED9t map \u0111\u1EE7 c\u1EA5p r\u1ED3i d\u1ECBch chuy\u1EC3n \u0111\u1EC3 kh\xE1m ph\xE1.", gold: 300, xp: 100 },
-    { id: "hunt", name: "R\xE8n luy\u1EC7n linh l\u1EF1c", goal: 10, metric: (s) => s.kills || 0, hint: "R\u1EDDi map ch\xEDnh, \u0111\xE1nh b\u1EA1i 10 qu\xE1i v\u1EADt.", gold: 700, xp: 300 },
-    { id: "boss", name: "Th\u1EED th\xE1ch th\u1EE7 l\u0129nh", goal: 1, metric: (s) => s.bossKills || 0, hint: "T\xECm v\xE0 \u0111\xE1nh b\u1EA1i m\u1ED9t boss ngo\xE0i map ch\xEDnh.", gold: 1200, xp: 800 },
-    { id: "farm-harvest", name: "Qu\u1EA3 qu\u1EF7 \u0111\u1EA7u m\xF9a", goal: 1, metric: (s) => s.farm?.devilTree?.totalHarvests || 0, hint: "\u0110\u1EBFn Trang Tr\u1EA1i, thu ho\u1EA1ch c\xE2y qu\u1EF7 khi c\xF3 qu\u1EA3.", gold: 150, xp: 150 },
-    { id: "farm-fruit", name: "H\u1ED3i ph\u1EE5c linh l\u1EF1c", goal: 1, metric: (s) => s.devilFruitUsed || 0, hint: "M\u1EDF Trang b\u1ECB \u2192 H\xE0nh trang, d\xF9ng m\u1ED9t qu\u1EA3 qu\u1EF7 \u0111\u1EC3 h\u1ED3i HP/MP.", gold: 150, xp: 200 },
-    { id: "equipment", name: "Trang b\u1ECB chi\u1EBFn l\u1EE3i ph\u1EA9m", goal: 1, metric: (s) => Object.values(s.wornGear || {}).filter(Boolean).length, hint: "Nh\u1EB7t trang b\u1ECB t\u1EEB qu\xE1i v\xE0 m\u1EB7c trong H\xE0nh trang.", gold: 200, xp: 250 }
-  ];
-  function questXp94(q, level) {
-    const lv = Math.max(1, Math.min(120, Math.floor(Number(level) || 1))), normal = Math.ceil(25 * lv ** 1.65 * 1.5);
-    if (q.id === "hunt" || q.kind === "hunt") return Math.max(q.xp, normal * q.goal * 2);
-    if (q.id === "boss" || q.kind === "boss") return Math.max(q.xp, normal * 6 * 2);
-    const share = { explore: 0.75, "farm-harvest": 0.6, "farm-fruit": 0.5, equipment: 0.75 }[q.id] || 0.5;
-    return Math.max(q.xp, Math.ceil(heroXpCurve(lv) * share));
-  }
-  function currentQuest(state2) {
-    state2.questClaims ??= [];
-    const all = [...STARTER_QUESTS, ...PROVINCE_QUESTS96], remaining = all.filter((q2) => !state2.questClaims.includes(q2.id));
-    const q = remaining.find((q2) => q2.id === state2.acceptedQuestId) || remaining[0];
-    if (!q) return null;
-    const accepted = state2.acceptedQuestId === q.id;
-    if (accepted && state2.questReward94?.id !== q.id) state2.questReward94 = { id: q.id, level: state2.level, xp: questXp94(q, state2.level), baseline: q.kind && q.kind !== "survey" ? q.metric(state2) : 0 };
-    const progress = Math.max(0, Math.min(q.goal, q.metric(state2) - (accepted ? state2.questReward94.baseline || 0 : q.kind && q.kind !== "survey" ? q.metric(state2) : 0)));
-    return { ...q, xp: accepted ? state2.questReward94.xp : questXp94(q, Math.max(state2.level, q.minLevel || 1)), progress, ready: progress >= q.goal, locked: state2.level < (q.minLevel || 1) };
-  }
-  function acceptQuest(state2) {
-    const q = currentQuest(state2);
-    if (!q || q.locked) return null;
-    if (state2.acceptedQuestId !== q.id) {
-      state2.acceptedQuestId = q.id;
-      state2.questReward94 = { id: q.id, level: state2.level, xp: q.xp, baseline: q.kind && q.kind !== "survey" ? q.metric(state2) : 0 };
-    }
-    return currentQuest(state2);
-  }
-  function claimQuest(state2) {
-    const q = currentQuest(state2);
-    if (!q?.ready || state2.acceptedQuestId !== q.id) return null;
-    state2.acceptedQuestId = null;
-    state2.questReward94 = null;
-    state2.inventory.potionsHp = (state2.inventory.potionsHp || 0) + 2;
-    state2.inventory.potionsMp = (state2.inventory.potionsMp || 0) + 2;
-    state2.questClaims.push(q.id);
-    state2.gold += q.gold;
-    return q;
-  }
-
   // js/questNavigation89.js
   function questRoute89(s, province) {
     const q = currentQuest(s);
@@ -3001,47 +3216,6 @@
     const candidates = PROVINCES.filter((p) => !HUB_MAPS.includes(p.id) && p.minLevel <= s.level && (q.id !== "boss" || s.level <= p.minLevel + 5));
     const target = candidates.find((p) => p.id === province.id) || candidates.sort((a, b) => Math.abs(a.minLevel - s.level) - Math.abs(b.minLevel - s.level))[0];
     return target ? { ...base, kind: q.id === "boss" ? "boss" : "hunt", map: target.id, x: q.id === "boss" ? 1560 : 520 } : { ...base, kind: "blocked" };
-  }
-
-  // js/teleport88.js
-  var teleportStoneX88 = (province) => province?.isFarm || province?.id === "trangtrai" ? 840 : 960;
-  function teleportDestination88(s, id) {
-    const p = [...PROVINCES, FARM_MAP].find((p2) => p2.id === id);
-    return p && s.level >= p.minLevel ? p : null;
-  }
-  function stoneScreenRect88(view, camX, province) {
-    const scale = Math.max(view.width / 640, view.height / 360), ox = (view.width - 640 * scale) / 2, oy = (view.height - 360 * scale) / 2;
-    return { x: view.left + ox + (teleportStoneX88(province) - camX - 21) * scale, y: view.top + oy + (308 - 52 * 372 / 384) * scale, width: 42 * scale, height: 52 * scale };
-  }
-  var disposeStone88;
-  function installTeleportStone88(s, world2, ui2, renderer2) {
-    disposeStone88?.();
-    const canvas = document.getElementById("game-canvas"), hit = document.createElement("button");
-    let view = canvas.getBoundingClientRect();
-    const observer = new ResizeObserver(() => view = canvas.getBoundingClientRect());
-    observer.observe(canvas);
-    hit.id = "teleport-stone-hit";
-    hit.type = "button";
-    hit.setAttribute("aria-label", "\u0110\xE1 d\u1ECBch chuy\u1EC3n: ch\u1ECDn v\xE0 l\u01B0u b\u1EA3n \u0111\u1ED3");
-    hit.title = "\u0110\xE1 d\u1ECBch chuy\u1EC3n \xB7 Ch\u1ECDn map & l\u01B0u \u0111i\u1EC3m h\u1ED3i sinh";
-    hit.onclick = () => {
-      ui2.selectedMap88 = world2.province.id;
-      ui2.openModal("map", s, world2);
-    };
-    document.getElementById("viewport-stage").append(hit);
-    function update() {
-      const r = stoneScreenRect88(view, renderer2.camX || 0, world2.province);
-      hit.hidden = !!ui2.activeModal || r.x + r.width < view.left || r.x > view.right || r.y > view.bottom;
-      hit.style.transform = `translate3d(${r.x}px,${r.y}px,0)`;
-      hit.style.width = r.width + "px";
-      hit.style.height = r.height + "px";
-    }
-    disposeStone88 = () => {
-      observer.disconnect();
-      hit.remove();
-    };
-    update();
-    return { update };
   }
 
   // assets/painted/devil-tree-levels.js
@@ -3562,8 +3736,8 @@
       if (["mail", "rank", "attendance", "titles", "community"].includes(ui2.activeModal)) ui2.renderModal(s, world2);
       return;
     }
-    const labels = { mail: "H\xF2m th\u01B0", rank: "B\u1EA3ng x\u1EBFp h\u1EA1ng tu\u1EA7n", attendance: "\u0110i\u1EC3m danh 7 ng\xE0y", titles: "Danh hi\u1EC7u nh\xE2n v\u1EADt" }, icon2 = tab === "mail" ? "feature99-mail" : tab === "rank" ? "feature99-rank" : tab === "attendance" ? "feature99-attendance" : "feature99-titles";
-    body.innerHTML = `<section class="community-panel"><header><img src="assets/painted/${icon2}.webp" alt=""><div><h3>${labels[tab]}</h3><p>Ch\u1ED1t tu\u1EA7n: ${new Date(data.endsAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</p></div></header><div id="community-content"></div></section>`;
+    const labels = { mail: "H\xF2m th\u01B0", rank: "B\u1EA3ng x\u1EBFp h\u1EA1ng tu\u1EA7n", attendance: "\u0110i\u1EC3m danh 7 ng\xE0y", titles: "Danh hi\u1EC7u nh\xE2n v\u1EADt" }, icon2 = tab === "mail" ? "feature93-mail" : tab === "rank" ? "feature93-rank" : tab === "attendance" ? "feature93-attendance" : "feature93-titles";
+    body.innerHTML = `<section class="community-panel"><header><img src="assets/painted/${icon2}.png" alt=""><div><h3>${labels[tab]}</h3><p>Ch\u1ED1t tu\u1EA7n: ${new Date(data.endsAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</p></div></header><div id="community-content"></div></section>`;
     document.getElementById("game-modal").dataset.communityTab = tab;
     const content = body.querySelector("#community-content");
     if (tab === "mail") content.innerHTML = "<p>Th\u01B0\u1EDFng offline t\u1ED1i \u0111a 12 gi\u1EDD \u0111\u01B0\u1EE3c t\u1EF1 nh\u1EADn khi v\xE0o game. Qu\xE0 x\u1EBFp h\u1EA1ng nh\u1EADn ri\xEAng qua th\u01B0.</p>" + [...data.mail || []].reverse().map((m) => `<article class="reward-card"><img src="assets/painted/ui83-mail.png" alt=""><div><b>${esc(m.title.replace(" \xB7 gold \xB7", " \xB7 V\xE0ng \xB7").replace(" \xB7 level \xB7", " \xB7 C\u1EA5p \u0111\u1ED9 \xB7").replace(" \xB7 disciple \xB7", " \xB7 \u0110\u1EC7 t\u1EED \xB7"))}</b><p>${Object.entries(m.reward).map(([k, v]) => `<span class="reward-item"><img src="assets/painted/${{ xp: "loot-xp.png", gold: "ui83-gold.png", diamonds: "ui83-diamond.png", xpScrolls: "item-xp-scroll.png", petTier: "pet-portrait-tieu_long.png" }[k] || "loot-xp.png"}" alt="">${esc(({ xp: "EXP", gold: "V\xE0ng", diamonds: "Kim c\u01B0\u01A1ng", xpScrolls: "Cu\u1ED9n EXP", petTier: "Pet c\u1EA5p" }[k] || k) + ": " + v)}</span>`).join(" ")}</p></div><button class="btn-sm" data-claim-mail="${esc(m.id)}" ${m.claimed ? "disabled" : ""}>${m.claimed ? "\u0110\xE3 nh\u1EADn" : "Nh\u1EADn qu\xE0"}</button></article>`).join("");
@@ -3788,27 +3962,6 @@
       state2.activeMount = "none";
     }
     return state2;
-  }
-
-  // js/respawn.js
-  function respawnPoint(state2) {
-    const p = state2.respawnPoint;
-    if (p?.kind === "stone") {
-      const map = teleportDestination88(state2, p.provinceId);
-      if (map) return { provinceId: map.id, x: teleportStoneX88(map), y: 232 };
-    }
-    return p && HUB_MAPS.includes(p.provinceId) ? { provinceId: p.provinceId, x: 220, y: 232 } : { provinceId: "hanoi", x: 220, y: 232 };
-  }
-  function saveRespawnPoint(state2, provinceId) {
-    if (!HUB_MAPS.includes(provinceId)) return false;
-    state2.respawnPoint = { provinceId, x: 220, y: 232 };
-    return true;
-  }
-  function saveStoneRespawn88(state2, id) {
-    const map = teleportDestination88(state2, id);
-    if (!map || state2.provinceId !== id) return false;
-    state2.respawnPoint = { provinceId: id, kind: "stone" };
-    return true;
   }
 
   // js/mapTraversal.js
@@ -4788,10 +4941,10 @@
   // js/featureArtwork92.js
   var FEATURE_KEYS92 = Object.freeze(["inventory", "character", "disciple", "skills", "map", "quest", "forge", "fusion", "chest", "market", "shop", "pets", "mail", "rank", "settings", "farm", "attendance", "jewels", "boss", "recruit", "titles", "reset", "jump", "potion", "interact", "mount", "gold", "diamond"]);
   var known = new Set(FEATURE_KEYS92);
-  var aliases = { stats: "character", equipment: "inventory", residence: "quest", discipleShop: "recruit", vexWorld: "boss", return: "reset" };
+  var aliases = { quests: "quest", stats: "character", equipment: "inventory", residence: "quest", discipleShop: "recruit", vexWorld: "boss", return: "reset" };
   function featureArtwork92(key2) {
     const id = aliases[key2] || key2;
-    return known.has(id) ? "feature99-" + id + ".webp" : null;
+    return known.has(id) ? "feature93-" + id + ".png" : null;
   }
   function decorateFeaturePanel92(title, body, ui2) {
     const file = featureArtwork92(ui2.activeModal === "farm" && ui2.farmTab === "chest" ? "chest" : ui2.activeModal);
@@ -5291,7 +5444,7 @@
       const goldMul = 1;
       const goldGain = Math.max(1, Math.floor((Number(e.gold) || 1) * goldMul));
       if (Math.random() / firstBonus < (e.isBoss ? DROP_RATES.bossGold : DROP_RATES.gold)) world2.spawnDrop(e.x, e.y, "gold", goldGain, `${goldGain}V`);
-      if (Math.random() / firstBonus < (e.isBoss ? DROP_RATES.bossGear : DROP_RATES.gear)) world2.spawnDrop(e.x, e.y, "gear", rollGear(world2.province), "Trang b\u1ECB");
+      if (Math.random() / firstBonus < (e.isBoss ? DROP_RATES.bossGear : DROP_RATES.gear)) world2.spawnDrop(e.x, e.y, "gear", rollGear({ ...world2.province, minLevel: e.level || world2.province.minLevel }), "Trang b\u1ECB");
       if (Math.random() / firstBonus < (e.isBoss ? DROP_RATES.bossXpScroll : DROP_RATES.xpScroll)) world2.spawnDrop(e.x, e.y, "xpScroll", 1, "Cu\u1ED9n EXP");
       if (Math.random() / firstBonus < (e.isBoss ? DROP_RATES.bossStone : DROP_RATES.stone)) {
         const tier = Math.min(9, 1 + Math.floor((e.level || world2.province?.minLevel || 1) / 15) + (e.isBoss ? 1 : 0));
@@ -6351,6 +6504,29 @@
     }
   };
 
+  // js/questJournal102.js
+  var ALL_QUESTS102 = [...STARTER_QUESTS, ...PROVINCE_QUESTS96];
+  var esc2 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function renderQuestJournal102(ui2, body, s, world2) {
+    const q = currentQuest(s), claims = new Set(s.questClaims || []), filter = ui2.questFilter102 || "all";
+    const status = (t) => claims.has(t.id) ? "done" : s.acceptedQuestId === t.id ? "active" : s.level < (t.minLevel || 1) ? "locked" : "waiting";
+    const labels = { done: "\u0110\xE3 ho\xE0n th\xE0nh", active: "\u0110ang th\u1EF1c hi\u1EC7n", locked: "Ch\u01B0a \u0111\u1EE7 c\u1EA5p", waiting: "Ch\u01B0a nh\u1EADn" };
+    const list = ALL_QUESTS102.filter((t) => filter === "all" || status(t) === filter);
+    body.innerHTML = `<section class="quest102-journal"><header><h3>T\u1ED5ng h\u1EE3p nhi\u1EC7m v\u1EE5</h3><p>${claims.size}/${ALL_QUESTS102.length} \u0111\xE3 ho\xE0n th\xE0nh \xB7 ${s.acceptedQuestId ? "1 \u0111ang th\u1EF1c hi\u1EC7n" : "Ch\u01B0a nh\u1EADn nhi\u1EC7m v\u1EE5"}</p></header>${q ? `<section class="quest102-current"><b>${esc2(q.name)}</b><p>${esc2(q.hint)}</p><p>Ti\u1EBFn \u0111\u1ED9: ${q.progress}/${q.goal} \xB7 Th\u01B0\u1EDFng ${q.xp.toLocaleString("vi-VN")} EXP</p><button class="btn-sm primary" id="quest102-accept" ${q.locked || s.acceptedQuestId === q.id ? "disabled" : ""}>${s.acceptedQuestId === q.id ? "\u0110ang th\u1EF1c hi\u1EC7n" : q.locked ? "C\u1EA7n Lv." + q.minLevel : "Nh\u1EADn nhi\u1EC7m v\u1EE5 hi\u1EC7n t\u1EA1i"}</button></section>` : ""}<label class="quest102-filter">Hi\u1EC3n th\u1ECB<select id="quest102-filter">${[["all", "T\u1EA5t c\u1EA3"], ["active", "\u0110ang th\u1EF1c hi\u1EC7n"], ["waiting", "Ch\u01B0a nh\u1EADn"], ["done", "\u0110\xE3 ho\xE0n th\xE0nh"], ["locked", "Ch\u01B0a \u0111\u1EE7 c\u1EA5p"]].map(([id, name]) => `<option value="${id}" ${id === filter ? "selected" : ""}>${name}</option>`).join("")}</select></label><div class="quest102-list">${list.map((t) => `<article data-quest102="${esc2(t.id)}"><div><b>${esc2(t.name)}</b><small>${esc2(t.landmark || "H\u01B0\u1EDBng d\u1EABn kh\u1EDFi \u0111\u1EA7u")} \xB7 Lv.${t.minLevel || 1}</small><p>${esc2(t.hint)}</p></div><strong data-status="${status(t)}">${labels[status(t)]}</strong></article>`).join("") || "<p>Kh\xF4ng c\xF3 nhi\u1EC7m v\u1EE5 trong nh\xF3m n\xE0y.</p>"}</div></section>`;
+    body.querySelector("#quest102-filter").onchange = (e) => {
+      ui2.questFilter102 = e.target.value;
+      ui2.renderModal(s, world2);
+    };
+    body.querySelector("#quest102-accept")?.addEventListener("click", () => {
+      const accepted = acceptQuest(s);
+      if (accepted) {
+        addLog(s, "\u0110\xE3 nh\u1EADn nhi\u1EC7m v\u1EE5: " + accepted.name);
+        saveState(s);
+        ui2.renderModal(s, world2);
+      }
+    });
+  }
+
   // js/minimap101.js
   var radarImages101 = /* @__PURE__ */ new Map();
   var radarThumbs101 = /* @__PURE__ */ new WeakMap();
@@ -6432,7 +6608,7 @@
   }
 
   // assets/painted/item91-geometry.js
-  var item91_geometry_default = { "devil-fruit.png": [512, 512, 126, 98, 391, 420], "equip-hat.png": [256, 256, 16, 20, 240, 235], "equip-ring.png": [256, 256, 23, 16, 233, 240], "equip-robe.png": [256, 256, 32, 16, 223, 240], "equip-staff.png": [256, 256, 37, 16, 218, 240], "item-disciple-ticket.png": [1536, 1024, 245, 196, 1297, 872], "item-herbs.png": [512, 512, 121, 100, 414, 417], "item-mount-feed.png": [1254, 1254, 212, 182, 1039, 1100], "item-pet-food.png": [1254, 1254, 301, 227, 927, 1030], "item-seeds.png": [512, 512, 141, 118, 361, 395], "item-xp-scroll.png": [512, 512, 103, 120, 411, 388], "loot-coin.png": [160, 160, 23, 19, 143, 143], "loot-diamond.png": [256, 256, 16, 32, 240, 224], "loot-gold.png": [256, 256, 24, 16, 231, 240], "loot-hp.png": [256, 256, 48, 16, 208, 240], "loot-mp.png": [256, 256, 48, 16, 208, 240], "loot-xp.png": [256, 256, 57, 16, 198, 240], "material86-herb-hoa_bang.png": [256, 256, 26, 25, 229, 228], "material86-herb-huyet_nguyet.png": [256, 256, 40, 27, 215, 230], "material86-herb-nam_tim.png": [256, 256, 35, 27, 221, 229], "material86-seed-hoa_bang.png": [256, 256, 37, 26, 218, 229], "material86-seed-huyet_nguyet.png": [256, 256, 27, 27, 228, 229], "material86-seed-nam_tim.png": [256, 256, 30, 26, 225, 229], "material86-stone-1.png": [256, 256, 55, 28, 201, 228], "material86-stone-2.png": [256, 256, 54, 27, 201, 229], "material86-stone-3.png": [256, 256, 46, 27, 210, 229], "material86-stone-4.png": [256, 256, 56, 27, 200, 230], "material86-stone-5.png": [256, 256, 50, 27, 206, 230], "material86-stone-6.png": [256, 256, 46, 26, 210, 229], "material86-stone-7.png": [256, 256, 35, 26, 220, 230], "material86-stone-8.png": [256, 256, 20, 42, 229, 212], "material86-stone-9.png": [256, 256, 39, 22, 217, 234] };
+  var item91_geometry_default = { "devil-fruit.png": [512, 512, 126, 98, 391, 420], "equip-hat.png": [256, 256, 16, 20, 240, 235], "equip-ring.png": [256, 256, 23, 16, 233, 240], "equip-robe.png": [256, 256, 32, 16, 223, 240], "equip-staff.png": [256, 256, 37, 16, 218, 240], "item-disciple-ticket.png": [1536, 1024, 245, 196, 1297, 872], "item-herbs.png": [512, 512, 121, 100, 414, 417], "item-mount-feed.png": [1254, 1254, 212, 182, 1039, 1100], "item-pet-food.png": [1254, 1254, 301, 227, 927, 1030], "item-seeds.png": [512, 512, 141, 118, 361, 395], "item-xp-scroll.png": [512, 512, 103, 120, 411, 388], "loot-coin.png": [160, 160, 23, 19, 143, 143], "loot-diamond.png": [256, 256, 16, 32, 240, 224], "loot-gold.png": [256, 256, 24, 16, 231, 240], "loot-hp.png": [256, 256, 48, 16, 208, 240], "loot-mp.png": [256, 256, 48, 16, 208, 240], "loot-xp.png": [256, 256, 57, 16, 198, 240], "material86-herb-hoa_bang.png": [256, 256, 26, 25, 229, 228], "material86-herb-huyet_nguyet.png": [256, 256, 40, 27, 215, 230], "material86-herb-nam_tim.png": [256, 256, 35, 27, 221, 229], "material86-seed-hoa_bang.png": [256, 256, 37, 26, 218, 229], "material86-seed-huyet_nguyet.png": [256, 256, 27, 27, 228, 229], "material86-seed-nam_tim.png": [256, 256, 30, 26, 225, 229], "material86-stone-1.png": [256, 256, 55, 28, 201, 228], "material86-stone-2.png": [256, 256, 54, 27, 201, 229], "material86-stone-3.png": [256, 256, 46, 27, 210, 229], "material86-stone-4.png": [256, 256, 56, 27, 200, 230], "material86-stone-5.png": [256, 256, 50, 27, 206, 230], "material86-stone-6.png": [256, 256, 46, 26, 210, 229], "material86-stone-7.png": [256, 256, 35, 26, 220, 230], "material86-stone-8.png": [256, 256, 20, 42, 229, 212], "material86-stone-9.png": [256, 256, 39, 22, 217, 234], "equip-boots.png": [256, 256, 30, 22, 229, 232], "equip-amulet.png": [256, 256, 54, 27, 212, 237] };
 
   // js/itemGeometry91.js
   function iconBox91(name, w, h) {
@@ -6585,7 +6761,7 @@
       saveState(s);
       ui2.renderModal(s, world2);
     };
-    body.innerHTML = `<div class="companion-shop87"><nav class="shop87-nav"><button class="btn-sm" id="shop87-profile">H\u1ED3 s\u01A1 \u0111\u1EC7 t\u1EED</button><button class="btn-sm" id="hunt-recruit-boss">T\xECm Vex \u2192 Super Vex</button></nav><div class="shop87-hunt"><img src="assets/painted/feature99-recruit.webp" alt=""><p><b>Nh\u1EADn \u0111\u1EC7 t\u1EED qua s\u0103n boss</b><br>H\u1EA1 Vex r\u1ED3i Super Vex c\xF9ng s\u1ED1. V\xE9 b\xEAn d\u01B0\u1EDBi d\xF9ng \u0111\u1EC3 \u0111\u1ED5i \u0111\u1ED9i v\xE0 hu\u1EA5n luy\u1EC7n; mua v\xE9 ch\u01B0a s\u1EED d\u1EE5ng v\xE9.</p></div><p class="shop87-notice" role="status" aria-live="polite" data-error="${Boolean(notice?.error)}"></p>
+    body.innerHTML = `<div class="companion-shop87"><nav class="shop87-nav"><button class="btn-sm" id="shop87-profile">H\u1ED3 s\u01A1 \u0111\u1EC7 t\u1EED</button><button class="btn-sm" id="hunt-recruit-boss">T\xECm Vex \u2192 Super Vex</button></nav><div class="shop87-hunt"><img src="assets/painted/feature93-recruit.png" alt=""><p><b>Nh\u1EADn \u0111\u1EC7 t\u1EED qua s\u0103n boss</b><br>H\u1EA1 Vex r\u1ED3i Super Vex c\xF9ng s\u1ED1. V\xE9 b\xEAn d\u01B0\u1EDBi d\xF9ng \u0111\u1EC3 \u0111\u1ED5i \u0111\u1ED9i v\xE0 hu\u1EA5n luy\u1EC7n; mua v\xE9 ch\u01B0a s\u1EED d\u1EE5ng v\xE9.</p></div><p class="shop87-notice" role="status" aria-live="polite" data-error="${Boolean(notice?.error)}"></p>
  <section><h3>1. Mua v\xE9</h3><div class="shop87-tickets">${Object.entries(TICKET_PRICES).map(([id, cost]) => `<article><img src="assets/painted/ticket87-${id}.png" alt=""><h4>${names3[id]}</h4><p>${cost.toLocaleString("vi-VN")} v\xE0ng \xB7 \u0110ang c\xF3 <b data-ticket-stock="${id}">${tickets[id] || 0}</b></p><button class="btn-sm" data-ticket="${id}" ${s.gold < cost ? "disabled" : ""}>Mua 1 v\xE9</button></article>`).join("")}</div></section>
  <section><h3>2. \u0110\u1ED5i \u0111\u1ED9i</h3><p>Ch\u1ECDn \u0111\u1EC7 t\u1EED \u0111\xE3 s\u1EDF h\u1EEFu v\xE0 \xF4 mu\u1ED1n x\u1EBFp v\xE0o. M\u1ED7i l\u1EA7n \u0111\u1ED5i d\xF9ng 1 v\xE9; gi\u1EEF c\u1EA5p, XP v\xE0 trang b\u1ECB. M\u1ED9t \u0111\u1EC7 t\u1EED ch\u1EC9 \u1EDF m\u1ED9t \xF4.</p><div class="shop87-roster">${owned.map((e) => `<article><b>${e.name} \xB7 Lv.${s.companionRoster[e.id].level}</b><div class="shop87-actions">${["ifrit", "zegion"].map((kind, i) => {
       const current = kind === "ifrit" ? s.disciple : s.secondDisciple, other = kind === "ifrit" ? s.secondDisciple : s.disciple, selected = current.unlocked && current.characterId === e.id, blocked = other.unlocked && other.characterId === e.id;
@@ -6618,7 +6794,7 @@
   }
 
   // js/equipmentPanel.js
-  var esc2 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc3 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function renderEquipmentForge(ui2, body, s, world2) {
     const gear = allGear(s), refresh = () => ui2.renderModal(s, world2), finish2 = (message) => {
       recalcVitality(s, false);
@@ -6633,7 +6809,7 @@
     ui2.fuseMain = gear.some((g) => g.uid === ui2.fuseMain) ? ui2.fuseMain : gear[0]?.uid;
     const main = gear.find((g) => g.uid === ui2.fuseMain), mats = s.gearBag.filter((g) => g.uid !== main?.uid && g.enhance === 0 && g.slot === main?.slot && g.rarity === main?.rarity);
     ui2.gearMaterials = (ui2.gearMaterials || []).filter((uid) => mats.some((g) => g.uid === uid)).slice(0, 2);
-    body.innerHTML = `<div class="forge62"><nav><button class="btn-sm" id="quick-equip62">M\u1EB7c nhanh \u0111\u1ED3 m\u1EA1nh nh\u1EA5t</button><button class="btn-sm" id="quick-gear-fuse62">Dung h\u1EE3p nhanh 1 l\u01B0\u1EE3t</button></nav><p>Tr\u1EAFng \u2192 L\u1EE5c \u2192 Lam \u2192 T\xEDm \u2192 Cam \u2192 \u0110\u1ECF. Trang b\u1ECB t\u1ED1i \u0111a +9. \u0110\xE1 c\u1EA5p cao t\u0103ng t\u1EC9 l\u1EC7 th\xE0nh c\xF4ng; th\u1EA5t b\u1EA1i khi \u0111ang +4 tr\u1EDF l\xEAn gi\u1EA3m 1 c\u1EA5p.</p><section><h3>C\u01B0\u1EDDng h\xF3a trang b\u1ECB</h3><label>Trang b\u1ECB<select id="forge-item62">${GEAR_SLOTS.map((slot) => `<option value="base:${slot}" ${ui2.forgeItem === "base:" + slot ? "selected" : ""}>Trang b\u1ECB n\u1EC1n \xB7 ${slot} +${s.equip[slot]}</option>`).join("")}${gear.map((g) => `<option value="${esc2(g.uid)}" ${g.uid === ui2.forgeItem ? "selected" : ""}>${esc2(gearName(g))}</option>`).join("")}</select></label><label>\u0110\xE1 c\u01B0\u1EDDng h\xF3a<select id="forge-stone62">${Array.from({ length: 9 }, (_, i) => `<option value="${i + 1}" ${ui2.stoneTier === i + 1 ? "selected" : ""}>\u0110\xE1 Lv.${i + 1} \xB7 C\xF3 ${stoneCount(s, i + 1)}</option>`).join("")}</select></label><div class="forge86-material"><img width="64" height="64" src="assets/painted/${stoneArtwork86(ui2.stoneTier)}" alt="\u0110\xE1 c\u01B0\u1EDDng h\xF3a Lv.${ui2.stoneTier}"><span>\u0110\xE1 c\u01B0\u1EDDng h\xF3a Lv.${ui2.stoneTier}</span></div><p id="forge-quote62">Hi\u1EC7n +${q.level}/9 \xB7 T\u1EC9 l\u1EC7 ${(q.chance * 100).toFixed(0)}% \xB7 ${q.stones} \u0111\xE1 Lv.${ui2.stoneTier} + ${q.gold.toLocaleString()} v\xE0ng</p>${q.g ? `<p>HP +${gearStats(q.g).hp.toFixed(1)} \xB7 MP +${gearStats(q.g).mp.toFixed(1)} \xB7 C\xF4ng +${gearStats(q.g).attack.toFixed(2)} \xB7 Gi\xE1p +${gearStats(q.g).def.toFixed(2)} \xB7 Ch\xED m\u1EA1ng +${(gearStats(q.g).crit * 100).toFixed(2)}%</p>` : ""}<button class="btn-sm" id="enhance62" ${q.level >= 9 ? "disabled" : ""}>C\u01B0\u1EDDng h\xF3a 1 l\u01B0\u1EE3t</button><button class="btn-sm" id="quick-enhance62" ${q.level >= 9 ? "disabled" : ""}>C\u01B0\u1EDDng h\xF3a nhanh \xB7 t\u1ED1i \u0111a 20 l\u01B0\u1EE3t</button><button class="btn-sm" id="merge-stones62" ${ui2.stoneTier >= 9 ? "disabled" : ""}>Gh\xE9p 3 \u0111\xE1 Lv.${ui2.stoneTier} \u2192 1 \u0111\xE1 Lv.${ui2.stoneTier + 1}</button></section><section><h3>Dung h\u1EE3p trang b\u1ECB</h3><p>\u0110\u1ED3 ch\xEDnh lu\xF4n gi\u1EEF, k\u1EC3 c\u1EA3 c\u1EA5p c\u01B0\u1EDDng h\xF3a. Ch\u1EC9 2 nguy\xEAn li\u1EC7u +0 c\xF9ng lo\u1EA1i/m\xE0u b\u1ECB ti\xEAu hao khi th\u1EED. Kh\xF4ng d\xF9ng \u0111\u1ED3 \u0111\xE3 c\u01B0\u1EDDng h\xF3a l\xE0m nguy\xEAn li\u1EC7u.</p>${main ? `<label>\u0110\u1ED3 ch\xEDnh<select id="fuse-main62">${gear.map((g) => `<option value="${esc2(g.uid)}" ${g.uid === main.uid ? "selected" : ""}>${esc2(gearName(g))}</option>`).join("")}</select></label><button class="btn-sm" id="select-materials62">Ch\u1ECDn nhanh 2 nguy\xEAn li\u1EC7u</button><div class="gear-recipe62">${mats.map((g) => `<label style="border-color:${GEAR_COLORS[g.rarity]}"><input type="checkbox" data-gear-material62="${esc2(g.uid)}" ${ui2.gearMaterials.includes(g.uid) ? "checked" : ""}><img src="assets/painted/equip-${g.slot}.png" alt="">${esc2(gearName(g))}</label>`).join("") || "<p>Ch\u01B0a c\xF3 nguy\xEAn li\u1EC7u ph\xF9 h\u1EE3p.</p>"}</div><p>\u0110\xE3 ch\u1ECDn ${ui2.gearMaterials.length}/2 \xB7 ${main.rarity === 5 ? "\u0110\xE3 \u0111\u1EA1t \u0110\u1ECF" : "T\u1EC9 l\u1EC7 " + [85, 75, 65, 55, 40][main.rarity] + "%"}</p><button class="btn-sm" id="fuse-gear62" ${ui2.gearMaterials.length !== 2 || main.rarity === 5 ? "disabled" : ""}>Dung h\u1EE3p l\xEAn m\xE0u k\u1EBF ti\u1EBFp</button>` : "<p>Ch\u01B0a c\xF3 trang b\u1ECB nh\u1EB7t \u0111\u01B0\u1EE3c. S\u0103n qu\xE1i \u0111\u1EC3 nh\u1EADn trang b\u1ECB.</p>"}</section><section><h3>Trang b\u1ECB \u0111ang c\xF3</h3><div class="gear-list62">${gear.map((g) => `<article style="border-color:${GEAR_COLORS[g.rarity]}"><img src="assets/painted/equip-${g.slot}.png" alt=""><b style="color:${GEAR_COLORS[g.rarity]}!important">${esc2(gearName(g))}</b><small>${g.enhance > 0 ? "\u0110\u01B0\u1EE3c b\u1EA3o v\u1EC7 khi ch\u1ECDn nguy\xEAn li\u1EC7u" : "C\xF3 th\u1EC3 l\xE0m nguy\xEAn li\u1EC7u"} \xB7 C\xF4ng ${gearStats(g).attack.toFixed(2)}</small></article>`).join("")}</div></section></div>`;
+    body.innerHTML = `<div class="forge62"><nav><button class="btn-sm" id="quick-equip62">M\u1EB7c nhanh \u0111\u1ED3 m\u1EA1nh nh\u1EA5t</button><button class="btn-sm" id="quick-gear-fuse62">Dung h\u1EE3p nhanh 1 l\u01B0\u1EE3t</button></nav><p>Tr\u1EAFng \u2192 L\u1EE5c \u2192 Lam \u2192 T\xEDm \u2192 Cam \u2192 \u0110\u1ECF. Trang b\u1ECB t\u1ED1i \u0111a +9. \u0110\xE1 c\u1EA5p cao t\u0103ng t\u1EC9 l\u1EC7 th\xE0nh c\xF4ng; th\u1EA5t b\u1EA1i khi \u0111ang +4 tr\u1EDF l\xEAn gi\u1EA3m 1 c\u1EA5p.</p><section><h3>C\u01B0\u1EDDng h\xF3a trang b\u1ECB</h3><label>Trang b\u1ECB<select id="forge-item62">${GEAR_SLOTS.map((slot) => `<option value="base:${slot}" ${ui2.forgeItem === "base:" + slot ? "selected" : ""}>Trang b\u1ECB n\u1EC1n \xB7 ${slot} +${s.equip[slot]}</option>`).join("")}${gear.map((g) => `<option value="${esc3(g.uid)}" ${g.uid === ui2.forgeItem ? "selected" : ""}>${esc3(gearName(g))}</option>`).join("")}</select></label><label>\u0110\xE1 c\u01B0\u1EDDng h\xF3a<select id="forge-stone62">${Array.from({ length: 9 }, (_, i) => `<option value="${i + 1}" ${ui2.stoneTier === i + 1 ? "selected" : ""}>\u0110\xE1 Lv.${i + 1} \xB7 C\xF3 ${stoneCount(s, i + 1)}</option>`).join("")}</select></label><div class="forge86-material"><img width="64" height="64" src="assets/painted/${stoneArtwork86(ui2.stoneTier)}" alt="\u0110\xE1 c\u01B0\u1EDDng h\xF3a Lv.${ui2.stoneTier}"><span>\u0110\xE1 c\u01B0\u1EDDng h\xF3a Lv.${ui2.stoneTier}</span></div><p id="forge-quote62">Hi\u1EC7n +${q.level}/9 \xB7 T\u1EC9 l\u1EC7 ${(q.chance * 100).toFixed(0)}% \xB7 ${q.stones} \u0111\xE1 Lv.${ui2.stoneTier} + ${q.gold.toLocaleString()} v\xE0ng</p>${q.g ? `<p>HP +${gearStats(q.g).hp.toFixed(1)} \xB7 MP +${gearStats(q.g).mp.toFixed(1)} \xB7 C\xF4ng +${gearStats(q.g).attack.toFixed(2)} \xB7 Gi\xE1p +${gearStats(q.g).def.toFixed(2)} \xB7 Ch\xED m\u1EA1ng +${(gearStats(q.g).crit * 100).toFixed(2)}%</p>` : ""}<button class="btn-sm" id="enhance62" ${q.level >= 9 ? "disabled" : ""}>C\u01B0\u1EDDng h\xF3a 1 l\u01B0\u1EE3t</button><button class="btn-sm" id="quick-enhance62" ${q.level >= 9 ? "disabled" : ""}>C\u01B0\u1EDDng h\xF3a nhanh \xB7 t\u1ED1i \u0111a 20 l\u01B0\u1EE3t</button><button class="btn-sm" id="merge-stones62" ${ui2.stoneTier >= 9 ? "disabled" : ""}>Gh\xE9p 3 \u0111\xE1 Lv.${ui2.stoneTier} \u2192 1 \u0111\xE1 Lv.${ui2.stoneTier + 1}</button></section><section><h3>Dung h\u1EE3p trang b\u1ECB</h3><p>\u0110\u1ED3 ch\xEDnh lu\xF4n gi\u1EEF, k\u1EC3 c\u1EA3 c\u1EA5p c\u01B0\u1EDDng h\xF3a. Ch\u1EC9 2 nguy\xEAn li\u1EC7u +0 c\xF9ng lo\u1EA1i/m\xE0u b\u1ECB ti\xEAu hao khi th\u1EED. Kh\xF4ng d\xF9ng \u0111\u1ED3 \u0111\xE3 c\u01B0\u1EDDng h\xF3a l\xE0m nguy\xEAn li\u1EC7u.</p>${main ? `<label>\u0110\u1ED3 ch\xEDnh<select id="fuse-main62">${gear.map((g) => `<option value="${esc3(g.uid)}" ${g.uid === main.uid ? "selected" : ""}>${esc3(gearName(g))}</option>`).join("")}</select></label><button class="btn-sm" id="select-materials62">Ch\u1ECDn nhanh 2 nguy\xEAn li\u1EC7u</button><div class="gear-recipe62">${mats.map((g) => `<label style="border-color:${GEAR_COLORS[g.rarity]}"><input type="checkbox" data-gear-material62="${esc3(g.uid)}" ${ui2.gearMaterials.includes(g.uid) ? "checked" : ""}><img src="assets/painted/equip-${g.slot}.png" alt="">${esc3(gearName(g))}</label>`).join("") || "<p>Ch\u01B0a c\xF3 nguy\xEAn li\u1EC7u ph\xF9 h\u1EE3p.</p>"}</div><p>\u0110\xE3 ch\u1ECDn ${ui2.gearMaterials.length}/2 \xB7 ${main.rarity === 5 ? "\u0110\xE3 \u0111\u1EA1t \u0110\u1ECF" : "T\u1EC9 l\u1EC7 " + [85, 75, 65, 55, 40][main.rarity] + "%"}</p><button class="btn-sm" id="fuse-gear62" ${ui2.gearMaterials.length !== 2 || main.rarity === 5 ? "disabled" : ""}>Dung h\u1EE3p l\xEAn m\xE0u k\u1EBF ti\u1EBFp</button>` : "<p>Ch\u01B0a c\xF3 trang b\u1ECB nh\u1EB7t \u0111\u01B0\u1EE3c. S\u0103n qu\xE1i \u0111\u1EC3 nh\u1EADn trang b\u1ECB.</p>"}</section><section><h3>Trang b\u1ECB \u0111ang c\xF3</h3><div class="gear-list62">${gear.map((g) => `<article style="border-color:${GEAR_COLORS[g.rarity]}"><img src="assets/painted/equip-${g.slot}.png" alt=""><b style="color:${GEAR_COLORS[g.rarity]}!important">${esc3(gearName(g))}</b><small>${g.enhance > 0 ? "\u0110\u01B0\u1EE3c b\u1EA3o v\u1EC7 khi ch\u1ECDn nguy\xEAn li\u1EC7u" : "C\xF3 th\u1EC3 l\xE0m nguy\xEAn li\u1EC7u"} \xB7 C\xF4ng ${gearStats(g).attack.toFixed(2)}</small></article>`).join("")}</div></section></div>`;
     body.querySelector("#forge-item62").onchange = (e) => {
       ui2.forgeItem = e.target.value;
       refresh();
@@ -6673,7 +6849,7 @@
   }
 
   // js/inventoryPanel68.js
-  var esc3 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc4 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function renderInventory68(ui2, body, s, world2) {
     const root = document.createElement("section");
     root.className = "inventory68 hero-bag";
@@ -6685,7 +6861,7 @@
     };
     const items = [];
     const add = (name, image, count, group, attrs = "", desc = "", color = "") => items.push({ name, image, count, group, attrs, desc, color });
-    for (const g of s.gearBag) add(gearName(g), "equip-" + g.slot + ".png", 1, "gear", `data-equip-hero="${g.uid}"`, "Trang b\u1ECB trong t\xFAi \xB7 Ch\u1ECDn \u0111\u1EC3 m\u1EB7c ho\u1EB7c v\u1EE9t b\u1ECF", GEAR_COLORS[g.rarity]);
+    for (const g of s.gearBag) add(gearName(g), "equip-" + g.slot + ".png", 1, "gear", `data-equip-hero="${g.uid}"`, "Y\xEAu c\u1EA7u Lv." + (g.level || 1) + " \xB7 Ch\u1ECDn \u0111\u1EC3 m\u1EB7c ho\u1EB7c v\u1EE9t b\u1ECF", GEAR_COLORS[g.rarity]);
     add("B\xECnh HP", "loot-hp.png", s.inventory.potionsHp, "recovery", 'data-use-potion="Hp"', "H\u1ED3i 50% HP. C\xF3 th\u1EC3 g\xE1n v\xE0o \xF4 d\xF9ng nhanh.");
     add("B\xECnh MP", "loot-mp.png", s.inventory.potionsMp, "recovery", 'data-use-potion="Mp"', "H\u1ED3i 50% MP. C\xF3 th\u1EC3 g\xE1n v\xE0o \xF4 d\xF9ng nhanh.");
     add("Cu\u1ED9n EXP", "item-xp-scroll.png", s.inventory.xpScrolls, "recovery", 'id="use-xp-scroll"', "T\u0103ng 25% kinh nghi\u1EC7m trong 15 ph\xFAt.");
@@ -6695,7 +6871,7 @@
     for (const [id, n] of Object.entries(s.inventory.herbs || {})) if (n > 0) add(HERBS[id]?.name || id, herbArtwork86(id), n, "material", "", "Linh th\u1EA3o thu ho\u1EA1ch t\u1EEB n\xF4ng tr\u1EA1i.");
     for (const [id, n] of Object.entries(s.inventory.seeds || {})) if (n > 0) add("H\u1EA1t " + (HERBS[id]?.name || id), herbArtwork86(id, true), n, "material", "", "D\xF9ng gieo tr\u1ED3ng t\u1EA1i Trang Tr\u1EA1i.");
     const filter = ["all", "gear", "recovery", "material"].includes(ui2.bagFilter68) ? ui2.bagFilter68 : "all";
-    root.innerHTML = `<header class="inventory68-head"><div><small>KHO V\u1EACT PH\u1EA8M</small><h3>H\xE0nh trang</h3><p>${s.gearBag.length} trang b\u1ECB \xB7 ${s.gold.toLocaleString()} v\xE0ng</p></div>${ui2.activeModal === "inventory" ? '<button class="btn-sm" id="bag-open-equipment68">Trang b\u1ECB</button>' : ""}<button class="btn-sm primary" id="bag-quick-equip62">M\u1EB7c nhanh</button></header><nav class="inventory68-tabs" aria-label="L\u1ECDc h\xE0nh trang">${[["all", "T\u1EA5t c\u1EA3"], ["gear", "Trang b\u1ECB"], ["recovery", "H\u1ED3i ph\u1EE5c"], ["material", "Nguy\xEAn li\u1EC7u"]].map(([id, label]) => `<button class="btn-chip ${id === filter ? "active" : ""}" data-bag-filter="${id}">${label}</button>`).join("")}</nav><div class="inventory68-layout"><div><div class="inventory68-grid">${items.filter((x) => filter === "all" || filter === x.group).map((x, i) => `<button class="inventory68-item" aria-pressed="false" ${x.attrs} data-bag-inspect="${items.indexOf(x)}" title="${esc3(x.name + " \xB7 " + x.desc)}" ${x.color ? `style="--rarity:${x.color}"` : ""}><img src="assets/painted/${x.image}" alt=""><span>${esc3(x.name)}</span><b>\xD7${x.count || 0}</b></button>`).join("") || '<p class="inventory68-empty">Ch\u01B0a c\xF3 v\u1EADt ph\u1EA9m thu\u1ED9c nh\xF3m n\xE0y.</p>'}</div><h4>Trang b\u1ECB \u0111ang m\u1EB7c</h4><div class="inventory68-worn">${Object.values(s.wornGear || {}).filter(Boolean).map((g) => `<button class="btn-sm" data-unequip-hero="${g.slot}"><img src="assets/painted/equip-${g.slot}.png" alt="">${esc3(gearName(g))}<small>Ch\u1ECDn \u0111\u1EC3 th\xE1o</small></button>`).join("") || "<p>Ch\u01B0a m\u1EB7c trang b\u1ECB nh\u1EB7t \u0111\u01B0\u1EE3c.</p>"}</div></div><aside class="inventory68-detail"><img id="bag-detail-image68" src="assets/painted/feature99-inventory.webp" alt=""><h4 id="bag-detail-title68">Th\xF4ng tin v\u1EADt ph\u1EA9m</h4><p id="bag-detail-text68">Tr\u1ECF ho\u1EB7c ch\u1ECDn m\u1ED9t \xF4 \u0111\u1EC3 xem. B\xECnh v\xE0 qu\u1EA3 c\xF3 th\u1EC3 k\xE9o v\xE0o \xF4 d\xF9ng nhanh; trang b\u1ECB c\xF3 th\u1EC3 k\xE9o v\xE0o nh\xE2n v\u1EADt.</p><small>${(s.xpBoostUntil || 0) > Date.now() ? "EXP +25% c\xF2n " + Math.ceil((s.xpBoostUntil - Date.now()) / 6e4) + " ph\xFAt" : "Ch\u01B0a d\xF9ng cu\u1ED9n t\u0103ng EXP"}</small></aside></div>`;
+    root.innerHTML = `<header class="inventory68-head"><div><small>KHO V\u1EACT PH\u1EA8M</small><h3>H\xE0nh trang</h3><p>${s.gearBag.length} trang b\u1ECB \xB7 ${s.gold.toLocaleString()} v\xE0ng</p></div>${ui2.activeModal === "inventory" ? '<button class="btn-sm" id="bag-open-equipment68">Trang b\u1ECB</button>' : ""}<button class="btn-sm primary" id="bag-quick-equip62">M\u1EB7c nhanh</button></header><nav class="inventory68-tabs" aria-label="L\u1ECDc h\xE0nh trang">${[["all", "T\u1EA5t c\u1EA3"], ["gear", "Trang b\u1ECB"], ["recovery", "H\u1ED3i ph\u1EE5c"], ["material", "Nguy\xEAn li\u1EC7u"]].map(([id, label]) => `<button class="btn-chip ${id === filter ? "active" : ""}" data-bag-filter="${id}">${label}</button>`).join("")}</nav><div class="inventory68-layout"><div><div class="inventory68-grid">${items.filter((x) => filter === "all" || filter === x.group).map((x, i) => `<button class="inventory68-item" aria-pressed="false" ${x.attrs} data-bag-inspect="${items.indexOf(x)}" title="${esc4(x.name + " \xB7 " + x.desc)}" ${x.color ? `style="--rarity:${x.color}"` : ""}><img src="assets/painted/${x.image}" alt=""><span>${esc4(x.name)}</span><b>\xD7${x.count || 0}</b></button>`).join("") || '<p class="inventory68-empty">Ch\u01B0a c\xF3 v\u1EADt ph\u1EA9m thu\u1ED9c nh\xF3m n\xE0y.</p>'}</div><h4>Trang b\u1ECB \u0111ang m\u1EB7c</h4><div class="inventory68-worn">${Object.values(s.wornGear || {}).filter(Boolean).map((g) => `<button class="btn-sm" data-unequip-hero="${g.slot}"><img src="assets/painted/equip-${g.slot}.png" alt="">${esc4(gearName(g))}<small>Ch\u1ECDn \u0111\u1EC3 th\xE1o</small></button>`).join("") || "<p>Ch\u01B0a m\u1EB7c trang b\u1ECB nh\u1EB7t \u0111\u01B0\u1EE3c.</p>"}</div></div><aside class="inventory68-detail"><img id="bag-detail-image68" src="assets/painted/feature93-inventory.png" alt=""><h4 id="bag-detail-title68">Th\xF4ng tin v\u1EADt ph\u1EA9m</h4><p id="bag-detail-text68">Tr\u1ECF ho\u1EB7c ch\u1ECDn m\u1ED9t \xF4 \u0111\u1EC3 xem. B\xECnh v\xE0 qu\u1EA3 c\xF3 th\u1EC3 k\xE9o v\xE0o \xF4 d\xF9ng nhanh; trang b\u1ECB c\xF3 th\u1EC3 k\xE9o v\xE0o nh\xE2n v\u1EADt.</p><small>${(s.xpBoostUntil || 0) > Date.now() ? "EXP +25% c\xF2n " + Math.ceil((s.xpBoostUntil - Date.now()) / 6e4) + " ph\xFAt" : "Ch\u01B0a d\xF9ng cu\u1ED9n t\u0103ng EXP"}</small></aside></div>`;
     body.append(root);
     root.querySelectorAll("[data-bag-filter]").forEach((b) => b.onclick = () => {
       ui2.bagFilter68 = b.dataset.bagFilter;
@@ -6725,8 +6901,8 @@
       if (useRecoveryItem(s, "fruit:" + b.dataset.fruit)) refresh();
     });
     root.querySelectorAll("[data-equip-hero]").forEach((b) => b.onclick = () => {
-      equipHeroGear(s, b.dataset.equipHero);
-      refresh();
+      const ok = equipHeroGear(s, b.dataset.equipHero);
+      refresh(ok ? "\u0110\xE3 m\u1EB7c trang b\u1ECB." : "Ch\u01B0a \u0111\u1EE7 c\u1EA5p \u0111\u1EC3 m\u1EB7c trang b\u1ECB n\xE0y.");
     });
     root.querySelectorAll("[data-unequip-hero]").forEach((b) => b.onclick = () => {
       unequipHeroGear(s, b.dataset.unequipHero);
@@ -6735,7 +6911,7 @@
   }
 
   // js/farmPanels.js
-  var esc4 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var esc5 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   function stackName(k) {
     const [group, id] = k.split(".");
     return { stones: "\u0110\xE1 c\u01B0\u1EDDng h\xF3a", potionsHp: "B\xECnh HP", potionsMp: "B\xECnh MP", xpScrolls: "Cu\u1ED9n EXP" }[k] || (group === "stoneTiers" ? "\u0110\xE1 c\u01B0\u1EDDng h\xF3a Lv." + id : group === "devilFruit" ? "Qu\u1EA3 qu\u1EF7 Lv." + id : group === "seeds" ? "H\u1EA1t " + (HERBS[id]?.name || id) : HERBS[id]?.name || k);
@@ -6755,7 +6931,7 @@
     const gardener = gardenerStatus(s);
     const bar = document.createElement("section");
     bar.className = "gardener-card";
-    bar.innerHTML = `<img src="assets/painted/feature99-farm.webp" width="64" alt="Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn"><div><b>Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn</b><p>Nhi\u1EC7m v\u1EE5: tr\u1ED3ng c\xE2y ${gardener.planted ? "1/1" : "0/1"} \xB7 h\xE1i c\xE2y qu\u1EF7 ${gardener.tree ? "1/1" : "0/1"}. ${gardener.unlocked ? "\u0110\xE3 m\u1EDF kh\xF3a. Thu ho\u1EA1ch t\u1EF1 v\xE0o h\xE0nh trang; tr\u1ED3ng l\u1EA1i d\xF9ng h\u1EA1t trong t\xFAi." : "Ho\xE0n th\xE0nh c\u1EA3 hai \u0111\u1EC3 m\u1EDF kh\xF3a."}</p><button class="btn-sm" id="toggle-gardener" ${gardener.unlocked ? "" : "disabled"}>${gardener.enabled ? "T\u1EAFt t\u1EF1 l\xE0m v\u01B0\u1EDDn" : "B\u1EADt t\u1EF1 l\xE0m v\u01B0\u1EDDn"}</button></div>`;
+    bar.innerHTML = `<img src="assets/painted/feature93-farm.png" width="64" alt="Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn"><div><b>Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn</b><p>Nhi\u1EC7m v\u1EE5: tr\u1ED3ng c\xE2y ${gardener.planted ? "1/1" : "0/1"} \xB7 h\xE1i c\xE2y qu\u1EF7 ${gardener.tree ? "1/1" : "0/1"}. ${gardener.unlocked ? "\u0110\xE3 m\u1EDF kh\xF3a. Thu ho\u1EA1ch t\u1EF1 v\xE0o h\xE0nh trang; tr\u1ED3ng l\u1EA1i d\xF9ng h\u1EA1t trong t\xFAi." : "Ho\xE0n th\xE0nh c\u1EA3 hai \u0111\u1EC3 m\u1EDF kh\xF3a."}</p><button class="btn-sm" id="toggle-gardener" ${gardener.unlocked ? "" : "disabled"}>${gardener.enabled ? "T\u1EAFt t\u1EF1 l\xE0m v\u01B0\u1EDDn" : "B\u1EADt t\u1EF1 l\xE0m v\u01B0\u1EDDn"}</button></div>`;
     queueMicrotask(() => {
       body.prepend(bar);
       bar.querySelector("button").onclick = () => {
@@ -6772,12 +6948,12 @@
       const buy = body.querySelector("#tree-blueprint");
       if (buy) buy.onclick = () => finish(ui2, s, world2, buyTreeBlueprint(s) ? "\u0110\xE3 m\u1EDF tr\u1EA7n c\u1EA5p ti\u1EBFp theo, kh\xF4ng th\xEAm XP." : "Kh\xF4ng \u0111\u1EE7 v\xE0ng.");
     } else if (ui2.farmTab === "pasture") {
-      body.innerHTML = `<section class="farm-extension"><h3>Pet gi\u1EEF v\u01B0\u1EDDn \xB7 ${f.pasturePetUids.length}/2</h3><p>Pet \u1EDF tr\u1EA1i nh\u1EADn 360 XP/gi\u1EDD, t\u1ED1i \u0111a 8 gi\u1EDD m\u1ED7i \u0111\u1EE3t v\u1EAFng m\u1EB7t. Kh\xF4ng \u0111i theo v\xE0 \u0111\xE1nh qu\xE1i khi \u0111ang \u1EDF tr\u1EA1i.</p><p>T\u1EC9 l\u1EC7 b\u1EA3o v\u1EC7 c\xE2y: ${Math.round(pastureGuardChance(s) * 100)}%</p><div class="nursery-grid">${s.pets.map((p) => `<article class="nursery-card"><img width="64" src="assets/painted/pet-portrait-${p.id}.png" alt=""><b>${esc4(p.name)} [${p.tier}] \xB7 Lv.${p.level}</b><small>XP ${Math.floor(p.exp || 0)}</small><button class="btn-sm" data-pasture="${p.uid}">${f.pasturePetUids.includes(p.uid) ? "\u0110\u01B0a v\u1EC1 t\xFAi" : "Th\u1EA3 gi\u1EEF v\u01B0\u1EDDn"}</button></article>`).join("") || "Ch\u01B0a c\xF3 pet. S\u0103n qu\xE1i \u0111\u1EC3 nh\u1EADn pet."}</div></section>`;
+      body.innerHTML = `<section class="farm-extension"><h3>Pet gi\u1EEF v\u01B0\u1EDDn \xB7 ${f.pasturePetUids.length}/2</h3><p>Pet \u1EDF tr\u1EA1i nh\u1EADn 360 XP/gi\u1EDD, t\u1ED1i \u0111a 8 gi\u1EDD m\u1ED7i \u0111\u1EE3t v\u1EAFng m\u1EB7t. Kh\xF4ng \u0111i theo v\xE0 \u0111\xE1nh qu\xE1i khi \u0111ang \u1EDF tr\u1EA1i.</p><p>T\u1EC9 l\u1EC7 b\u1EA3o v\u1EC7 c\xE2y: ${Math.round(pastureGuardChance(s) * 100)}%</p><div class="nursery-grid">${s.pets.map((p) => `<article class="nursery-card"><img width="64" src="assets/painted/pet-portrait-${p.id}.png" alt=""><b>${esc5(p.name)} [${p.tier}] \xB7 Lv.${p.level}</b><small>XP ${Math.floor(p.exp || 0)}</small><button class="btn-sm" data-pasture="${p.uid}">${f.pasturePetUids.includes(p.uid) ? "\u0110\u01B0a v\u1EC1 t\xFAi" : "Th\u1EA3 gi\u1EEF v\u01B0\u1EDDn"}</button></article>`).join("") || "Ch\u01B0a c\xF3 pet. S\u0103n qu\xE1i \u0111\u1EC3 nh\u1EADn pet."}</div></section>`;
       body.querySelectorAll("[data-pasture]").forEach((b) => b.onclick = () => finish(ui2, s, world2, setPasturePet(s, b.dataset.pasture) ? "\u0110\xE3 c\u1EADp nh\u1EADt pet gi\u1EEF v\u01B0\u1EDDn." : "Ch\u1EC9 \u0111\u01B0\u1EE3c th\u1EA3 t\u1ED1i \u0111a 2 pet."));
     } else {
       const rows = [["stones", s.inventory.stones], ["potionsHp", s.inventory.potionsHp], ["potionsMp", s.inventory.potionsMp], ["xpScrolls", s.inventory.xpScrolls], ...["herbs", "seeds", "devilFruit", "stoneTiers"].flatMap((group) => Object.entries(s.inventory[group] || {}).map(([k, n]) => [group + "." + k, n]))];
       const keys2 = [.../* @__PURE__ */ new Set([...rows.map((r) => r[0]), ...Object.keys(f.chest.stacks)])];
-      body.innerHTML = `<section class="farm-extension"><h3><img src="assets/painted/feature99-chest.webp" width="48" alt="R\u01B0\u01A1ng"> R\u01B0\u01A1ng \u0111\u1ED3 ri\xEAng</h3><p>V\xE0ng trong t\xFAi ${s.gold.toLocaleString()} \xB7 trong r\u01B0\u01A1ng ${f.chest.gold.toLocaleString()}</p><input id="chest-amount" type="number" min="1" value="100"><button class="btn-sm" data-chest-gold="in">G\u1EEDi v\xE0ng</button><button class="btn-sm" data-chest-gold="out">R\xFAt v\xE0ng</button><div class="chest-rows">${keys2.map((k) => `<article><img width="36" src="assets/painted/${stackArtwork86(k)}" alt=""><b>${esc4(stackName(k))}</b><span>T\xFAi ${rows.find((r) => r[0] === k)?.[1] || 0} \xB7 R\u01B0\u01A1ng ${f.chest.stacks[k] || 0}</span><button class="btn-xs" data-stack="${k}" data-to="in">G\u1EEDi 1</button><button class="btn-xs" data-stack="${k}" data-to="out">R\xFAt 1</button></article>`).join("")}</div><h4>Trang b\u1ECB</h4>${s.gearBag.map((g) => `<button class="btn-sm" data-gear-store="${g.uid}" data-to="in"><img width="32" src="assets/painted/equip-${g.slot}.png" alt="">G\u1EEDi ${esc4(gearName(g))}</button>`).join("")}${f.chest.gear.map((g) => `<button class="btn-sm" data-gear-store="${g.uid}" data-to="out"><img width="32" src="assets/painted/equip-${g.slot}.png" alt="">R\xFAt ${esc4(gearName(g))}</button>`).join("")}</section>`;
+      body.innerHTML = `<section class="farm-extension"><h3><img src="assets/painted/feature93-chest.png" width="48" alt="R\u01B0\u01A1ng"> R\u01B0\u01A1ng \u0111\u1ED3 ri\xEAng</h3><p>V\xE0ng trong t\xFAi ${s.gold.toLocaleString()} \xB7 trong r\u01B0\u01A1ng ${f.chest.gold.toLocaleString()}</p><input id="chest-amount" type="number" min="1" value="100"><button class="btn-sm" data-chest-gold="in">G\u1EEDi v\xE0ng</button><button class="btn-sm" data-chest-gold="out">R\xFAt v\xE0ng</button><div class="chest-rows">${keys2.map((k) => `<article><img width="36" src="assets/painted/${stackArtwork86(k)}" alt=""><b>${esc5(stackName(k))}</b><span>T\xFAi ${rows.find((r) => r[0] === k)?.[1] || 0} \xB7 R\u01B0\u01A1ng ${f.chest.stacks[k] || 0}</span><button class="btn-xs" data-stack="${k}" data-to="in">G\u1EEDi 1</button><button class="btn-xs" data-stack="${k}" data-to="out">R\xFAt 1</button></article>`).join("")}</div><h4>Trang b\u1ECB</h4>${s.gearBag.map((g) => `<button class="btn-sm" data-gear-store="${g.uid}" data-to="in"><img width="32" src="assets/painted/equip-${g.slot}.png" alt="">G\u1EEDi ${esc5(gearName(g))}</button>`).join("")}${f.chest.gear.map((g) => `<button class="btn-sm" data-gear-store="${g.uid}" data-to="out"><img width="32" src="assets/painted/equip-${g.slot}.png" alt="">R\xFAt ${esc5(gearName(g))}</button>`).join("")}</section>`;
       body.querySelectorAll("[data-stack]").forEach((b) => b.onclick = () => finish(ui2, s, world2, moveChestStack(s, b.dataset.stack, b.dataset.to === "in") ? "\u0110\xE3 chuy\u1EC3n v\u1EADt ph\u1EA9m." : "Kh\xF4ng \u0111\u1EE7 v\u1EADt ph\u1EA9m."));
       body.querySelectorAll("[data-gear-store]").forEach((b) => b.onclick = () => finish(ui2, s, world2, moveChestGear(s, b.dataset.gearStore, b.dataset.to === "in") ? "\u0110\xE3 chuy\u1EC3n trang b\u1ECB." : "Kh\xF4ng th\u1EC3 chuy\u1EC3n."));
       body.querySelectorAll("[data-chest-gold]").forEach((b) => b.onclick = () => finish(ui2, s, world2, moveChestGold(s, b.dataset.chestGold === "in", Number(body.querySelector("#chest-amount").value)) ? "\u0110\xE3 chuy\u1EC3n v\xE0ng." : "S\u1ED1 v\xE0ng kh\xF4ng h\u1EE3p l\u1EC7."));
@@ -6889,7 +7065,7 @@
     });
     body.querySelector("#companion-shop").onclick = () => ui2.openModal("discipleShop", state2, world2);
     if (!d.unlocked) {
-      body.insertAdjacentHTML("beforeend", `<section class="companion-empty"><img src="assets/painted/feature99-boss.webp" alt="Boss Vex"><h3>Ch\u01B0a c\xF3 \u0111\u1EC7 t\u1EED trong \xF4 n\xE0y</h3><p>Nh\xE2n v\u1EADt m\u1EDBi b\u1EAFt \u0111\u1EA7u m\u1ED9t m\xECnh. T\xECm Vex, h\u1EA1 Vex r\u1ED3i Super Vex c\xF9ng s\u1ED1 \u0111\u1EC3 nh\u1EADn \u0111\u1EC7 t\u1EED \u0111i theo.</p><button class="btn-sm primary" id="companion-hunt">T\xECm boss s\u0103n \u0111\u1EC7 t\u1EED</button></section>`);
+      body.insertAdjacentHTML("beforeend", `<section class="companion-empty"><img src="assets/painted/feature93-boss.png" alt="Boss Vex"><h3>Ch\u01B0a c\xF3 \u0111\u1EC7 t\u1EED trong \xF4 n\xE0y</h3><p>Nh\xE2n v\u1EADt m\u1EDBi b\u1EAFt \u0111\u1EA7u m\u1ED9t m\xECnh. T\xECm Vex, h\u1EA1 Vex r\u1ED3i Super Vex c\xF9ng s\u1ED1 \u0111\u1EC3 nh\u1EADn \u0111\u1EC7 t\u1EED \u0111i theo.</p><button class="btn-sm primary" id="companion-hunt">T\xECm boss s\u0103n \u0111\u1EC7 t\u1EED</button></section>`);
       body.querySelector("#companion-hunt").onclick = () => ui2.openModal("vexWorld", state2, world2);
       return;
     }
@@ -7163,7 +7339,7 @@
           if (q) {
             journey.title = q.hint + ` Th\u01B0\u1EDFng ${q.gold} v\xE0ng, ${q.xp} XP.`;
             const hint = document.createElement("small");
-            hint.textContent = accepted ? q.ready ? "Ho\xE0n th\xE0nh \xB7 t\u1EF1 nh\u1EADn th\u01B0\u1EDFng..." : q.hint : "B\u1EA5m \u0111\u1EC3 t\u1EF1 \u0111\u1EBFn Tr\u01B0\u1EDFng l\xE0ng v\xE0 nh\u1EADn nhi\u1EC7m v\u1EE5.";
+            hint.textContent = accepted ? q.ready ? "Ho\xE0n th\xE0nh \xB7 t\u1EF1 nh\u1EADn th\u01B0\u1EDFng..." : q.hint : "B\u1EA5m khung \u0111\u1EC3 nh\u1EADn nhi\u1EC7m v\u1EE5 ngay.";
             journey.append(hint);
             const reward = document.createElement("strong");
             reward.className = "quest94-reward";
@@ -7189,8 +7365,8 @@
       document.getElementById("hud-hp-fill").style.width = `${Math.min(100, state2.hp / d.maxHp * 100)}%`;
       document.getElementById("hud-mp-fill").style.width = `${Math.min(100, state2.mp / d.maxMp * 100)}%`;
       document.getElementById("hud-exp-fill").style.width = `${Math.min(100, state2.exp / needExp * 100)}%`;
-      setHudText("hud-gold", state2.gold.toLocaleString("vi-VN"));
-      setHudText("hud-diamonds", state2.diamonds.toLocaleString("vi-VN"));
+      updateCurrency102("hud-gold", state2.gold, "V\xE0ng");
+      updateCurrency102("hud-diamonds", state2.diamonds, "Kim c\u01B0\u01A1ng");
       const prov = world2.province;
       const reg = world2.region;
       setHudText("hud-map-title", `${prov.name}`);
@@ -7276,6 +7452,15 @@
       const announcement = document.getElementById("vex-world-announcement"), message = state2.vexWorld?.messages?.[0];
       if (announcement && message && announcement.textContent !== message.text) announcement.textContent = message.text;
       this.drawRadar(state2, world2, player2);
+      if (this.lastHeroLevel102 !== state2.level) {
+        const previous = this.lastHeroLevel102;
+        this.lastHeroLevel102 = state2.level;
+        if (previous !== void 0 && ["stats", "equipment"].includes(this.activeModal)) {
+          const body = document.getElementById("modal-body"), y = body.scrollTop;
+          this.renderModal(state2, world2);
+          body.scrollTop = y;
+        }
+      }
       const logEl = document.getElementById("hud-log-line");
       if (logEl && state2.logs[0] && logEl.textContent !== state2.logs[0]) logEl.textContent = state2.logs[0];
       updateSkillLoadoutHUD82(state2);
@@ -7291,6 +7476,7 @@
       addLog(state2, ` \u0110\u1EC7 t\u1EED chuy\u1EC3n sang ch\u1EBF \u0111\u1ED9: ${next.label}`);
     }
     openModal(name, state2, world2) {
+      closeNpc102(this);
       document.querySelectorAll(".item-action-menu").forEach((e) => e.remove());
       document.querySelector(".skills-dock")?.classList.remove("tray-open");
       document.getElementById("btn-skill-tray")?.setAttribute("aria-expanded", "false");
@@ -7341,14 +7527,16 @@
           { k: "SPI", name: "Tinh Th\u1EA7n (SPI)", desc: "T\u0103ng h\u1ED3i HP/MP & buff Pet / \u0110\u1EC7 t\u1EED" }
         ];
         bodyEl.innerHTML = `
-        <p class="auto-potential">M\u1ED7i c\u1EA5p nh\u1EADn 3 ti\u1EC1m n\u0103ng; m\u1ED7i \u0111i\u1EC3m t\u0103ng 1% ph\u1EA7n ch\u1EC9 s\u1ED1 t\u01B0\u01A1ng \u1EE9ng. M\u1ED7i nh\xE1nh t\u1ED1i \u0111a 99 \u0111i\u1EC3m. Ch\u1EC9 s\u1ED1 n\u1EC1n t\u0103ng theo t\u1EC9 l\u1EC7 ri\xEAng c\u1EE7a t\u1ED9c.</p><div class="stat-summary-grid">
+        <p class="auto-potential">M\u1ED7i c\u1EA5p nh\u1EADn 3 ti\u1EC1m n\u0103ng; m\u1ED7i \u0111i\u1EC3m t\u0103ng 1% ph\u1EA7n ch\u1EC9 s\u1ED1 t\u01B0\u01A1ng \u1EE9ng. M\u1ED7i nh\xE1nh t\u1ED1i \u0111a 99 \u0111i\u1EC3m. Ch\u1EC9 s\u1ED1 n\u1EC1n t\u1EF1 t\u0103ng theo \u0111\u01B0\u1EDDng c\u1EA5p c\u1EE7a t\u1EEBng t\u1ED9c.</p><div class="stat-summary-grid">
           <div class="info-pill">C\u1EA5p \u0111\u1ED9: <b>Lv.${state2.level}</b></div>
           <div class="info-pill">\u0110i\u1EC3m Ti\u1EC1m N\u0103ng: <b class="gold-txt">${state2.statPoints}</b></div>
           <div class="info-pill">EXP: <b>${state2.exp.toLocaleString()} / ${needExp.toLocaleString()}</b></div>
+          <div class="info-pill">HP t\u1ED1i \u0111a: <b>${d.maxHp}</b> \xB7 MP t\u1ED1i \u0111a: <b>${d.maxMp}</b></div>
           <div class="info-pill">C\xF4ng Ph\xE9p: <b class="cyan-txt">${d.spellAtk}</b> | C\xF4ng V\u1EADt L\xFD: <b>${d.physAtk}</b></div>
           <div class="info-pill">Th\u1EE7: <b>${d.def}</b> | Ch\xED M\u1EA1ng: <b>${(d.critRate * 100).toFixed(2)}%</b></div>
-          <div class="info-pill">M\u1ED7i c\u1EA5p: <b>T\u0103ng ch\u1EC9 s\u1ED1 theo % c\u1EE7a t\u1ED9c \xB7 +3 ti\u1EC1m n\u0103ng</b></div>
+          <div class="info-pill">M\u1ED7i c\u1EA5p: <b>T\u0103ng HP/MP/c\xF4ng n\u1EC1n \xB7 +3 ti\u1EC1m n\u0103ng</b></div>
         </div>
+        ${state2.lastLevelGrowth102 ? `<p class="level102-summary">Lv.${state2.lastLevelGrowth102.from} \u2192 ${state2.lastLevelGrowth102.to}: t\u1EF1 t\u0103ng HP +${state2.lastLevelGrowth102.hp}, MP +${state2.lastLevelGrowth102.mp}, C\xF4ng +${state2.lastLevelGrowth102.attack}, Ph\xE9p +${state2.lastLevelGrowth102.spell}. Ch\u1EC9 s\u1ED1 \u0111\u1EA1t gi\u1EDBi h\u1EA1n s\u1EBD gi\u1EEF \u1EDF m\u1EE9c t\u1ED1i \u0111a.</p>` : ""}
         <div class="evolution-roadmap">${EVOLUTIONS.map((e) => `<div class="evolution-step ${state2.level >= e.level ? "unlocked" : ""}"><b>Lv.${e.level}  -  ${e.name}</b><small>${e.description}</small></div>`).join("")}</div>
         <div class="stat-rows">
           ${statDefs.map((sd) => {
@@ -7785,7 +7973,7 @@
       } else if (this.activeModal === "equipment") {
         titleEl.textContent = "Nh\xE2n v\u1EADt & H\xE0nh trang";
         const d = state2.derived;
-        bodyEl.innerHTML = `<div class="equipment-layout"><div class="equipment-surface"><canvas id="equipment-hero" width="240" height="300"></canvas>${EQUIP_SLOTS.map((slot, i) => `<div class="equipment-slot item-${i} ${state2.wornGear?.[slot.id] ? "occupied" : "empty"}"><img src="assets/painted/equip-${slot.id}.png" alt=""><b style="color:${GEAR_COLORS[state2.wornGear?.[slot.id]?.rarity || 0]}!important" title="${state2.wornGear?.[slot.id] ? gearName(state2.wornGear[slot.id]) : slot.name}">${state2.wornGear?.[slot.id] ? gearName(state2.wornGear[slot.id]) : slot.name}</b><small>${state2.wornGear?.[slot.id] ? "C\u01B0\u1EDDng h\xF3a +" + state2.wornGear[slot.id].enhance : "Tr\u1ED1ng"}</small></div>`).join("")}</div><div class="equipment-details"><h3>${state2.playerName} \xB7 Lv.${state2.level}</h3><p>HP ${Math.ceil(d.maxHp).toLocaleString()} \xB7 MP ${Math.ceil(d.maxMp).toLocaleString()}</p><p>C\xF4ng ${Math.round(d.physAtk)} \xB7 Ph\xE9p ${Math.round(d.spellAtk)} \xB7 Th\u1EE7 ${Math.round(d.def)}</p><p>Ch\xED m\u1EA1ng ${(d.critRate * 100).toFixed(2)}%</p><p>Ch\u1EC9 s\u1ED1 n\u1EC1n t\u0103ng theo % c\u1EE7a t\u1ED9c; m\u1ED7i c\u1EA5p +3 ti\u1EC1m n\u0103ng. \u0110i\u1EC3m ti\u1EC1m n\u0103ng c\u1ED9ng tay c\xF2n ${state2.statPoints}.</p><button class="btn-sm primary" id="equipment-forge">C\u01B0\u1EDDng h\xF3a trang b\u1ECB</button><button class="btn-sm" id="equipment-stats">Ti\u1EC1m n\u0103ng nh\xE2n v\u1EADt</button></div></div>`;
+        bodyEl.innerHTML = `<div class="equipment-layout"><div class="equipment-surface"><canvas id="equipment-hero" width="240" height="300"></canvas>${EQUIP_SLOTS.map((slot, i) => `<div class="equipment-slot item-${i} ${state2.wornGear?.[slot.id] ? "occupied" : "empty"}"><img src="assets/painted/equip-${slot.id}.png" alt=""><b style="color:${GEAR_COLORS[state2.wornGear?.[slot.id]?.rarity || 0]}!important" title="${state2.wornGear?.[slot.id] ? gearName(state2.wornGear[slot.id]) : slot.name}">${state2.wornGear?.[slot.id] ? gearName(state2.wornGear[slot.id]) : slot.name}</b><small>${state2.wornGear?.[slot.id] ? "C\u01B0\u1EDDng h\xF3a +" + state2.wornGear[slot.id].enhance : state2.equip?.[slot.id] > 0 ? "Trang b\u1ECB c\u01A1 b\u1EA3n +" + state2.equip[slot.id] : "Tr\u1ED1ng"}</small></div>`).join("")}</div><div class="equipment-details"><h3>${state2.playerName} \xB7 Lv.${state2.level}</h3><p>HP ${Math.ceil(d.maxHp).toLocaleString()} \xB7 MP ${Math.ceil(d.maxMp).toLocaleString()}</p><p>C\xF4ng ${Math.round(d.physAtk)} \xB7 Ph\xE9p ${Math.round(d.spellAtk)} \xB7 Th\u1EE7 ${Math.round(d.def)}</p><p>Ch\xED m\u1EA1ng ${(d.critRate * 100).toFixed(2)}%</p><p>Ch\u1EC9 s\u1ED1 n\u1EC1n t\u1EF1 t\u0103ng theo c\u1EA5p v\xE0 t\u1ED9c; m\u1ED7i c\u1EA5p +3 ti\u1EC1m n\u0103ng. \u0110i\u1EC3m ti\u1EC1m n\u0103ng c\u1ED9ng tay c\xF2n ${state2.statPoints}.</p><button class="btn-sm primary" id="equipment-forge">C\u01B0\u1EDDng h\xF3a trang b\u1ECB</button><button class="btn-sm" id="equipment-stats">Ti\u1EC1m n\u0103ng nh\xE2n v\u1EADt</button></div></div>`;
         const cv = bodyEl.querySelector("#equipment-hero"), c = cv.getContext("2d");
         c.translate(120, 280);
         c.scale(3.3, 3.3);
@@ -7802,6 +7990,9 @@
       } else if (["mail", "rank", "attendance", "titles"].includes(this.activeModal)) {
         titleEl.textContent = { mail: "H\xF2m th\u01B0", rank: "B\u1EA3ng x\u1EBFp h\u1EA1ng", attendance: "\u0110i\u1EC3m danh", titles: "Nh\xE2n v\u1EADt \xB7 Danh hi\u1EC7u" }[this.activeModal];
         renderCommunity(this, bodyEl, state2, world2);
+      } else if (this.activeModal === "quests") {
+        titleEl.textContent = "Nhi\u1EC7m v\u1EE5";
+        renderQuestJournal102(this, bodyEl, state2, world2);
       } else if (this.activeModal === "residence") {
         titleEl.textContent = "Tr\u01B0\u1EDFng l\xE0ng \xB7 Nhi\u1EC7m v\u1EE5 & h\u1ED3i sinh";
         const saved = respawnPoint(state2);
@@ -7877,6 +8068,7 @@
   }
 
   // js/main.js
+  var npcInteraction102 = null;
   var teleportStone88 = null;
   var treeInteraction83 = null;
   var state = null;
@@ -8096,7 +8288,7 @@
     }
     const npc = villagersFor(world).find((n) => Math.hypot(n.x - player.x, n.y - player.y) < 22);
     if (npc) {
-      ui.openModal(npc.menu, state, world);
+      showNpc102(ui, state, world, npc);
       return;
     }
     const nearFarm = world.province.isFarm && FARM_PLOT_POSITIONS.some((p) => Math.hypot(player.x - p.x, player.y - p.y) < 38);
@@ -8199,6 +8391,10 @@
     window.addEventListener("keydown", (e) => {
       if (!runningGame) return;
       const k = e.key.toLowerCase();
+      if (ui.npcMenu102) {
+        if (k === "escape") closeNpc102(ui);
+        return;
+      }
       if (ui.activeModal) {
         if (k === "escape") ui.closeModal();
         return;
@@ -8331,6 +8527,7 @@
       addLog(state, " K\xCDCH HO\u1EA0T H\u1EE2P TH\u1EC2 LINH H\u1ED2N! To\xE0n b\u1ED9 ch\u1EC9 s\u1ED1 t\u0103ng +35% trong 60 gi\xE2y!");
     };
     document.getElementById("btn-reset-save").onclick = () => location.reload();
+    document.getElementById("btn-open-quest-journal").onclick = () => ui.openModal("quests", state, world);
     document.getElementById("btn-open-skill-loadout").onclick = () => ui.openModal("skills", state, world);
     SKILLS.forEach((sk) => {
       const btn = document.getElementById(`skill-btn-${sk.id}`);
@@ -8360,12 +8557,22 @@
       }
     };
     document.getElementById("hud-journey").onclick = () => {
+      closeNpc102(ui);
       if (autoFight) {
         state.autoFightMode = 2;
         toggleAutoFight();
       }
       keys.w = false;
       player.isFlying = false;
+      const q = currentQuest(state);
+      if (q && state.acceptedQuestId !== q.id) {
+        const accepted = acceptQuest(state);
+        if (accepted) {
+          addLog(state, "\u0110\xE3 nh\u1EADn nhi\u1EC7m v\u1EE5: " + accepted.name);
+          saveState(state);
+        } else addLog(state, "C\u1EA7n Lv." + (q.minLevel || 1) + " \u0111\u1EC3 nh\u1EADn nhi\u1EC7m v\u1EE5.");
+        return;
+      }
       const route = questRoute89(state, world.province);
       if (!route) {
         addLog(state, "\u0110\xE3 ho\xE0n th\xE0nh nhi\u1EC7m v\u1EE5 kh\u1EDFi \u0111\u1EA7u.");
@@ -8389,7 +8596,7 @@
     journeyControl.removeAttribute("role");
     journeyControl.removeAttribute("tabindex");
     questPanel.setAttribute("role", "button");
-    questPanel.setAttribute("aria-label", "T\u1EF1 t\xECm tr\u01B0\u1EDFng l\xE0ng v\xE0 nh\u1EADn nhi\u1EC7m v\u1EE5");
+    questPanel.setAttribute("aria-label", "Nh\u1EADn nhi\u1EC7m v\u1EE5 ho\u1EB7c \u0111i t\u1EDBi m\u1EE5c ti\xEAu");
     questPanel.tabIndex = 0;
     questPanel.onkeydown = (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -8650,7 +8857,7 @@
     }
     const d = state.derived;
     if (Math.random() < d.dodgeRate) return;
-    const dmg = Math.max(1, Math.floor(e.atk - d.def * 0.45));
+    const dmg = mitigatedDamage102(e.atk, d.def);
     state.hp -= dmg;
     player.hitFlash = 0.2;
     if (state.hp <= 0) {
@@ -8705,7 +8912,6 @@
           if (route.kind === "accept") {
             const accepted = acceptQuest(state);
             if (accepted) addLog(state, "\u0110\xE3 nh\u1EADn nhi\u1EC7m v\u1EE5: " + accepted.name);
-            ui.openModal("residence", state, world);
           } else if (route.kind === "harvest") treeInteraction83?.activate();
           else if (route.kind === "boss" || route.kind === "hunt") addLog(state, currentQuest(state)?.hint || "\u0110\xE3 t\u1EDBi khu v\u1EF1c nhi\u1EC7m v\u1EE5.");
           saveState(state);
@@ -8754,7 +8960,7 @@
         grantExp(state, reward.xp);
         addLog(state, "T\u1EF1 nh\u1EADn th\u01B0\u1EDFng: " + reward.name);
         saveState(state);
-        if (ui.activeModal === "residence") ui.renderModal(state, world);
+        if (["residence", "quests"].includes(ui.activeModal)) ui.renderModal(state, world);
       }
     }
     farmTickAcc += dt;
@@ -8771,6 +8977,7 @@
       if (!document.hidden) refreshCommunity(state, "heartbeat");
     }
     renderer.render(dt, timeSec, state, world, player, disciple, combat, zegion);
+    npcInteraction102?.update();
     treeInteraction83?.update();
     teleportStone88?.update();
     if (!ui.lastHudAt || nowMs - ui.lastHudAt >= 80) {
@@ -8783,6 +8990,7 @@
     const authenticated = await accountReady;
     installIcons();
     installHudAssetMetrics101();
+    installHudUtilities102();
     installGroupedMenu98();
     const menu = document.getElementById("btn-menu-tray");
     menu.addEventListener("click", () => {
@@ -8802,6 +9010,7 @@
       state.autoReturn = null;
       return travelToProvince(...args);
     } });
+    npcInteraction102 = installNpc102(() => state, world, ui, renderer);
     const loaded = loadState();
     if (loaded?.tampered) {
       alert(" Ph\xE1t hi\u1EC7n d\u1EEF li\u1EC7u l\u01B0u tr\u1EEF b\u1ECB ch\u1EC9nh s\u1EEDa tr\xE1i ph\xE9p! H\u1EC7 th\u1ED1ng Anti-Cheat \u0111\xE3 kh\u1EDFi t\u1EA1o l\u1EA1i nh\xE2n v\u1EADt an to\xE0n.");

@@ -8,5 +8,5 @@ export function stackArtwork86(key){
  if(group==='stoneTiers')return stoneArtwork86(id);
  if(group==='herbs'||group==='seeds')return herbArtwork86(id,group==='seeds');
  if(group==='devilFruit')return 'devil-fruit.png';
- return {potionsHp:'loot-hp.png',potionsMp:'loot-mp.png',xpScrolls:'item-xp-scroll.png'}[key]||'feature99-inventory.webp';
+ return {potionsHp:'loot-hp.png',potionsMp:'loot-mp.png',xpScrolls:'item-xp-scroll.png'}[key]||'feature93-inventory.png';
 }

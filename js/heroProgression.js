@@ -1,4 +1,4 @@
-export const RACE_GROWTH={dragon:{hp:.07,mp:.05,attack:.13,def:.08,crit:.02},slime:{hp:.05,mp:.08,attack:.10,def:.05,crit:.01},demon:{hp:.06,mp:.06,attack:.12,def:.07,crit:.04}};
+import{baseHeroStats102}from'./progressionBalance102.js';
 export function migrateHeroPotential(s){if(s.potentialVersion===62)return;s.statPoints??=0;if(s.potentialVersion===55){for(const key of ['STR','AGI','VIT','INT','SPI']){const old=Math.max(0,s.stats[key]||0);s.stats[key]=Math.min(99,old);s.statPoints+=(old-s.stats[key]);}}else{s.stats={STR:0,AGI:0,VIT:0,INT:0,SPI:0};s.statPoints=Math.max(0,(s.level-1)*3);}s.potentialVersion=62;}
 
-export function racialBase(s){const r=RACE_GROWTH[s.heroRace]||RACE_GROWTH.dragon,n=Math.max(0,s.level-1);return{hp:50*(1+r.hp)**n,mp:50*(1+r.mp)**n,attack:(1+r.attack)**n,def:(s.heroRace==='slime'?.3:s.heroRace==='demon'?.7:1)*(1+r.def)**n,crit:r.crit};}
+export function racialBase(s){return baseHeroStats102(s.level,s.heroRace);}

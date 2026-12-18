@@ -6,8 +6,8 @@ test('approved Dragon spells retained with distinct racial technique; alternate 
  for(const [race,cost,cd]of[['dragon',14,1.3],['slime',12,1.1],['demon',18,1.6]]){const {state,world,combat,player}=setup(race),mp=state.mp;assert.ok(combat.castSkill('fireball',player,state,world));assert.equal(mp-state.mp,cost);assert.ok(Math.abs(combat.cooldowns.fireball*state.derived.castSpeedMul-cd)<1e-8);}
 });
 test('race projectiles have distinct damage, splash areas and their own authored art',()=>{
- const shots={};for(const race of['dragon','slime','demon']){const{state,world,combat,player}=setup(race);combat.releaseSkill('fireball',player,state,world);shots[race]=combat.projectiles[0];}
- assert.equal(shots.dragon.art,'fireball');assert.equal(shots.dragon.aoe,38);assert.equal(shots.slime.art,'slime-fireball');assert.equal(shots.slime.aoe,46);assert.equal(shots.demon.art,'demon-fireball');assert.equal(shots.demon.aoe,30);assert.ok(shots.slime.dmg<shots.demon.dmg&&shots.demon.dmg<shots.dragon.dmg);
+ const shots={};for(const race of['dragon','slime','demon']){const{state,world,combat,player}=setup(race);state.derived.spellAtk=100;combat.releaseSkill('fireball',player,state,world);shots[race]=combat.projectiles[0];}
+ assert.equal(shots.dragon.art,'fireball');assert.equal(shots.dragon.aoe,38);assert.equal(shots.slime.art,'slime-fireball');assert.equal(shots.slime.aoe,46);assert.equal(shots.demon.art,'demon-fireball');assert.equal(shots.demon.aoe,30);assert.ok(shots.slime.dmg<shots.dragon.dmg&&shots.dragon.dmg<shots.demon.dmg);
 });
 test('Slime whirlpool restores MP on a damaging tick; Demon sigil damages without moving enemies',()=>{
  for(const race of['slime','demon']){const{state,world,combat,player}=setup(race);state.mp=0;combat.releaseSkill('blackhole',player,state,world);const enemy=world.enemies[0],x=enemy.x,hp=enemy.hp;combat.update(.41,player,state,world);assert.ok(enemy.hp<hp);if(race==='slime'){assert.ok(enemy.x<x);assert.equal(state.mp,2);}else{assert.equal(enemy.x,x);assert.equal(state.mp,0);}}

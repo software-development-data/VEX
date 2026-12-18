@@ -1,3 +1,6 @@
+import{updateCurrency102}from'./hudUtilities102.js';
+import{renderQuestJournal102}from'./questJournal102.js';
+import{closeNpc102}from'./npcInteraction102.js';
 import{drawRadar101}from'./minimap101.js';
 import{installEquipmentLayout98}from'./panelLayout98.js';
 import{decorateFeaturePanel92}from'./featureArtwork92.js';
@@ -161,7 +164,7 @@ export class UIManager {
     if(portrait && portrait.dataset.key!==portraitKey){portrait.src=characterPortrait(state.level,state.academy,heroRace(state).id);portrait.dataset.key=portraitKey;}
     const vitals=document.getElementById('companion-vitals');if(vitals){const d=this.companionSlot==='zegion'?state.secondDisciple:state.disciple;vitals.textContent='HP '+Math.ceil(d.hp??d.maxHp??50)+'/'+Math.ceil(d.maxHp??50)+' · MP '+Math.ceil(d.mp??d.maxMp??50)+'/'+Math.ceil(d.maxMp??50)+(d.deadUntil>Date.now()?' · Hồi sinh '+Math.ceil((d.deadUntil-Date.now())/1000)+'s':'');}
     const journey=document.getElementById('hud-journey');
-    if(journey){const q=currentQuest(state),accepted=q&&state.acceptedQuestId===q.id,key=q?q.id+':'+q.progress+':'+accepted+':'+q.xp:'complete';if(journey.dataset.quest!==key){journey.dataset.quest=key;journey.replaceChildren();const text=document.createElement('div');text.textContent=q?`${q.name}: ${q.progress}/${q.goal}`:'Đã hoàn thành nhiệm vụ khởi đầu';journey.append(text);if(q){journey.title=q.hint+` Thưởng ${q.gold} vàng, ${q.xp} XP.`;const hint=document.createElement('small');hint.textContent=accepted?(q.ready?'Hoàn thành · tự nhận thưởng...':q.hint):'Bấm để tự đến Trưởng làng và nhận nhiệm vụ.';journey.append(hint);const reward=document.createElement('strong');reward.className='quest94-reward';reward.textContent='Thưởng nhiệm vụ: +'+q.xp.toLocaleString('vi-VN')+' EXP';journey.append(reward);}}}
+    if(journey){const q=currentQuest(state),accepted=q&&state.acceptedQuestId===q.id,key=q?q.id+':'+q.progress+':'+accepted+':'+q.xp:'complete';if(journey.dataset.quest!==key){journey.dataset.quest=key;journey.replaceChildren();const text=document.createElement('div');text.textContent=q?`${q.name}: ${q.progress}/${q.goal}`:'Đã hoàn thành nhiệm vụ khởi đầu';journey.append(text);if(q){journey.title=q.hint+` Thưởng ${q.gold} vàng, ${q.xp} XP.`;const hint=document.createElement('small');hint.textContent=accepted?(q.ready?'Hoàn thành · tự nhận thưởng...':q.hint):'Bấm khung để nhận nhiệm vụ ngay.';journey.append(hint);const reward=document.createElement('strong');reward.className='quest94-reward';reward.textContent='Thưởng nhiệm vụ: +'+q.xp.toLocaleString('vi-VN')+' EXP';journey.append(reward);}}}
     const evolutionText = document.getElementById('hud-evolution');
     if (evolutionText) {
       const form = getEvolution(state.level), next = nextEvolution(state.level);
@@ -182,8 +185,8 @@ export class UIManager {
     document.getElementById("hud-mp-fill").style.width = `${Math.min(100, (state.mp / d.maxMp) * 100)}%`;
     document.getElementById("hud-exp-fill").style.width = `${Math.min(100, (state.exp / needExp) * 100)}%`;
 
-    setHudText("hud-gold",state.gold.toLocaleString("vi-VN"));
-    setHudText("hud-diamonds",state.diamonds.toLocaleString("vi-VN"));
+    updateCurrency102("hud-gold",state.gold,"Vàng");
+    updateCurrency102("hud-diamonds",state.diamonds,"Kim cương");
 
     const prov = world.province;
     const reg = world.region;
@@ -242,6 +245,8 @@ export class UIManager {
 
     const announcement=document.getElementById('vex-world-announcement'),message=state.vexWorld?.messages?.[0];if(announcement&&message&&announcement.textContent!==message.text)announcement.textContent=message.text;
     this.drawRadar(state, world, player);
+    if(this.lastHeroLevel102!==state.level){const previous=this.lastHeroLevel102;this.lastHeroLevel102=state.level;if(previous!==undefined&&['stats','equipment'].includes(this.activeModal)){const body=document.getElementById('modal-body'),y=body.scrollTop;this.renderModal(state,world);body.scrollTop=y;}}
+
 
     // Log box
     const logEl = document.getElementById("hud-log-line");
@@ -261,6 +266,7 @@ export class UIManager {
   }
 
   openModal(name, state, world) {
+    closeNpc102(this);
     document.querySelectorAll('.item-action-menu').forEach(e=>e.remove());
     document.querySelector('.skills-dock')?.classList.remove('tray-open');document.getElementById('btn-skill-tray')?.setAttribute('aria-expanded','false');
     this.cb.onModalOpen?.();
@@ -302,14 +308,16 @@ export class UIManager {
         { k: "SPI", name: "Tinh Thần (SPI)", desc: "Tăng hồi HP/MP & buff Pet / Đệ tử" }
       ];
       bodyEl.innerHTML = `
-        <p class="auto-potential">Mỗi cấp nhận 3 tiềm năng; mỗi điểm tăng 1% phần chỉ số tương ứng. Mỗi nhánh tối đa 99 điểm. Chỉ số nền tăng theo tỉ lệ riêng của tộc.</p><div class="stat-summary-grid">
+        <p class="auto-potential">Mỗi cấp nhận 3 tiềm năng; mỗi điểm tăng 1% phần chỉ số tương ứng. Mỗi nhánh tối đa 99 điểm. Chỉ số nền tự tăng theo đường cấp của từng tộc.</p><div class="stat-summary-grid">
           <div class="info-pill">Cấp độ: <b>Lv.${state.level}</b></div>
           <div class="info-pill">Điểm Tiềm Năng: <b class="gold-txt">${state.statPoints}</b></div>
           <div class="info-pill">EXP: <b>${state.exp.toLocaleString()} / ${needExp.toLocaleString()}</b></div>
+          <div class="info-pill">HP tối đa: <b>${d.maxHp}</b> · MP tối đa: <b>${d.maxMp}</b></div>
           <div class="info-pill">Công Phép: <b class="cyan-txt">${d.spellAtk}</b> | Công Vật Lý: <b>${d.physAtk}</b></div>
           <div class="info-pill">Thủ: <b>${d.def}</b> | Chí Mạng: <b>${(d.critRate * 100).toFixed(2)}%</b></div>
-          <div class="info-pill">Mỗi cấp: <b>Tăng chỉ số theo % của tộc · +3 tiềm năng</b></div>
+          <div class="info-pill">Mỗi cấp: <b>Tăng HP/MP/công nền · +3 tiềm năng</b></div>
         </div>
+        ${state.lastLevelGrowth102?`<p class="level102-summary">Lv.${state.lastLevelGrowth102.from} → ${state.lastLevelGrowth102.to}: tự tăng HP +${state.lastLevelGrowth102.hp}, MP +${state.lastLevelGrowth102.mp}, Công +${state.lastLevelGrowth102.attack}, Phép +${state.lastLevelGrowth102.spell}. Chỉ số đạt giới hạn sẽ giữ ở mức tối đa.</p>`:''}
         <div class="evolution-roadmap">${EVOLUTIONS.map(e => `<div class="evolution-step ${state.level >= e.level ? 'unlocked' : ''}"><b>Lv.${e.level}  -  ${e.name}</b><small>${e.description}</small></div>`).join('')}</div>
         <div class="stat-rows">
           ${statDefs.map(sd => {
@@ -707,7 +715,7 @@ export class UIManager {
     else if(this.activeModal==='inventory'){titleEl.textContent='Hành trang';bodyEl.innerHTML='';appendHeroBag(this,bodyEl,state,world);}
     else if(this.activeModal==='equipment'){
       titleEl.textContent='Nhân vật & Hành trang';const d=state.derived;
-      bodyEl.innerHTML=`<div class="equipment-layout"><div class="equipment-surface"><canvas id="equipment-hero" width="240" height="300"></canvas>${EQUIP_SLOTS.map((slot,i)=>`<div class="equipment-slot item-${i} ${state.wornGear?.[slot.id]?'occupied':'empty'}"><img src="assets/painted/equip-${slot.id}.png" alt=""><b style="color:${GEAR_COLORS[state.wornGear?.[slot.id]?.rarity||0]}!important" title="${state.wornGear?.[slot.id]?gearName(state.wornGear[slot.id]):slot.name}">${state.wornGear?.[slot.id]?gearName(state.wornGear[slot.id]):slot.name}</b><small>${state.wornGear?.[slot.id]?'Cường hóa +'+state.wornGear[slot.id].enhance:'Trống'}</small></div>`).join('')}</div><div class="equipment-details"><h3>${state.playerName} · Lv.${state.level}</h3><p>HP ${Math.ceil(d.maxHp).toLocaleString()} · MP ${Math.ceil(d.maxMp).toLocaleString()}</p><p>Công ${Math.round(d.physAtk)} · Phép ${Math.round(d.spellAtk)} · Thủ ${Math.round(d.def)}</p><p>Chí mạng ${(d.critRate*100).toFixed(2)}%</p><p>Chỉ số nền tăng theo % của tộc; mỗi cấp +3 tiềm năng. Điểm tiềm năng cộng tay còn ${state.statPoints}.</p><button class="btn-sm primary" id="equipment-forge">Cường hóa trang bị</button><button class="btn-sm" id="equipment-stats">Tiềm năng nhân vật</button></div></div>`;
+      bodyEl.innerHTML=`<div class="equipment-layout"><div class="equipment-surface"><canvas id="equipment-hero" width="240" height="300"></canvas>${EQUIP_SLOTS.map((slot,i)=>`<div class="equipment-slot item-${i} ${state.wornGear?.[slot.id]?'occupied':'empty'}"><img src="assets/painted/equip-${slot.id}.png" alt=""><b style="color:${GEAR_COLORS[state.wornGear?.[slot.id]?.rarity||0]}!important" title="${state.wornGear?.[slot.id]?gearName(state.wornGear[slot.id]):slot.name}">${state.wornGear?.[slot.id]?gearName(state.wornGear[slot.id]):slot.name}</b><small>${state.wornGear?.[slot.id]?'Cường hóa +'+state.wornGear[slot.id].enhance:state.equip?.[slot.id]>0?'Trang bị cơ bản +'+state.equip[slot.id]:'Trống'}</small></div>`).join('')}</div><div class="equipment-details"><h3>${state.playerName} · Lv.${state.level}</h3><p>HP ${Math.ceil(d.maxHp).toLocaleString()} · MP ${Math.ceil(d.maxMp).toLocaleString()}</p><p>Công ${Math.round(d.physAtk)} · Phép ${Math.round(d.spellAtk)} · Thủ ${Math.round(d.def)}</p><p>Chí mạng ${(d.critRate*100).toFixed(2)}%</p><p>Chỉ số nền tự tăng theo cấp và tộc; mỗi cấp +3 tiềm năng. Điểm tiềm năng cộng tay còn ${state.statPoints}.</p><button class="btn-sm primary" id="equipment-forge">Cường hóa trang bị</button><button class="btn-sm" id="equipment-stats">Tiềm năng nhân vật</button></div></div>`;
       const cv=bodyEl.querySelector('#equipment-hero'),c=cv.getContext('2d');c.translate(120,280);c.scale(3.3,3.3);drawPixelFighter(c,0,0,{race:heroRace(state).id,level:state.level,academy:state.academy,animState:'idle',animTime:0});
       appendHeroBag(this,bodyEl,state,world);
       bodyEl.querySelector('#equipment-forge').onclick=()=>this.openModal('forge',state,world);bodyEl.querySelector('#equipment-stats').onclick=()=>this.openModal('stats',state,world);
@@ -716,6 +724,7 @@ export class UIManager {
     else if(this.activeModal==='settings'){titleEl.textContent='Cài đặt cơ chế game';renderGameSettings90(this,bodyEl,state,world);}
     else if(this.activeModal==='shop'){titleEl.textContent='Cửa hàng vật phẩm';renderItemShop(this,bodyEl,state,world);}
     else if(['mail','rank','attendance','titles'].includes(this.activeModal)){titleEl.textContent=({mail:'Hòm thư',rank:'Bảng xếp hạng',attendance:'Điểm danh',titles:'Nhân vật · Danh hiệu'})[this.activeModal];renderCommunity(this,bodyEl,state,world);}
+    else if(this.activeModal==='quests'){titleEl.textContent='Nhiệm vụ';renderQuestJournal102(this,bodyEl,state,world);}
     else if(this.activeModal==='residence'){
       titleEl.textContent='Trưởng làng · Nhiệm vụ & hồi sinh';const saved=respawnPoint(state);
       bodyEl.innerHTML=`<section class="companion-empty"><h3>${world.province.name}</h3><p>Điểm hồi sinh hiện tại: <b>${getProvince(saved.provinceId).name}</b></p><p>Lưu tại đây để khi chết trở về bên NPC, hồi đầy HP và MP. Chỉ bốn map chính được đặt làm điểm hồi sinh.</p><button class="btn-sm primary" id="save-residence">Lưu tọa độ tại ${world.province.name}</button></section>`;

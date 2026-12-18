@@ -1,3 +1,5 @@
+import{baseHeroStats102}from'./progressionBalance102.js';
+import{heroXpCurve}from'./balance.js';
 // Intrinsic enemy stats: only the monster's own level and species affect these values.
 export const MONSTER_SPECIES=Object.freeze({
  wolf:{hp:1,atk:1,exp:1},frog:{hp:1.25,atk:1.1,exp:1.15},
@@ -8,11 +10,11 @@ export const MONSTER_SPECIES=Object.freeze({
  butterfly:{hp:1,atk:1.1,exp:1.05}
 });
 export function mapMonsterProfile(province={},template={},level=province.minLevel||1){
- const lv=Math.max(1,Math.min(120,Math.floor(Number(level)||1))),n=lv-1,growth=1.035**Math.max(0,n-1),species=MONSTER_SPECIES[template.fx]||MONSTER_SPECIES.wolf;
- return{level:lv,hp:Math.ceil((100+50*n)*growth*species.hp),atk:Math.ceil((10+3*n)*growth*species.atk),exp:Math.ceil(25*lv**1.65*species.exp),gold:Math.max(1,Math.floor(1+lv/8))};
+ const lv=Math.max(1,Math.min(120,Math.floor(Number(level)||1))),n=lv-1,base=baseHeroStats102(lv),species=MONSTER_SPECIES[template.fx]||MONSTER_SPECIES.wolf;
+ return{level:lv,hp:Math.ceil(Math.max(100+50*n,base.hp*2)*species.hp),atk:Math.ceil(Math.max(10+3*n,base.attack*1.4)*species.atk),exp:Math.ceil(heroXpCurve(lv)/(6+6*n/119)*species.exp),gold:Math.max(1,Math.floor(8+lv*1.2))};
 }
 export function mapBossProfile(province={}){
  const normal=mapMonsterProfile(province,province.boss||{}),lv=normal.level;
- return{level:lv,hp:normal.hp*4,mp:Math.ceil(50*1.05**(lv-1)),atk:Math.ceil(normal.atk*2.3),exp:normal.exp*6,gold:normal.gold*2};
+ return{level:lv,hp:normal.hp*5,mp:Math.ceil(50*1.05**(lv-1)),atk:Math.ceil(normal.atk*1.8),exp:normal.exp*7,gold:normal.gold*8};
 }
 export function relativeMonsterXp(enemyLevel,attackerLevel){const gap=Math.floor(enemyLevel)-Math.floor(attackerLevel);return gap>=0?Math.min(3,1+gap*.15):Math.max(.01,.85**-gap);}

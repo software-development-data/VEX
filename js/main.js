@@ -1,3 +1,7 @@
+import{installHudUtilities102}from'./hudUtilities102.js';
+import{mitigatedDamage102}from'./progressionBalance102.js';
+import{showNpc102,installNpc102,closeNpc102}from'./npcInteraction102.js';
+let npcInteraction102=null;
 import{installHudAssetMetrics101}from'./hudAssetMetrics101.js';
 import{installGroupedMenu98}from'./panelLayout98.js';
 import{tickAutoRecovery95}from'./autoRecovery95.js';
@@ -172,7 +176,7 @@ function tryInteract() {
   if(Math.hypot(player.x-teleportStoneX88(world.province),player.y-MONOLITH_Y)<48){ui.selectedMap88=world.province.id;ui.openModal('map',state,world);return;}
 
   if(world.province.isFarm){const spot=[[530,'chest',40],[700,'pasture',80],[1000,'tree',65],[1300,'mounts',100]].find(([x,,r])=>Math.abs(player.x-x)<r);if(spot){if(spot[1]==='tree'){treeInteraction83?.activate();return;}ui.farmTab=spot[1];ui.openModal('farm',state,world);return;}}
-  const npc=villagersFor(world).find(n=>Math.hypot(n.x-player.x,n.y-player.y)<22);if(npc){ui.openModal(npc.menu,state,world);return;}
+  const npc=villagersFor(world).find(n=>Math.hypot(n.x-player.x,n.y-player.y)<22);if(npc){showNpc102(ui,state,world,npc);return;}
   // 3. Gần Vườn Linh Thảo -> Mở giao diện Vườn 8 Bước
   const nearFarm = world.province.isFarm && FARM_PLOT_POSITIONS.some(p => Math.hypot(player.x - p.x, player.y - p.y) < 38);
   if (nearFarm) {
@@ -225,6 +229,7 @@ function setupControls() {
     if (!runningGame) return;
     const k = e.key.toLowerCase();
 
+    if(ui.npcMenu102){if(k==='escape')closeNpc102(ui);return;}
     if (ui.activeModal) {
       if (k === "escape") ui.closeModal();
       return;
@@ -337,6 +342,7 @@ function setupControls() {
 
   document.getElementById("btn-reset-save").onclick=()=>location.reload();
 
+  document.getElementById('btn-open-quest-journal').onclick=()=>ui.openModal('quests',state,world);
   document.getElementById('btn-open-skill-loadout').onclick=()=>ui.openModal('skills',state,world);
   SKILLS.forEach(sk => {
     const btn = document.getElementById(`skill-btn-${sk.id}`);
@@ -350,8 +356,8 @@ function setupControls() {
   document.getElementById("btn-mount-hud").title="Thú cưỡi · Tạm khóa";
   document.getElementById("btn-mount-hud").setAttribute("aria-label","Thú cưỡi · Tạm khóa");
   const journeyControl=document.getElementById('hud-journey');journeyControl.setAttribute('role','button');journeyControl.tabIndex=0;journeyControl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();journeyControl.click();}};
-  document.getElementById('hud-journey').onclick=()=>{if(autoFight){state.autoFightMode=2;toggleAutoFight();}keys.w=false;player.isFlying=false;const route=questRoute89(state,world.province);if(!route){addLog(state,'Đã hoàn thành nhiệm vụ khởi đầu.');return;}if(route.kind==='inventory'){ui.bagFilter68=route.filter;ui.openModal('equipment',state,world);return;}if(route.kind==='blocked'){addLog(state,'Chưa có map phù hợp cấp hiện tại. Hãy luyện cấp trước.');return;}if(route.kind!=='reward')state.questNavigation=route;};
-  const questPanel=journeyControl.closest('.journey-panel');questPanel.onclick=journeyControl.onclick;journeyControl.onclick=null;journeyControl.onkeydown=null;journeyControl.removeAttribute('role');journeyControl.removeAttribute('tabindex');questPanel.setAttribute('role','button');questPanel.setAttribute('aria-label','Tự tìm trưởng làng và nhận nhiệm vụ');questPanel.tabIndex=0;questPanel.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();questPanel.click();}};
+  document.getElementById('hud-journey').onclick=()=>{closeNpc102(ui);if(autoFight){state.autoFightMode=2;toggleAutoFight();}keys.w=false;player.isFlying=false;const q=currentQuest(state);if(q&&state.acceptedQuestId!==q.id){const accepted=acceptQuest(state);if(accepted){addLog(state,'Đã nhận nhiệm vụ: '+accepted.name);saveState(state);}else addLog(state,'Cần Lv.'+(q.minLevel||1)+' để nhận nhiệm vụ.');return;}const route=questRoute89(state,world.province);if(!route){addLog(state,'Đã hoàn thành nhiệm vụ khởi đầu.');return;}if(route.kind==='inventory'){ui.bagFilter68=route.filter;ui.openModal('equipment',state,world);return;}if(route.kind==='blocked'){addLog(state,'Chưa có map phù hợp cấp hiện tại. Hãy luyện cấp trước.');return;}if(route.kind!=='reward')state.questNavigation=route;};
+  const questPanel=journeyControl.closest('.journey-panel');questPanel.onclick=journeyControl.onclick;journeyControl.onclick=null;journeyControl.onkeydown=null;journeyControl.removeAttribute('role');journeyControl.removeAttribute('tabindex');questPanel.setAttribute('role','button');questPanel.setAttribute('aria-label','Nhận nhiệm vụ hoặc đi tới mục tiêu');questPanel.tabIndex=0;questPanel.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();questPanel.click();}};
   document.getElementById('btn-item-shop').onclick=()=>ui.openModal('shop',state,world);
   document.getElementById('btn-titles').onclick=()=>{ui.openModal('titles',state,world);};
   document.getElementById('btn-community').onclick=()=>ui.openModal('mail',state,world);
@@ -589,7 +595,7 @@ function onEnemyAttackPlayer(e) {
   for(const [actor,config] of [[disciple,state.disciple],[zegion,state.secondDisciple]]){if(config?.unlocked&&!(config.deadUntil>Date.now())&&Math.hypot(e.x-actor.x,e.y-actor.y)<35&&Math.hypot(e.x-actor.x,e.y-actor.y)<Math.hypot(e.x-player.x,e.y-player.y)){hurtCompanion(config,e.atk);actor.hitFlash=.2;return;}}
   const d = state.derived;
   if (Math.random() < d.dodgeRate) return;
-  const dmg = Math.max(1, Math.floor(e.atk - d.def * 0.45));
+  const dmg = mitigatedDamage102(e.atk,d.def);
   state.hp -= dmg;
   player.hitFlash = 0.2;
 
@@ -619,7 +625,7 @@ function loop(nowMs) {
     const route=typeof state.questNavigation==='string'?{map:state.questNavigation,x:220,kind:'accept'}:state.questNavigation;
     if(route.questId&&currentQuest(state)?.id!==route.questId){state.questNavigation=null;keys.a=false;keys.d=false;}
     else if(world.province.id!==route.map){if(travelToProvince(route.map,true)===false){state.questNavigation=null;keys.a=false;keys.d=false;}}
-    else{const delta=route.x-player.x;keys.d=delta>12;keys.a=delta< -12;if(Math.abs(delta)<=12){keys.a=false;keys.d=false;state.questNavigation=null;if(route.kind==='accept'){const accepted=acceptQuest(state);if(accepted)addLog(state,'Đã nhận nhiệm vụ: '+accepted.name);ui.openModal('residence',state,world);}else if(route.kind==='harvest')treeInteraction83?.activate();else if(route.kind==='boss'||route.kind==='hunt')addLog(state,currentQuest(state)?.hint||'Đã tới khu vực nhiệm vụ.');saveState(state);}}
+    else{const delta=route.x-player.x;keys.d=delta>12;keys.a=delta< -12;if(Math.abs(delta)<=12){keys.a=false;keys.d=false;state.questNavigation=null;if(route.kind==='accept'){const accepted=acceptQuest(state);if(accepted)addLog(state,'Đã nhận nhiệm vụ: '+accepted.name);}else if(route.kind==='harvest')treeInteraction83?.activate();else if(route.kind==='boss'||route.kind==='hunt')addLog(state,currentQuest(state)?.hint||'Đã tới khu vực nhiệm vụ.');saveState(state);}}
   }
   updatePlayer(dt);
   updateDiscipleAndPet(dt);
@@ -630,7 +636,7 @@ function loop(nowMs) {
   combat.update(dt, player, state, world);if(state.statsDirty){delete state.statsDirty;recalcVitality(state,false);}
 
   if(state.autoReturn&&autoFight&&!player.pendingRespawn&&Date.now()>=(state.autoReturn.resumeAt||0)){const back=state.autoReturn;if(world.province.id!==back.map)travelToProvince(back.map,false);else{if(Math.abs(player.x-back.x)>10)player.x+=(back.x-player.x)*Math.min(1,dt*3);else state.autoReturn=null;}}
-  const quest=currentQuest(state);if(quest?.ready&&state.acceptedQuestId===quest.id){const reward=claimQuest(state);if(reward){grantExp(state,reward.xp);addLog(state,'Tự nhận thưởng: '+reward.name);saveState(state);if(ui.activeModal==='residence')ui.renderModal(state,world);}}
+  const quest=currentQuest(state);if(quest?.ready&&state.acceptedQuestId===quest.id){const reward=claimQuest(state);if(reward){grantExp(state,reward.xp);addLog(state,'Tự nhận thưởng: '+reward.name);saveState(state);if(['residence','quests'].includes(ui.activeModal))ui.renderModal(state,world);}}
   farmTickAcc += dt;
   if (farmTickAcc >= 1) {
     farmTickAcc = 0;
@@ -645,7 +651,7 @@ function loop(nowMs) {
     if(!document.hidden)refreshCommunity(state,'heartbeat');
   }
 
-  renderer.render(dt, timeSec, state, world, player, disciple, combat,zegion);treeInteraction83?.update();teleportStone88?.update();
+  renderer.render(dt, timeSec, state, world, player, disciple, combat,zegion);npcInteraction102?.update();treeInteraction83?.update();teleportStone88?.update();
   // Text, cooldown decimals and radar need 12 Hz; actor motion keeps every frame.
   if(!ui.lastHudAt || nowMs-ui.lastHudAt>=80){ui.updateHud(state,world,player,combat);ui.lastHudAt=nowMs;}
   requestAnimationFrame(loop);
@@ -655,6 +661,7 @@ async function initApp() {
   const authenticated=await accountReady;
   installIcons();
   installHudAssetMetrics101();
+  installHudUtilities102();
   installGroupedMenu98();
   const menu=document.getElementById('btn-menu-tray');menu.addEventListener('click',()=>{const open=document.querySelector('.hud-right-col').classList.toggle('menu-open');menu.setAttribute('aria-expanded',String(open));});
   const tray=document.getElementById('btn-skill-tray');
@@ -664,6 +671,7 @@ async function initApp() {
   renderer = new PixelRenderer(canvas, textCanvas);
   ui = new UIManager({ onModalOpen:cancelNavigation90,travelToProvince:(...args)=>{cancelNavigation90();state.autoReturn=null;return travelToProvince(...args);} });
 
+  npcInteraction102=installNpc102(()=>state,world,ui,renderer);
   const loaded = loadState();
   if (loaded?.tampered) {
     alert(" Phát hiện dữ liệu lưu trữ bị chỉnh sửa trái phép! Hệ thống Anti-Cheat đã khởi tạo lại nhân vật an toàn.");

@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="css/readability97.css?v=97">
   <link rel="stylesheet" href="css/layout98.css?v=98">
   <link rel="stylesheet" href="css/radar101.css?v=101">
+  <link rel="stylesheet" href="css/quest102.css?v=102">
 </head>
 <body>
   <div id="app-root">
@@ -76,14 +77,14 @@
         <div class="hud-top">
           <!-- Góc trên trái: Nhân vật + Đệ tử + Pet -->
           <div class="hud-left-col">
-            <div class="player-box"><img class="hud-painted-surface" src="assets/painted/status101.webp" alt="" aria-hidden="true">
+            <div class="player-box"><img class="hud-painted-surface" src="assets/painted/status102.webp" alt="" aria-hidden="true">
               <div class="portrait-medallion"><img id="hud-portrait" src="assets/ui/human.svg" alt="Chân dung nhân vật"></div><div class="player-top-line">
                 <b id="hud-name">Phù Thủy</b>
                 <span class="lv-pill" id="hud-level">Lv.1</span>
               </div>
               <div id="hud-evolution" class="evolution-hud">Pháp Sư Tập Sự  -  Thăng bậc Lv.10</div>
-              <div class="bar-wrap"><img class="hud-bar-rim" src="assets/painted/bar101.webp" alt="" aria-hidden="true"><div class="bar-fill hp" id="hud-hp-fill"></div><span id="hud-hp-text">HP</span></div>
-              <div class="bar-wrap"><img class="hud-bar-rim" src="assets/painted/bar101.webp" alt="" aria-hidden="true"><div class="bar-fill mp" id="hud-mp-fill"></div><span id="hud-mp-text">MP</span></div>
+              <div class="bar-wrap"><img class="hud-bar-rim" src="assets/painted/bar101.webp" alt="" aria-hidden="true"><div class="bar-track102"><div class="bar-fill hp" id="hud-hp-fill"></div></div><span id="hud-hp-text">HP</span></div>
+              <div class="bar-wrap"><img class="hud-bar-rim" src="assets/painted/bar101.webp" alt="" aria-hidden="true"><div class="bar-track102"><div class="bar-fill mp" id="hud-mp-fill"></div></div><span id="hud-mp-text">MP</span></div>
               
             </div>
             <div class="companion-strip">
@@ -114,7 +115,7 @@
               <button class="q-btn" data-icon="inventory" id="btn-open-inventory">Nhân vật & Hành trang</button>
               <button class="q-btn" data-icon="stats" id="btn-open-stats"> Tiềm Năng <span class="q-badge" id="badge-stat-pts"></span></button>
               <button class="q-btn" data-icon="skills" id="btn-open-skill-loadout">Kỹ năng & phím tắt</button>
-              <button class="q-btn" data-icon="farm" id="btn-open-farm"> Trang Trại</button>
+              <button class="q-btn" data-icon="quest" id="btn-open-quest-journal">Nhiệm vụ</button><button class="q-btn" data-icon="farm" id="btn-open-farm"> Trang Trại</button>
               <button class="q-btn" data-icon="map" id="btn-open-map"> 34 Tỉnh [M]</button>
               <button class="q-btn" data-icon="mail" id="btn-community">Hòm thư</button><button class="q-btn" data-icon="titles" id="btn-titles">Danh hiệu</button><button class="q-btn" data-icon="rank" id="btn-rank69">Xếp hạng</button><button class="q-btn" data-icon="attendance" id="btn-attendance69">Điểm danh</button><button class="q-btn" data-icon="shop" id="btn-item-shop">Cửa hàng</button><button class="q-btn" data-icon="pets" id="btn-open-pets"> Trùng Ôn</button>
               <button class="q-btn" data-icon="market" id="btn-open-market"> Chợ Tự Do</button>
@@ -127,7 +128,7 @@
         </div>
 
         <div class="vex-world-feed"><b>VEX · Hệ thống</b><span id="vex-world-announcement">Đang kiểm tra boss thế giới…</span><button id="btn-vex-board">Tìm Boss</button></div><div class="journey-panel"><img class="hud-painted-surface" src="assets/painted/quest94.png" alt="" aria-hidden="true"><b>Hành trình linh lực</b><div id="hud-journey">Rèn luyện và khám phá linh tỉnh</div></div>
-        <div class="xp-footer"><div class="bar-wrap"><span class="hud-bar-rim xp101-rim" aria-hidden="true"></span><div class="bar-fill exp" id="hud-exp-fill"></div><span id="hud-exp-text">EXP</span></div></div>
+        <div class="xp-footer"><div class="bar-wrap"><span class="hud-bar-rim xp101-rim" aria-hidden="true"></span><div class="xp102-track"><div class="bar-fill exp" id="hud-exp-fill"></div></div><span id="hud-exp-text">EXP</span></div></div>
         <div class="hud-bottom">
           <!-- Joystick ảo -->
           <div class="joystick-wrap">
@@ -200,6 +201,6 @@
     </div>
   </div>
 
-  <script src="js/bundle.js?v=radar-101"></script>
+  <script src="js/bundle.js?v=quest-hud-102"></script>
 </body>
 </html>
