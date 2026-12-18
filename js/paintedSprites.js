@@ -48,6 +48,7 @@ export function loadPaintedAssets(){
 export function drawPaintedPortrait(c,race='dragon'){if(race!=='dragon'&&assets['hero-'+race+'-portrait.png']){c.drawImage(assets['hero-'+race+'-portrait.png'],0,0,c.canvas.width,c.canvas.height);return true;}if(race!=='dragon'){c.clearRect(0,0,c.canvas.width,c.canvas.height);return true;}if(!assets['portrait.png'])return false;c.drawImage(assets['portrait.png'],0,0,c.canvas.width,c.canvas.height);return true;}
 export function drawPaintedFighter(c,x,y,o={}){
  o=uprightCombatPose87(o);
+ if(o.naturalColor)o={...o,hitFlash:0,formFlash:0};
  // Keep start/strike/recovery on one character sheet; hero83 illustrations have incompatible silhouettes.
  if(o.skin&&drawCompanionAction72(c,assets,x,y,o.skin,o))return true;
  if(o.skin&&drawCompanionAction71(c,assets,x,y,o.skin,o))return true;

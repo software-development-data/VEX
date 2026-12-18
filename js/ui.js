@@ -736,9 +736,10 @@ export class UIManager {
     if(['equipment','disciple'].includes(this.activeModal)){
       const owners=document.createElement('nav');owners.className='character69-nav owner90-nav';owners.setAttribute('aria-label','Chọn nhân vật xem hành trang');owners.innerHTML=[['equipment','Sư phụ'],['disciple','Đệ tử']].map(([id,label])=>`<button class="btn-sm ${this.activeModal===id?'primary':''}" aria-pressed="${this.activeModal===id}" data-owner90="${id}">${label}</button>`).join('');bodyEl.prepend(owners);owners.querySelectorAll('button').forEach(b=>b.onclick=()=>this.openModal(b.dataset.owner90,state,world));
     }
-    if(['equipment','stats','titles'].includes(this.activeModal)){const nav=document.createElement('nav');nav.className='character69-nav';nav.innerHTML=[['equipment','Nhân vật'],['stats','Tiềm năng'],['titles','Danh hiệu']].map(([id,name])=>`<button class="btn-sm ${this.activeModal===id?'primary':''}" data-character-tab="${id}">${name}</button>`).join('');bodyEl.prepend(nav);nav.querySelectorAll('button').forEach(b=>b.onclick=()=>this.openModal(b.dataset.characterTab,state,world));}
+    if(['equipment','stats','titles'].includes(this.activeModal)){const nav=document.createElement('nav');nav.className='character69-nav';nav.innerHTML=[['equipment','Nhân vật'],['stats','Tiềm năng'],['titles','Danh hiệu']].map(([id,name])=>`<button class="btn-sm ${this.activeModal===id?'primary':''}" aria-pressed="${this.activeModal===id}" data-character-tab="${id}">${name}</button>`).join('');bodyEl.prepend(nav);nav.querySelectorAll('button').forEach(b=>b.onclick=()=>this.openModal(b.dataset.characterTab,state,world));}
 
     const ownerNav91=bodyEl.querySelector('.owner90-nav');if(ownerNav91)bodyEl.prepend(ownerNav91);
+    const characterNav97=[...bodyEl.querySelectorAll(':scope > .character69-nav')];if(characterNav97.length){const group=document.createElement('div');group.className='character97-navigation';characterNav97.forEach(nav=>group.append(nav));bodyEl.prepend(group);}
     normalizeItemIcons91(bodyEl);
     decorateFeaturePanel92(titleEl,bodyEl,this);
   }

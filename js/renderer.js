@@ -1,3 +1,4 @@
+import{drawGroundAuras97}from'./scenery2d.js';
 import{gameOption90}from'./gameSettings90.js';
 import{teleportStoneX88}from'./teleport88.js';
 import {companionHeight70} from './visualScale70.js';
@@ -139,6 +140,8 @@ export class PixelRenderer {
       ctx.stroke();
     }
 
+    drawGroundAuras97(ctx,combat,{compact:gameOption90(state,'compactEffects'),viewLeft,viewRight});
+
     // 7. Quái vật 2D Anime / Fantasy sắc nét
     for (const e of world.enemies) {
       if (e.x < viewLeft - 110 || e.x > viewRight + 110) continue;
@@ -228,6 +231,7 @@ export class PixelRenderer {
       inAir: player.isFlying||!player.isGrounded,
       actionDuration: player.actionDuration,
       hitFlash: player.hitFlash,
+      naturalColor:true,
       vy: player.vy,
       landingTimer: player.landingTimer,
       flip: player.flip,

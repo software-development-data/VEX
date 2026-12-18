@@ -4350,6 +4350,7 @@
   }
   function drawPaintedFighter(c, x, y, o = {}) {
     o = uprightCombatPose87(o);
+    if (o.naturalColor) o = { ...o, hitFlash: 0, formFlash: 0 };
     if (o.skin && drawCompanionAction72(c, assets, x, y, o.skin, o)) return true;
     if (o.skin && drawCompanionAction71(c, assets, x, y, o.skin, o)) return true;
     if (o.disciple && drawChildCompanion(c, assets, x, y, o.skin || "disciple-female", o)) return true;
@@ -5393,6 +5394,44 @@
     }
   };
 
+  // js/scenery2d.js
+  function drawVillage(c, y, t, provinceId) {
+    drawPaintedHouse(c, y, provinceId);
+  }
+  function drawSmoothMagic(c, combat2, t, { compact = true, viewLeft = -Infinity, viewRight = Infinity } = {}) {
+    const visible = (x, r = 80) => x + r >= viewLeft && x - r <= viewRight;
+    c.save();
+    c.globalCompositeOperation = "source-over";
+    for (const b of combat2.castBeams || []) {
+      if (Math.max(b.x1, b.x2) < viewLeft - 24 || Math.min(b.x1, b.x2) > viewRight + 24) continue;
+      drawPaintedSkillVFX(c, b.art || "lightning", (b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2, { w: Math.hypot(b.x2 - b.x1, b.y2 - b.y1), h: compact ? 16 : 24, rotation: Math.atan2(b.y2 - b.y1, b.x2 - b.x1), alpha: b.life / b.total });
+    }
+    for (const p of combat2.projectiles || []) {
+      if (!visible(p.x)) continue;
+      drawPaintedSkillVFX(c, p.art || p.type, p.x, p.y, { w: p.type === "icelance" ? 48 : 60, h: p.type === "icelance" ? 20 : 34, rotation: Math.atan2(p.vy || 0, p.vx), anchorX: 0.8 });
+    }
+    for (const m of combat2.meteorStrikes || []) {
+      const x = m.x - 25 * Math.max(0, m.delay) / 0.62;
+      if (!visible(x)) continue;
+      drawPaintedSkillVFX(c, m.art || "meteor", x, m.y - 120 * Math.max(0, m.delay) / 0.62, { w: compact ? 54 : 64, h: compact ? 54 : 64 });
+    }
+    for (const h of combat2.blackHoles || []) {
+      if (!visible(h.x)) continue;
+      drawPaintedSkillVFX(c, h.art || "blackhole", h.x, h.y, { w: 72, h: 60, rotation: t * 0.6, alpha: compact ? 0.9 : 1 });
+    }
+    c.restore();
+  }
+  function drawGroundAuras97(c, combat2, { compact = true, viewLeft = -Infinity, viewRight = Infinity } = {}) {
+    c.save();
+    c.globalCompositeOperation = "source-over";
+    for (const a of combat2.raceAuras || []) {
+      const r = a.race === "dragon" ? 130 : a.race === "demon" ? 125 : 135;
+      if (a.actor.x + r < viewLeft || a.actor.x - r > viewRight) continue;
+      drawPaintedSkillVFX(c, a.race === "demon" ? "demon-blackhole" : "racial-" + a.race + "-lightning", a.actor.x, a.actor.y + 2, { w: r * 2, h: 18, alpha: compact ? 0.16 : 0.24 });
+    }
+    c.restore();
+  }
+
   // js/renderBudget.js
   var RenderBudget = class {
     constructor() {
@@ -5640,40 +5679,6 @@
     }
   };
 
-  // js/scenery2d.js
-  function drawVillage(c, y, t, provinceId) {
-    drawPaintedHouse(c, y, provinceId);
-  }
-  function drawSmoothMagic(c, combat2, t, { compact = true, viewLeft = -Infinity, viewRight = Infinity } = {}) {
-    const visible = (x, r = 80) => x + r >= viewLeft && x - r <= viewRight;
-    c.save();
-    c.globalCompositeOperation = "screen";
-    for (const a of combat2.raceAuras || []) {
-      const r = a.race === "dragon" ? 130 : a.race === "demon" ? 125 : 135;
-      if (!visible(a.actor.x, r)) continue;
-      drawPaintedSkillVFX(c, a.race === "demon" ? "demon-blackhole" : "racial-" + a.race + "-lightning", a.actor.x, a.actor.y - 5, { w: r * 2, h: r * 0.65, alpha: compact ? 0.1 + Math.sin(t * 3) * 0.02 : 0.18 + Math.sin(t * 3) * 0.03 });
-    }
-    c.globalCompositeOperation = "source-over";
-    for (const b of combat2.castBeams || []) {
-      if (Math.max(b.x1, b.x2) < viewLeft - 24 || Math.min(b.x1, b.x2) > viewRight + 24) continue;
-      drawPaintedSkillVFX(c, b.art || "lightning", (b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2, { w: Math.hypot(b.x2 - b.x1, b.y2 - b.y1), h: compact ? 16 : 24, rotation: Math.atan2(b.y2 - b.y1, b.x2 - b.x1), alpha: b.life / b.total });
-    }
-    for (const p of combat2.projectiles || []) {
-      if (!visible(p.x)) continue;
-      drawPaintedSkillVFX(c, p.art || p.type, p.x, p.y, { w: p.type === "icelance" ? 48 : 60, h: p.type === "icelance" ? 20 : 34, rotation: Math.atan2(p.vy || 0, p.vx), anchorX: 0.8 });
-    }
-    for (const m of combat2.meteorStrikes || []) {
-      const x = m.x - 25 * Math.max(0, m.delay) / 0.62;
-      if (!visible(x)) continue;
-      drawPaintedSkillVFX(c, m.art || "meteor", x, m.y - 120 * Math.max(0, m.delay) / 0.62, { w: compact ? 54 : 64, h: compact ? 54 : 64 });
-    }
-    for (const h of combat2.blackHoles || []) {
-      if (!visible(h.x)) continue;
-      drawPaintedSkillVFX(c, h.art || "blackhole", h.x, h.y, { w: 72, h: 60, rotation: t * 0.6, alpha: compact ? 0.9 : 1 });
-    }
-    c.restore();
-  }
-
   // js/pixelCharacter.js
   function drawPixelFighter(c, x, y, o = {}) {
     return drawPaintedFighter(c, x, y, o);
@@ -5834,6 +5839,7 @@
         ctx.fill();
         ctx.stroke();
       }
+      drawGroundAuras97(ctx, combat2, { compact: gameOption90(state2, "compactEffects"), viewLeft, viewRight });
       for (const e of world2.enemies) {
         if (e.x < viewLeft - 110 || e.x > viewRight + 110) continue;
         if (e.y < GROUND_Y - 2) {
@@ -5952,6 +5958,7 @@
         inAir: player2.isFlying || !player2.isGrounded,
         actionDuration: player2.actionDuration,
         hitFlash: player2.hitFlash,
+        naturalColor: true,
         vy: player2.vy,
         landingTimer: player2.landingTimer,
         flip: player2.flip,
@@ -6496,13 +6503,14 @@
     for (const [id, n] of Object.entries(s.inventory.herbs || {})) if (n > 0) add(HERBS[id]?.name || id, herbArtwork86(id), n, "material", "", "Linh th\u1EA3o thu ho\u1EA1ch t\u1EEB n\xF4ng tr\u1EA1i.");
     for (const [id, n] of Object.entries(s.inventory.seeds || {})) if (n > 0) add("H\u1EA1t " + (HERBS[id]?.name || id), herbArtwork86(id, true), n, "material", "", "D\xF9ng gieo tr\u1ED3ng t\u1EA1i Trang Tr\u1EA1i.");
     const filter = ["all", "gear", "recovery", "material"].includes(ui2.bagFilter68) ? ui2.bagFilter68 : "all";
-    root.innerHTML = `<header class="inventory68-head"><div><small>KHO V\u1EACT PH\u1EA8M</small><h3>H\xE0nh trang</h3><p>${s.gearBag.length} trang b\u1ECB \xB7 ${s.gold.toLocaleString()} v\xE0ng</p></div>${ui2.activeModal === "inventory" ? '<button class="btn-sm" id="bag-open-equipment68">Trang b\u1ECB</button>' : ""}<button class="btn-sm primary" id="bag-quick-equip62">M\u1EB7c nhanh</button></header><nav class="inventory68-tabs" aria-label="L\u1ECDc h\xE0nh trang">${[["all", "T\u1EA5t c\u1EA3"], ["gear", "Trang b\u1ECB"], ["recovery", "H\u1ED3i ph\u1EE5c"], ["material", "Nguy\xEAn li\u1EC7u"]].map(([id, label]) => `<button class="btn-chip ${id === filter ? "active" : ""}" data-bag-filter="${id}">${label}</button>`).join("")}</nav><div class="inventory68-layout"><div><div class="inventory68-grid">${items.filter((x) => filter === "all" || filter === x.group).map((x, i) => `<button class="inventory68-item" ${x.attrs} data-bag-inspect="${items.indexOf(x)}" title="${esc3(x.name + " \xB7 " + x.desc)}" ${x.color ? `style="--rarity:${x.color}"` : ""}><img src="assets/painted/${x.image}" alt=""><span>${esc3(x.name)}</span><b>\xD7${x.count || 0}</b></button>`).join("") || '<p class="inventory68-empty">Ch\u01B0a c\xF3 v\u1EADt ph\u1EA9m thu\u1ED9c nh\xF3m n\xE0y.</p>'}</div><h4>Trang b\u1ECB \u0111ang m\u1EB7c</h4><div class="inventory68-worn">${Object.values(s.wornGear || {}).filter(Boolean).map((g) => `<button class="btn-sm" data-unequip-hero="${g.slot}"><img src="assets/painted/equip-${g.slot}.png" alt="">${esc3(gearName(g))}<small>Ch\u1ECDn \u0111\u1EC3 th\xE1o</small></button>`).join("") || "<p>Ch\u01B0a m\u1EB7c trang b\u1ECB nh\u1EB7t \u0111\u01B0\u1EE3c.</p>"}</div></div><aside class="inventory68-detail"><img id="bag-detail-image68" src="assets/painted/feature93-inventory.png" alt=""><h4 id="bag-detail-title68">Th\xF4ng tin v\u1EADt ph\u1EA9m</h4><p id="bag-detail-text68">Tr\u1ECF ho\u1EB7c ch\u1ECDn m\u1ED9t \xF4 \u0111\u1EC3 xem. B\xECnh v\xE0 qu\u1EA3 c\xF3 th\u1EC3 k\xE9o v\xE0o \xF4 d\xF9ng nhanh; trang b\u1ECB c\xF3 th\u1EC3 k\xE9o v\xE0o nh\xE2n v\u1EADt.</p><small>${(s.xpBoostUntil || 0) > Date.now() ? "EXP +25% c\xF2n " + Math.ceil((s.xpBoostUntil - Date.now()) / 6e4) + " ph\xFAt" : "Ch\u01B0a d\xF9ng cu\u1ED9n t\u0103ng EXP"}</small></aside></div>`;
+    root.innerHTML = `<header class="inventory68-head"><div><small>KHO V\u1EACT PH\u1EA8M</small><h3>H\xE0nh trang</h3><p>${s.gearBag.length} trang b\u1ECB \xB7 ${s.gold.toLocaleString()} v\xE0ng</p></div>${ui2.activeModal === "inventory" ? '<button class="btn-sm" id="bag-open-equipment68">Trang b\u1ECB</button>' : ""}<button class="btn-sm primary" id="bag-quick-equip62">M\u1EB7c nhanh</button></header><nav class="inventory68-tabs" aria-label="L\u1ECDc h\xE0nh trang">${[["all", "T\u1EA5t c\u1EA3"], ["gear", "Trang b\u1ECB"], ["recovery", "H\u1ED3i ph\u1EE5c"], ["material", "Nguy\xEAn li\u1EC7u"]].map(([id, label]) => `<button class="btn-chip ${id === filter ? "active" : ""}" data-bag-filter="${id}">${label}</button>`).join("")}</nav><div class="inventory68-layout"><div><div class="inventory68-grid">${items.filter((x) => filter === "all" || filter === x.group).map((x, i) => `<button class="inventory68-item" aria-pressed="false" ${x.attrs} data-bag-inspect="${items.indexOf(x)}" title="${esc3(x.name + " \xB7 " + x.desc)}" ${x.color ? `style="--rarity:${x.color}"` : ""}><img src="assets/painted/${x.image}" alt=""><span>${esc3(x.name)}</span><b>\xD7${x.count || 0}</b></button>`).join("") || '<p class="inventory68-empty">Ch\u01B0a c\xF3 v\u1EADt ph\u1EA9m thu\u1ED9c nh\xF3m n\xE0y.</p>'}</div><h4>Trang b\u1ECB \u0111ang m\u1EB7c</h4><div class="inventory68-worn">${Object.values(s.wornGear || {}).filter(Boolean).map((g) => `<button class="btn-sm" data-unequip-hero="${g.slot}"><img src="assets/painted/equip-${g.slot}.png" alt="">${esc3(gearName(g))}<small>Ch\u1ECDn \u0111\u1EC3 th\xE1o</small></button>`).join("") || "<p>Ch\u01B0a m\u1EB7c trang b\u1ECB nh\u1EB7t \u0111\u01B0\u1EE3c.</p>"}</div></div><aside class="inventory68-detail"><img id="bag-detail-image68" src="assets/painted/feature93-inventory.png" alt=""><h4 id="bag-detail-title68">Th\xF4ng tin v\u1EADt ph\u1EA9m</h4><p id="bag-detail-text68">Tr\u1ECF ho\u1EB7c ch\u1ECDn m\u1ED9t \xF4 \u0111\u1EC3 xem. B\xECnh v\xE0 qu\u1EA3 c\xF3 th\u1EC3 k\xE9o v\xE0o \xF4 d\xF9ng nhanh; trang b\u1ECB c\xF3 th\u1EC3 k\xE9o v\xE0o nh\xE2n v\u1EADt.</p><small>${(s.xpBoostUntil || 0) > Date.now() ? "EXP +25% c\xF2n " + Math.ceil((s.xpBoostUntil - Date.now()) / 6e4) + " ph\xFAt" : "Ch\u01B0a d\xF9ng cu\u1ED9n t\u0103ng EXP"}</small></aside></div>`;
     body.append(root);
     root.querySelectorAll("[data-bag-filter]").forEach((b) => b.onclick = () => {
       ui2.bagFilter68 = b.dataset.bagFilter;
       ui2.renderModal(s, world2);
     });
     const inspect = (b) => {
+      root.querySelectorAll(".inventory68-item").forEach((item) => item.setAttribute("aria-pressed", String(item === b)));
       const x = items[Number(b.dataset.bagInspect)];
       if (!x) return;
       root.querySelector("#bag-detail-image68").src = "assets/painted/" + x.image;
@@ -7730,12 +7738,19 @@
       if (["equipment", "stats", "titles"].includes(this.activeModal)) {
         const nav = document.createElement("nav");
         nav.className = "character69-nav";
-        nav.innerHTML = [["equipment", "Nh\xE2n v\u1EADt"], ["stats", "Ti\u1EC1m n\u0103ng"], ["titles", "Danh hi\u1EC7u"]].map(([id, name]) => `<button class="btn-sm ${this.activeModal === id ? "primary" : ""}" data-character-tab="${id}">${name}</button>`).join("");
+        nav.innerHTML = [["equipment", "Nh\xE2n v\u1EADt"], ["stats", "Ti\u1EC1m n\u0103ng"], ["titles", "Danh hi\u1EC7u"]].map(([id, name]) => `<button class="btn-sm ${this.activeModal === id ? "primary" : ""}" aria-pressed="${this.activeModal === id}" data-character-tab="${id}">${name}</button>`).join("");
         bodyEl.prepend(nav);
         nav.querySelectorAll("button").forEach((b) => b.onclick = () => this.openModal(b.dataset.characterTab, state2, world2));
       }
       const ownerNav91 = bodyEl.querySelector(".owner90-nav");
       if (ownerNav91) bodyEl.prepend(ownerNav91);
+      const characterNav97 = [...bodyEl.querySelectorAll(":scope > .character69-nav")];
+      if (characterNav97.length) {
+        const group = document.createElement("div");
+        group.className = "character97-navigation";
+        characterNav97.forEach((nav) => group.append(nav));
+        bodyEl.prepend(group);
+      }
       normalizeItemIcons91(bodyEl);
       decorateFeaturePanel92(titleEl, bodyEl, this);
     }
