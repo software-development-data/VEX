@@ -84,8 +84,11 @@ export class CombatManager {
   }
 
   spawnFx(mod, x, y, opts = {}) {
+    if(opts.text&&opts.targetId&&opts.merge!==false){const value=Number(String(opts.text).replace(/[^0-9.]/g,'')),prior=this.fxList.findLast(f=>f.targetId===opts.targetId&&f.text&&f.age<.12);if(prior&&Number.isFinite(value)){prior.amount=(prior.amount||Number(prior.text.replace(/[^0-9.]/g,''))||0)+value;prior.crit=prior.crit||mod===critNumFx;prior.text=prior.crit?prior.amount+'!':'-'+prior.amount;return prior.inst;}}
+
     const inst = createFx({meta:{duration:opts.text?1.2:.45}}, { x, y, seed: this.nextSeed(), ...opts });
-    this.fxList.push({ inst, x, y, age:0,size:opts.size||null,text:opts.text||null,crit:mod===critNumFx,art:opts.art||(mod===hitSparkFx?'impact':mod===chainLightFx?'lightning':mod===healAoeFx||mod===blessingFx?'awaken':mod===blinkInFx||mod===blinkOutFx?'dash':mod===meteorFx?'meteor':mod===magicCircleFx?'blackhole':'basic'),firstStep:this.releaseAge });
+    this.fxList.push({ inst, x, y, age:0,size:opts.size||null,text:opts.text||null,crit:mod===critNumFx,targetId:opts.targetId,art:opts.art||(mod===hitSparkFx?'impact':mod===chainLightFx?'lightning':mod===healAoeFx||mod===blessingFx?'awaken':mod===blinkInFx||mod===blinkOutFx?'dash':mod===meteorFx?'meteor':mod===magicCircleFx?'blackhole':'basic'),firstStep:this.releaseAge });
+    if(this.fxList.length>96)this.fxList.splice(0,this.fxList.length-96);
     return inst;
   }
 
@@ -291,9 +294,9 @@ export class CombatManager {
     e.hitFlash = 0.16;
 
     if (isCrit) {
-      this.spawnFx(critNumFx, e.x, e.y - 24, { text: `${dmg}!`, label: "CRIT" });
+      this.spawnFx(critNumFx, e.x, e.y - 24, { text: `${dmg}!`, label: "CRIT",targetId:e.uid,merge:state.gameSettings?.compactEffects!==false });
     } else {
-      this.spawnFx(damageNumFx, e.x, e.y - 20, { text: `-${dmg}` });
+      this.spawnFx(damageNumFx, e.x, e.y - 20, { text: `-${dmg}`,targetId:e.uid,merge:state.gameSettings?.compactEffects!==false });
     }
 
     if (e.hp <= 0) {

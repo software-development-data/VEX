@@ -1,3 +1,4 @@
+import run95 from'../assets/painted/run95-geometry.js';
 import{uprightCombatPose87}from'./uprightCombat87.js';
 import {HERO_TRANSITION83_FILES,drawHeroTransition83} from './heroTransition83.js';
 import {COMPANION_ACTION72_FILES,drawCompanionAction72} from './companionAction72.js';
@@ -23,16 +24,17 @@ import manifest from '../assets/painted/geometry.js';
 import {spriteFrame} from './spriteFrames.js';
 import {getEvolution} from './evolution.js';
 const heroFrameCache=new Map();
-function drawOpaqueHeroFrame(c,sheet,frame,columns,cell,pivot){
- const density=Math.max(1,Math.abs(c.getTransform?.().a||1)),pixels=Math.ceil(cell/4.5*density),key=sheet.src+'|'+frame+'|'+cell+'|'+pixels;let im=heroFrameCache.get(key);
+function drawOpaqueHeroFrame(c,sheet,frame,columns,cell,pivot,worldScale=4.5){
+ const density=Math.max(1,Math.abs(c.getTransform?.().a||1)),pixels=Math.ceil(cell/worldScale*density),key=sheet.src+'|'+frame+'|'+cell+'|'+pixels;let im=heroFrameCache.get(key);
  if(!im){im=document.createElement('canvas');im.width=im.height=pixels;const b=im.getContext('2d');b.imageSmoothingEnabled=true;b.imageSmoothingQuality='high';b.drawImage(sheet,frame%columns*cell,Math.floor(frame/columns)*cell,cell,cell,0,0,pixels,pixels);heroFrameCache.set(key,im);if(heroFrameCache.size>160)heroFrameCache.delete(heroFrameCache.keys().next().value);}
- c.drawImage(im,-pivot[0]/4.5,-pivot[1]/4.5,cell/4.5,cell/4.5);
+ c.drawImage(im,-pivot[0]/worldScale,-pivot[1]/worldScale,cell/worldScale,cell/worldScale);
 }
 const auraFrames=[];
 function warmSprites(){const im=assets['world-effects-atlas.png'];if(im)for(let i=0;i<4;i++){const cv=document.createElement('canvas');cv.width=cv.height=192;const c=cv.getContext('2d');c.filter='brightness(1.8) drop-shadow(0px 0px 2px #8ceeff)';c.drawImage(im,i%4*384,Math.floor(i/4)*384,384,384,0,0,192,192);auraFrames.push(cv);}return Promise.resolve();}
 
 const assets={};let ready=false,pending;
 export function paintedAssetsReady(){return ready;}
+export function paintedRaceReady95(race='dragon'){return !!assets[race==='dragon'?'hero-atlas.png':'hero-'+race+'-atlas.png'];}
 export function loadPaintedAssets(){
  if(pending)return pending;if(typeof Image==='undefined')return Promise.resolve(false);
  const script=[...document.scripts].find(s=>s.src.includes('/js/bundle.js'));
@@ -41,7 +43,7 @@ export function loadPaintedAssets(){
  const priority=file=>['hero-atlas.png','riding-atlas.png','portrait.png'].includes(file)?0:['run-atlas.png','cast-atlas.png'].includes(file)||file.startsWith('hero-slime')||file.startsWith('hero-demon')?1:file.startsWith('vfx-')||file.startsWith('dragon-flight/')||file.startsWith('flight71-')||file.startsWith('companion71-')||file.startsWith('companion72-')?2:4;
  files.sort((a,b)=>priority(a)-priority(b));
  const report=()=>{ready=!!assets['hero-atlas.png']&&!!assets['riding-atlas.png'];document.documentElement.dataset.paintedAssets=ready?'ready':'loading';document.documentElement.dataset.paintedMissing=files.filter(file=>!assets[file]).join(',');};
- pending=Promise.all(files.map(file=>loadPaintedImage(new URL(file+'?v=community-balance-55',root).href,im=>{assets[file]=im;report();},{priority:priority(file)<2?'high':'low'}))).then(async()=>{report();if(!ready)document.documentElement.dataset.paintedAssets='fallback';await warmSprites();return ready;});return pending;
+ pending=Promise.all(files.map(file=>loadPaintedImage(new URL(file+'?v=community-balance-55',root).href,im=>{assets[file]=im;report();if(priority(file)<2)window.dispatchEvent(new Event('painted-character-update95'));},{priority:priority(file)<2?'high':'low'}))).then(async()=>{report();if(!ready)document.documentElement.dataset.paintedAssets='fallback';await warmSprites();return ready;});return pending;
 }
 export function drawPaintedPortrait(c,race='dragon'){if(race!=='dragon'&&assets['hero-'+race+'-portrait.png']){c.drawImage(assets['hero-'+race+'-portrait.png'],0,0,c.canvas.width,c.canvas.height);return true;}if(race!=='dragon'){c.clearRect(0,0,c.canvas.width,c.canvas.height);return true;}if(!assets['portrait.png'])return false;c.drawImage(assets['portrait.png'],0,0,c.canvas.width,c.canvas.height);return true;}
 export function drawPaintedFighter(c,x,y,o={}){
@@ -54,15 +56,15 @@ export function drawPaintedFighter(c,x,y,o={}){
  if(o.race&&o.race!=='dragon'&&!o.disciple){if(drawRaceFighter(c,x,y,o))return true;c.save();c.fillStyle='#eadca7';c.font='6px sans-serif';c.textAlign='center';c.fillText('Đang tải nhân vật…',x,y-28);c.restore();return true;}
  if(o.skin&&(drawCatalogSprite(c,x,y,o.skin,o)||drawTransformedSprite(c,x,y,o.skin,o)))return true;
  if(['dragon','ifrit-dragon','zegion-beetle'].includes(o.form)||o.disciple){const key=['dragon','ifrit-dragon','zegion-beetle'].includes(o.form)?o.form:o.discipleForm==='rage'?'disciple-rage':'disciple-female';if(drawTransformedSprite(c,x,y,key,o))return true;}
- if(!ready)return false;let frame=spriteFrame(o),cell=480,columns=6,pivot=[224,392],sheet=assets['hero-atlas.png'],phase=null;
- if(o.animState==='walk'&&!o.mounted&&assets['run-atlas.png']){sheet=assets['run-atlas.png'];phase=locomotionPhase(o.actor,o.actor?.x??x,o.animTime||0);frame=Math.floor(phase);}
+ if(!assets['hero-atlas.png'])return false;let frame=spriteFrame(o),cell=480,columns=6,pivot=[224,392],sheet=assets['hero-atlas.png'],phase=null,worldScale=4.5;
+ if(o.animState==='walk'&&!o.mounted&&assets['run-atlas.png']){sheet=assets['run-atlas.png'];phase=locomotionPhase(o.actor,o.actor?.x??x,o.animTime||0);frame=Math.floor(phase);pivot=run95.frames[frame].pivot;worldScale=run95.frames[frame].scale;}
  if(o.animState==='cast'&&!o.mounted&&['fireball','icelance','lightning'].includes(o.skillId)&&assets['cast-atlas.png']){sheet=assets['cast-atlas.png'];frame=['fireball','icelance','lightning'].indexOf(o.skillId)*6+paintedCastFrame(o);}
  if(o.mounted){sheet=assets['riding-atlas.png'];cell=512;columns=4;pivot=[256,440];frame=o.animState==='cast'?6+paintedCastFrame(o):o.animState==='attack'?6+Math.max(0,frame-24):frame%6;}
  c.save();c.translate(x,y);c.scale(o.flip?-1:1,1);if(o.disciple)c.scale(.82,.82);c.globalAlpha*=o.alpha??1;
  // Rank remains an in-game property; the first painted costume is shared, ranks add magical insignia.
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';if(o.hitFlash>0)c.filter='brightness(1.4)';
  // Draw one full-opacity native frame: blending different silhouettes made limbs translucent.
- drawOpaqueHeroFrame(c,sheet,frame,columns,cell,pivot);c.restore();return true;
+ drawOpaqueHeroFrame(c,sheet,frame,columns,cell,pivot,worldScale);c.restore();return true;
 }
 
 export function drawPaintedCreature(c,x,y,type,t,o={}){
@@ -70,11 +72,12 @@ export function drawPaintedCreature(c,x,y,type,t,o={}){
  c.save();c.translate(x,y);c.scale(o.flip?-scale:scale,scale);c.globalAlpha*=o.alpha??1;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';if(o.hitFlash>0)c.filter='brightness(1.5)';if(type==='cat')c.drawImage(assets['cat.png'],-192/4.5,-360/4.5,cell/4.5,cell/4.5);else c.drawImage(assets['creatures-atlas.png'],frame%4*cell,Math.floor(frame/4)*cell,cell,cell,-192/4.5,-360/4.5,cell/4.5,cell/4.5);c.restore();return true;
 }
 
+function raceActionPhase95(o){return o.animState==='attack'?((o.actionTime||0)<.07?0:(o.actionTime||0)<.14?1:(o.actionTime||0)<.25?2:3):[0,0,1,2,2,3][paintedCastFrame(o)];}
 export function paintedSkillOrigin(player,rig){
  player=uprightCombatPose87(player);
  if(!rig.mounted&&(player.race||'dragon')==='dragon'&&(!player.raceForm||player.raceForm==='human')&&dragonFlightActive(player)&&player.animState!=='attack')return dragonFlightOrigin(player);
  if(!rig.mounted&&['slime','demon'].includes(player.race)&&(!player.raceForm||player.raceForm==='human')&&dragonFlightActive(player)&&player.animState!=='attack')return raceFlightOrigin69(player);
- if(raceGeometry[player.race]){const kind=player.raceForm&&player.raceForm!=='human'?'form':rig.mounted?'riding':'human',g=raceGeometry[player.race][kind],hand=g.releaseHand||[g.pivot[0]+55,g.pivot[1]-85],dir=player.flip?-1:1;return{x:player.x+rig.rider.x+dir*(hand[0]-g.pivot[0])/g.worldScale,y:player.y+rig.rider.y+(hand[1]-g.pivot[1])/g.worldScale};}
+ if(raceGeometry[player.race]){const kind=player.raceForm&&player.raceForm!=='human'?'form':rig.mounted?'riding':'human',g=raceGeometry[player.race][kind],hand=g.releaseHand||[g.pivot[0]+55,g.pivot[1]-85],stable=kind==='human'&&['attack','cast'].includes(player.animState)?run95.actions[player.race]?.[(player.animState==='attack'?12:16)+raceActionPhase95(player)]:null,pivot=stable?.pivot||g.pivot,scale=stable?.scale||g.worldScale,dir=player.flip?-1:1;return{x:player.x+rig.rider.x+dir*(hand[0]-pivot[0])/scale,y:player.y+rig.rider.y+(hand[1]-pivot[1])/scale};}
 
  const specific=!rig.mounted&&manifest.cast?.releaseHands[player.skillId];const frame=rig.mounted?manifest.riding:specific?{pivot:manifest.cast.pivot,releaseHand:specific}:manifest.hero,dir=player.flip?-1:1;
  return{x:player.x+rig.rider.x+dir*(frame.releaseHand[0]-frame.pivot[0])/manifest.worldScale,y:player.y+rig.rider.y+(frame.releaseHand[1]-frame.pivot[1])/manifest.worldScale};
@@ -137,15 +140,16 @@ export function drawVexBoss(c,e,time){const action=['cast','attack'].includes(e.
 
 function drawRaceFighter(c,x,y,o){
  const rg=raceGeometry[o.race];if(!rg)return false;const transformed=o.form&&o.form!=='human',kind=transformed?'form':o.mounted?'riding':'human',g=rg[kind],im=assets['hero-'+o.race+(kind==='human'?'':kind==='form'?'-form':'-riding')+'-atlas.png'];if(!im)return false;
- const action=['cast','attack'].includes(o.animState),phase=o.animState==='attack'?((o.actionTime||0)<.07?0:(o.actionTime||0)<.14?1:(o.actionTime||0)<.25?2:3):[0,0,1,2,2,3][paintedCastFrame(o)],walking=o.animState==='walk';let frame,mix=null;
+ const action=['cast','attack'].includes(o.animState),phase=raceActionPhase95(o),walking=o.animState==='walk';let frame,mix=null;
  if(kind==='riding')frame=action?4+phase:Math.floor((o.animTime||0)*5)%4;
  else if(kind==='form')frame=action?4+phase:walking?4+Math.floor((o.animTime||0)*8)%4:Math.floor((o.animTime||0)*5)%4;
  else if(action)frame=(o.animState==='cast'?16:12)+phase;
  else if(walking){const p=locomotionPhase(o.actor,o.actor?.x??x,o.animTime||0)/3;frame=4+Math.floor(p);mix=Math.floor((p%1)*4);}
  else if(['jump','fly','dash'].includes(o.animState))frame=20+(o.vy<-30?1:o.vy>30?2:3);
  else frame=Math.floor((o.animTime||0)*5)%4;
+ const stable95=kind==='human'?(walking?run95.races[o.race]?.[frame-4]:action?run95.actions[o.race]?.[frame]:null):null,pivot95=stable95?.pivot||g.pivot,scale95=stable95?.scale||g.worldScale;
  c.save();c.translate(x,y);c.scale(o.flip?-1:1,1);c.globalAlpha*=o.alpha??1;c.imageSmoothingEnabled=true;if(o.formFlash>0)c.filter='brightness(1.15)';if(o.hitFlash>0)c.filter='brightness(1.4)';
- c.drawImage(im,frame%4*g.cell,Math.floor(frame/4)*g.cell,g.cell,g.cell,-g.pivot[0]/g.worldScale,-g.pivot[1]/g.worldScale,g.cell/g.worldScale,g.cell/g.worldScale);c.restore();return true;
+ c.drawImage(im,frame%4*g.cell,Math.floor(frame/4)*g.cell,g.cell,g.cell,-pivot95[0]/scale95,-pivot95[1]/scale95,g.cell/scale95,g.cell/scale95);c.restore();return true;
 }
 
 export function drawTitleBadge(c,x,y,title){const badge=title?.aura?rankIdentity(title).image:'attendance-gold.png',im=assets[badge]||assets['rank-gold.png'];if(!im)return false;const size=title?.aura?22:16;c.drawImage(im,x-size/2,y-size/2,size,size);return true;}

@@ -1,0 +1,26 @@
+/* One painted frame and field set for login, registration and recovery. */
+.vex-auth{padding:12px!important;box-sizing:border-box;background:linear-gradient(#160d09d9,#160d09ed),url('../assets/painted/vietnam-hanoi.jpg') center/cover!important;place-items:center;overscroll-behavior:contain}
+.vex-auth[data-auth-mode] form{width:min(430px,calc(100vw - 24px))!important;max-height:calc(100dvh - 24px)!important;overflow:auto;box-sizing:border-box;padding:20px!important;background:#25170e!important;border:18px solid transparent!important;border-image:url('../assets/painted/ui68-panel.png') 90 fill stretch!important;border-radius:0!important;box-shadow:0 20px 65px #000b}
+.vex-auth .auth-logo{width:130px!important;height:72px!important;max-height:72px!important;margin:0 auto 10px!important;object-fit:contain}
+.vex-auth h2{font:700 22px/1.2 Georgia,serif!important;color:#ffe1a0;margin:8px 0 16px!important;text-align:center}
+.vex-auth label{font-size:12px!important;line-height:18px;margin:10px 0!important;color:#f0d8ab}
+.vex-auth input{width:100%;min-height:44px;box-sizing:border-box;background:#311f13!important;border:8px solid transparent!important;border-image:url('../assets/painted/ui83-field.png') 48 fill stretch!important;border-radius:0!important;color:#ffe6be!important;font-size:14px;padding:4px 7px!important}
+.vex-auth form>button{min-height:44px!important;box-sizing:border-box;margin:6px 3px!important;min-width:90px;max-width:100%;white-space:normal}
+.vex-auth form>button[type=submit]{display:block;width:100%;margin:12px 0 6px!important;font-weight:700}
+.vex-auth output:empty{display:none}.vex-auth output{font-size:12px;line-height:1.5;overflow-wrap:anywhere;color:#ffdb8a}
+.vex-auth small{font-size:11px!important;line-height:1.5!important;color:#d9bd8c!important}
+.vex-auth .demo-accounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:12px}.vex-auth .demo-accounts button{min-height:44px!important;min-width:0;padding:6px!important;margin:0!important;font-size:10px;white-space:normal}
+#screen-title .title-card{box-sizing:border-box;width:min(1000px,calc(100vw - 24px))!important;background:#24160e!important;border:18px solid transparent!important;border-image:url('../assets/painted/ui68-panel.png') 90 fill stretch!important;padding:20px!important;border-radius:0!important;max-height:none!important}
+#screen-title .preview-pane{background:#2b1a10 url('../assets/painted/equipment91.png') center/contain no-repeat!important;border:0!important;border-radius:0!important;min-width:0}
+#screen-title .create-layout>*,#screen-title .config-pane{min-width:0}#screen-title .title-header{gap:10px}#screen-title .title-header h1{margin:0}#screen-title .badge-top{white-space:normal}
+#screen-title .creation-intro h2,#screen-title #saved-name{font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:480px){.vex-auth[data-auth-mode] form{padding:14px!important;border-width:14px!important}.vex-auth h2{font-size:20px!important}#screen-title .title-card{padding:12px!important;border-width:14px!important}#screen-title .vex-logo{height:68px!important;width:120px!important}#screen-title .title-header{grid-template-columns:1fr;text-align:center}#screen-title #account-controls{grid-column:auto!important;grid-row:auto!important;justify-content:center}#screen-title .create-layout{grid-template-columns:minmax(0,1fr)}#screen-title #preview-mage-canvas{height:210px!important}}
+@media(max-height:480px){.vex-auth{align-items:start}.vex-auth .auth-logo{height:48px!important}.vex-auth[data-auth-mode] form{padding:12px 18px!important}.vex-auth h2{margin:4px 0 10px!important}}
+#screen-title .preview-pane{position:relative;display:block!important;aspect-ratio:1;width:100%;height:auto!important;align-self:start;padding:0!important;overflow:hidden}
+#screen-title #preview-mage-canvas{position:absolute;left:12%;top:10%;width:76%!important;height:74%!important;max-width:none;object-fit:contain}
+#screen-title .preview-caption{position:absolute;left:14%;right:14%;bottom:10%;margin:0!important;padding:0!important;font-size:11px!important;line-height:14px!important;text-align:center;white-space:normal;overflow-wrap:anywhere;color:#f5d59d}
+#screen-title .race-choice,#screen-title #inp-char-name{box-sizing:border-box;border:9px solid transparent!important;border-image:url('../assets/painted/ui83-field.png') 48 fill stretch!important;border-radius:0!important;background:none!important;color:#ffe2a7!important}
+#screen-title .race-choice.active{border-image-source:url('../assets/painted/ui83-primary.png')!important}
+#screen-title #inp-char-name{min-height:48px;width:100%;padding:4px 8px!important}
+#screen-title #btn-start-game,#screen-title #btn-continue-game{background:none!important;border:12px solid transparent!important;border-image:url('../assets/painted/ui83-primary.png') 60 fill stretch!important;border-radius:0!important;min-height:50px;color:#ffe6b5!important;padding:4px 10px!important}
+#screen-title #account-controls button{background:none!important;border:9px solid transparent!important;border-image:url('../assets/painted/ui83-button.png') 60 fill stretch!important;border-radius:0!important;min-height:40px;box-sizing:border-box;padding:2px 8px!important;color:#ffe2a7}

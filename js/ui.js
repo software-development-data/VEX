@@ -131,7 +131,8 @@ export class UIManager {
 
   renderPreview(timeSec) {
     const cv = document.getElementById("preview-mage-canvas");
-    if (!cv || cv.offsetParent === null) return;
+    if (!cv || document.querySelector('.vex-auth:not([hidden])') || cv.offsetParent === null) return;
+    const previewFrame95=Math.floor(timeSec*12);if(this.previewFrame95===previewFrame95)return;this.previewFrame95=previewFrame95;
     const ctx = cv.getContext("2d");
     if (cv.width !== 480) { cv.width = 480; cv.height = 440; }
     const academy = this.savedPreview?.academy || document.querySelector(".acad-card.active")?.dataset.acad || "hoa";

@@ -1,3 +1,4 @@
+import{tickAutoRecovery95}from'./autoRecovery95.js';
 import{gameOption90,supportReady90}from'./gameSettings90.js';
 import{questRoute89}from'./questNavigation89.js';
 import{installTeleportStone88,teleportStoneX88,teleportDestination88}from'./teleport88.js';
@@ -30,7 +31,7 @@ import {ensureZegion,createZegionActor,resetZegion,updateZegion} from './zegion.
 import {updateMountedFlight,consumeFlightMP,canLift} from './mountedFlight.js';
 import {ensureTransformations,tickTransformations,tickHeroAwakening,activateDiscipleRage,discipleForm,heroForm} from './transformations.js';
 import {loadPaintedEnvironment,installPaintedUI} from './paintedEnvironment.js';
-import {loadPaintedAssets} from './paintedSprites.js';
+import {loadPaintedAssets,paintedRaceReady95} from './paintedSprites.js';
 import { installIcons } from "./icons.js";
 // Vòng Lặp Chính - Làng Phù Thủy PixelFX (Lối Chơi 2D Platformer Bay Lượn Chuẩn Ngọc Rồng Online)
 
@@ -209,7 +210,7 @@ function toggleAutoFight() {
 }
 
 function setupControls() {
-  window.addEventListener('loot-updated91',()=>{if(['equipment','disciple'].includes(ui.activeModal))ui.renderModal(state,world);});
+  window.addEventListener('loot-updated91',()=>{if(['equipment','disciple'].includes(ui.activeModal)&&!document.querySelector('.item-action-menu'))ui.renderModal(state,world);});
   window.addEventListener('travel-farm',()=>{document.querySelector('.hud-right-col')?.classList.remove('menu-open');document.getElementById('btn-menu-tray')?.setAttribute('aria-expanded','false');ui.closeModal();cancelNavigation90();state.autoReturn=null;travelToProvince('trangtrai',false);});
   setInterval(pullVexWorld,5000);
   window.addEventListener('vex-defeat',async e=>{const detail=e.detail,reportState=state;try{const r=await fetch('api/world/vex/defeat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:detail.id,stage:detail.stage})}),data=await r.json();if(state!==reportState)return;if(data.world)state.vexWorld=data.world;if(r.ok)applyVexReward(data.outcome);else addLog(state,data.error||'Chưa xác nhận hạ boss');state.vexPending=(state.vexPending||[]).filter(id=>id!==detail.id);syncVexMap(state,world);saveState(state);}catch{if(!detail.retry)addLog(state,'Chưa kết nối được máy chủ xác nhận boss; đang thử lại.');setTimeout(()=>{if(runningGame&&state===reportState)window.dispatchEvent(new CustomEvent('vex-defeat',{detail:{...detail,retry:true}}));},5000);}});
@@ -609,7 +610,7 @@ function loop(nowMs) {
   }
   if(state.hp<=0)player.pendingRespawn=true;
   const d = state.derived;
-  state.auraMaintained=(combat.raceAuras||[]).some(a=>!a.echo&&a.actor===player);recoverParty(state,dt,player);
+  state.auraMaintained=(combat.raceAuras||[]).some(a=>!a.echo&&a.actor===player);recoverParty(state,dt,player);tickAutoRecovery95(state,dt);
 
   if(state.questNavigation){
     const route=typeof state.questNavigation==='string'?{map:state.questNavigation,x:220,kind:'accept'}:state.questNavigation;
@@ -681,8 +682,11 @@ async function initApp() {
   window.addEventListener("vex-auth-required",()=>{runningGame=false;document.getElementById("screen-game").classList.add("hidden");document.getElementById("screen-title").classList.remove("hidden");});
   const artPreview=document.getElementById('preview-mage-canvas'),artCaption=document.querySelector('.preview-caption'),captionText=artCaption.textContent;
   artPreview.style.opacity='0';artPreview.style.transition='opacity 160ms';artCaption.textContent='Đang tải ảnh nhân vật…';
-  const enterButtons=['btn-start-game','btn-continue-game'].map(id=>document.getElementById(id));enterButtons.forEach(b=>b.disabled=true);
-  Promise.all([loadPaintedAssets(),loadPaintedEnvironment()]).then(()=>{ui.refreshCharacterArt();artPreview.style.opacity='1';artCaption.textContent=loaded?.state?.playerName||document.getElementById('inp-char-name').value.trim()||heroRace(ui.previewRace).name;enterButtons.forEach(b=>b.disabled=!authenticated);const demoRace=sessionStorage.getItem('vex_demo_enter');sessionStorage.removeItem('vex_demo_enter');const accountEnter=sessionStorage.getItem('vex_account_enter');sessionStorage.removeItem('vex_account_enter');if(authenticated&&loaded?.state&&(accountEnter||demoRace&&loaded.state.heroRace===demoRace))startGameWithState(loaded.state);});
+  const enterButtons=['btn-start-game','btn-continue-game'].map(id=>document.getElementById(id)),entryLabels95=enterButtons.map(b=>b.textContent);enterButtons.forEach(b=>{b.disabled=true;b.textContent='Đang chuẩn bị…';});
+  const refreshPreview95=()=>{if(!paintedRaceReady95(heroRace(ui.savedPreview||ui.previewRace).id))return;artPreview.style.opacity='1';artCaption.textContent=loaded?.state?.playerName||document.getElementById('inp-char-name').value.trim()||heroRace(ui.previewRace).name;};
+  window.addEventListener('painted-character-update95',refreshPreview95);document.getElementById('hero-race-choices').addEventListener('click',()=>{artPreview.style.opacity=paintedRaceReady95(heroRace(ui.savedPreview||ui.previewRace).id)?'1':'0';refreshPreview95();});
+
+  Promise.all([loadPaintedAssets(),loadPaintedEnvironment()]).then(()=>{ui.refreshCharacterArt();artPreview.style.opacity='1';artCaption.textContent=loaded?.state?.playerName||document.getElementById('inp-char-name').value.trim()||heroRace(ui.previewRace).name;enterButtons.forEach((b,i)=>{b.disabled=!authenticated;b.textContent=entryLabels95[i];});const demoRace=sessionStorage.getItem('vex_demo_enter');sessionStorage.removeItem('vex_demo_enter');const accountEnter=sessionStorage.getItem('vex_account_enter');sessionStorage.removeItem('vex_account_enter');if(authenticated&&loaded?.state&&(accountEnter||demoRace&&loaded.state.heroRace===demoRace))startGameWithState(loaded.state);});
   let artRefreshTimer;window.addEventListener('painted-environment-update',()=>{clearTimeout(artRefreshTimer);artRefreshTimer=setTimeout(()=>{renderer.sceneCache=null;renderer.backdropCache=null;},120);});
   loadPaintedEnvironment().then(()=>{installPaintedUI();renderer.sceneCache=null;renderer.backdropCache=null;});
   requestAnimationFrame(loop);
