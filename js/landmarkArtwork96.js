@@ -1,0 +1,3 @@
+// Six square columns/rows. Last two cells deliberately empty.
+export const LANDMARK_IDS96=['hanoi','haiphong','bacninh','hungyen','quangninh','ninhbinh','phutho','thainguyen','tuyenquang','langson','caobang','laocai','sonla','dienbien','laichau','thanhhoa','nghean','hatinh','quangtri','hue','danang','quangngai','gialai','daklak','khanhhoa','lamdong','dongnai','tayninh','hcm','dongthap','vinhlong','cantho','angiang','camau'];
+export function landmarkArtwork96(id){const i=LANDMARK_IDS96.indexOf(id);return i<0?'':`<span class="landmark96-art" aria-hidden="true" style="background-position:${i%6*20}% ${Math.floor(i/6)*20}%"></span>`;}

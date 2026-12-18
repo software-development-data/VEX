@@ -1,0 +1,5 @@
+.landmark96-art{display:block;flex:0 0 144px;width:144px;height:144px;background-image:url('../assets/painted/landmarks96.webp');background-size:600% 600%;background-repeat:no-repeat;border-radius:8px;overflow:hidden;}
+.map88-selection{flex-wrap:wrap;gap:16px;align-items:center;}
+.map88-selection>div{flex:1;min-width:150px;}
+.map88-selection .landmark96-caption{line-height:1.5;color:#e8cf99;max-width:44ch;}
+@media(max-width:480px){.map88-selection .landmark96-art{flex-basis:96px;width:96px;height:96px;}.map88-selection>button{margin-left:auto;}}

@@ -2820,6 +2820,25 @@
     body.querySelector("#settings90-keys").onclick = () => ui2.openModal("skills", s, world2);
   }
 
+  // js/provinceQuests96.js
+  function recordProvinceKill96(state2, provinceId, boss = false) {
+    if (!PROVINCES.some((p) => p.id === provinceId)) return;
+    state2.provinceKills96 ??= {};
+    state2.provinceBossKills96 ??= {};
+    state2.provinceKills96[provinceId] = (state2.provinceKills96[provinceId] || 0) + 1;
+    if (boss) state2.provinceBossKills96[provinceId] = (state2.provinceBossKills96[provinceId] || 0) + 1;
+  }
+  var PROVINCE_QUESTS96 = [...PROVINCES].sort((a, b) => a.minLevel - b.minLevel).flatMap((p) => {
+    const base = { provinceId: p.id, minLevel: p.minLevel, landmark: p.landmark };
+    const survey = { ...base, id: `province-${p.id}-survey`, name: `Kh\xE1m ph\xE1 ${p.landmark.split("  -  ")[0]}`, kind: "survey", goal: 1, metric: (s) => Number((s.visitedProvinces || []).includes(p.id)), hint: `\u0110\u1EBFn ${p.name}: ${p.landmark}. Y\xEAu c\u1EA7u Lv.${p.minLevel}.`, gold: 300 + p.minLevel * 25, xp: 300 };
+    if (HUB_MAPS.includes(p.id)) return [survey];
+    return [
+      survey,
+      { ...base, id: `province-${p.id}-hunt`, name: `B\u1EA3o v\u1EC7 ${p.landmark.split("  -  ")[0]}`, kind: "hunt", goal: 8, metric: (s) => s.provinceKills96?.[p.id] || 0, hint: `H\u1EA1 8 qu\xE1i t\u1EA1i ${p.name} sau khi nh\u1EADn nhi\u1EC7m v\u1EE5: ${p.monsters.map((m) => m.name).join(", ")}.`, gold: 600 + p.minLevel * 45, xp: 600 },
+      { ...base, id: `province-${p.id}-boss`, name: `Th\u1EE7 l\u0129nh ${p.name}`, kind: "boss", goal: 1, metric: (s) => s.provinceBossKills96?.[p.id] || 0, hint: `\u0110\xE1nh b\u1EA1i ${p.boss.name} t\u1EA1i ${p.landmark} sau khi nh\u1EADn nhi\u1EC7m v\u1EE5.`, gold: 1200 + p.minLevel * 80, xp: 1200 }
+    ];
+  });
+
   // js/quests.js
   var STARTER_QUESTS = [
     { id: "explore", name: "B\u01B0\u1EDBc ch\xE2n \u0111\u1EA7u ti\xEAn", goal: 2, metric: (s) => new Set(s.visitedProvinces || []).size, hint: "B\u1EA5m \u0111\xE1 d\u1ECBch chuy\u1EC3n, ch\u1ECDn m\u1ED9t map \u0111\u1EE7 c\u1EA5p r\u1ED3i d\u1ECBch chuy\u1EC3n \u0111\u1EC3 kh\xE1m ph\xE1.", gold: 300, xp: 100 },
@@ -2831,25 +2850,27 @@
   ];
   function questXp94(q, level) {
     const lv = Math.max(1, Math.min(120, Math.floor(Number(level) || 1))), normal = Math.ceil(25 * lv ** 1.65 * 1.5);
-    if (q.id === "hunt") return Math.max(q.xp, normal * q.goal * 2);
-    if (q.id === "boss") return Math.max(q.xp, normal * 6 * 2);
+    if (q.id === "hunt" || q.kind === "hunt") return Math.max(q.xp, normal * q.goal * 2);
+    if (q.id === "boss" || q.kind === "boss") return Math.max(q.xp, normal * 6 * 2);
     const share = { explore: 0.75, "farm-harvest": 0.6, "farm-fruit": 0.5, equipment: 0.75 }[q.id] || 0.5;
     return Math.max(q.xp, Math.ceil(heroXpCurve(lv) * share));
   }
   function currentQuest(state2) {
     state2.questClaims ??= [];
-    const q = STARTER_QUESTS.find((q2) => !state2.questClaims.includes(q2.id));
+    const all = [...STARTER_QUESTS, ...PROVINCE_QUESTS96], remaining = all.filter((q2) => !state2.questClaims.includes(q2.id));
+    const q = remaining.find((q2) => q2.id === state2.acceptedQuestId) || remaining[0];
     if (!q) return null;
     const accepted = state2.acceptedQuestId === q.id;
-    if (accepted && state2.questReward94?.id !== q.id) state2.questReward94 = { id: q.id, level: state2.level, xp: questXp94(q, state2.level) };
-    return { ...q, xp: accepted ? state2.questReward94.xp : questXp94(q, state2.level), progress: Math.min(q.goal, q.metric(state2)), ready: q.metric(state2) >= q.goal };
+    if (accepted && state2.questReward94?.id !== q.id) state2.questReward94 = { id: q.id, level: state2.level, xp: questXp94(q, state2.level), baseline: q.kind && q.kind !== "survey" ? q.metric(state2) : 0 };
+    const progress = Math.max(0, Math.min(q.goal, q.metric(state2) - (accepted ? state2.questReward94.baseline || 0 : q.kind && q.kind !== "survey" ? q.metric(state2) : 0)));
+    return { ...q, xp: accepted ? state2.questReward94.xp : questXp94(q, Math.max(state2.level, q.minLevel || 1)), progress, ready: progress >= q.goal, locked: state2.level < (q.minLevel || 1) };
   }
   function acceptQuest(state2) {
     const q = currentQuest(state2);
-    if (!q) return null;
+    if (!q || q.locked) return null;
     if (state2.acceptedQuestId !== q.id) {
       state2.acceptedQuestId = q.id;
-      state2.questReward94 = { id: q.id, level: state2.level, xp: q.xp };
+      state2.questReward94 = { id: q.id, level: state2.level, xp: q.xp, baseline: q.kind && q.kind !== "survey" ? q.metric(state2) : 0 };
     }
     return currentQuest(state2);
   }
@@ -2870,8 +2891,10 @@
     const q = currentQuest(s);
     if (!q) return null;
     const base = { questId: q.id };
+    if (q.locked) return { ...base, kind: "blocked" };
     if (s.acceptedQuestId !== q.id) return { ...base, kind: "accept", map: HUB_MAPS.includes(province.id) ? province.id : "hanoi", x: 220 };
     if (q.ready) return { ...base, kind: "reward" };
+    if (q.provinceId) return { ...base, kind: q.kind === "survey" ? "travel" : q.kind, map: q.provinceId, x: q.kind === "boss" ? 1560 : 520 };
     if (q.id === "farm-fruit") return { ...base, kind: "inventory", filter: "recovery" };
     if (q.id === "equipment" && s.gearBag?.length) return { ...base, kind: "inventory", filter: "gear" };
     if (q.id === "farm-harvest") return { ...base, kind: "harvest", map: "trangtrai", x: 1e3 };
@@ -3974,35 +3997,6 @@
 
   // js/heroTransition83.js
   var HERO_TRANSITION83_FILES = Object.keys(hero83_geometry_default).map((k) => k + ".png");
-  function heroTransitionKey83(o) {
-    const a = o.actor || o;
-    if (o.disciple || o.skin || o.mounted || o.form && o.form !== "human" || a.isFlying || o.inAir) return null;
-    let pose;
-    if (o.animState === "attack") {
-      const phase = (o.actionTime || 0) / (o.actionDuration || 0.32);
-      if (phase < 0.2) pose = "punch-prepare";
-      else if (phase >= 0.78) pose = "punch-recover";
-    } else if (o.landingTimer > 0 || a.landingTimer > 0) pose = (o.landingTimer || a.landingTimer) > 0.08 ? "land-impact" : "land-recover";
-    else if (o.animState === "walk" && a.runStartElapsed >= 0 && a.runStartElapsed < 0.12) pose = a.runStartElapsed < 0.06 ? "run-ready" : "run-push";
-    const id = pose && `hero83-${o.race || "dragon"}-${pose}`;
-    return id && hero83_geometry_default[id] ? id : null;
-  }
-  function drawHeroTransition83(c, assets2, x, y, o) {
-    const id = heroTransitionKey83(o), im = id && assets2[id + ".png"];
-    if (!im) return false;
-    if (o.animState === "walk") locomotionPhase(o.actor, o.actor?.x ?? x, o.animTime || 0);
-    const g = hero83_geometry_default[id], scale = 64 / g.unitHeight;
-    c.save();
-    c.translate(x, y);
-    c.scale(o.flip ? -1 : 1, 1);
-    c.globalAlpha *= o.alpha ?? 1;
-    if (o.hitFlash > 0) c.filter = "brightness(1.4)";
-    c.imageSmoothingEnabled = true;
-    c.imageSmoothingQuality = "high";
-    c.drawImage(im, -g.pivot[0] * scale, -g.pivot[1] * scale, im.width * scale, im.height * scale);
-    c.restore();
-    return true;
-  }
 
   // assets/painted/actions72-geometry.js
   var actions72_geometry_default = { "companion72-baby-ifrit-run1": { "pivot": [134.5, 246], "hand": [234, 104], "body": [41, 26, 235, 246], "unitHeight": 215 }, "companion72-baby-ifrit-run2": { "pivot": [134.5, 245], "hand": [251, 104], "body": [51, 25, 252, 245], "unitHeight": 215 }, "companion72-baby-ifrit-run3": { "pivot": [134.5, 246], "hand": [252, 110], "body": [67, 28, 253, 246], "unitHeight": 215 }, "companion72-baby-ifrit-run4": { "pivot": [134.5, 245], "hand": [241, 106], "body": [65, 25, 242, 245], "unitHeight": 215 }, "companion72-baby-ifrit-punch-prepare": { "pivot": [134.5, 246], "hand": [241, 116], "body": [60, 24, 242, 246], "unitHeight": 215 }, "companion72-baby-ifrit-punch-contact": { "pivot": [134.5, 244], "hand": [240, 110], "body": [53, 28, 241, 244], "unitHeight": 215 }, "companion72-baby-ifrit-punch-recover": { "pivot": [134.5, 242], "hand": [226, 118], "body": [46, 27, 227, 242], "unitHeight": 215 }, "companion72-baby-zegion-run1": { "pivot": [134.5, 237], "hand": [217, 96.5], "body": [42, 24, 218, 237], "unitHeight": 211 }, "companion72-baby-zegion-run2": { "pivot": [134.5, 235], "hand": [224, 88], "body": [49, 22, 225, 235], "unitHeight": 211 }, "companion72-baby-zegion-run3": { "pivot": [134.5, 237], "hand": [221, 88.5], "body": [54, 25, 222, 237], "unitHeight": 211 }, "companion72-baby-zegion-run4": { "pivot": [134.5, 236], "hand": [222, 83], "body": [65, 22, 223, 236], "unitHeight": 211 }, "companion72-baby-zegion-punch-prepare": { "pivot": [134.5, 235], "hand": [222, 86], "body": [50, 20, 223, 235], "unitHeight": 211 }, "companion72-baby-zegion-punch-contact": { "pivot": [134.5, 239], "hand": [234, 145], "body": [45, 25, 235, 239], "unitHeight": 211 }, "companion72-baby-zegion-punch-recover": { "pivot": [134.5, 236], "hand": [208, 95], "body": [45, 25, 209, 236], "unitHeight": 211 }, "companion72-baby-lumier-run1": { "pivot": [134.5, 234], "hand": [231, 87], "body": [45, 16, 232, 234], "unitHeight": 209 }, "companion72-baby-lumier-run2": { "pivot": [134.5, 229], "hand": [232, 83.5], "body": [50, 16, 233, 229], "unitHeight": 209 }, "companion72-baby-lumier-run3": { "pivot": [134.5, 235], "hand": [241, 91], "body": [57, 20, 242, 235], "unitHeight": 209 }, "companion72-baby-lumier-run4": { "pivot": [134.5, 234], "hand": [232, 84.5], "body": [56, 16, 233, 234], "unitHeight": 209 }, "companion72-baby-lumier-punch-prepare": { "pivot": [134.5, 232], "hand": [230, 96], "body": [51, 21, 231, 232], "unitHeight": 209 }, "companion72-baby-lumier-punch-contact": { "pivot": [134.5, 233], "hand": [233, 143], "body": [48, 21, 234, 233], "unitHeight": 209 }, "companion72-baby-lumier-punch-recover": { "pivot": [134.5, 232], "hand": [221, 96], "body": [51, 23, 222, 232], "unitHeight": 209 }, "companion72-baby-azur-run1": { "pivot": [134.5, 238], "hand": [220, 85.5], "body": [66, 16, 221, 238], "unitHeight": 219 }, "companion72-baby-azur-run2": { "pivot": [134.5, 236], "hand": [221, 81], "body": [67, 16, 222, 236], "unitHeight": 219 }, "companion72-baby-azur-run3": { "pivot": [134.5, 238], "hand": [223, 90], "body": [62, 18, 224, 238], "unitHeight": 219 }, "companion72-baby-azur-run4": { "pivot": [134.5, 237], "hand": [218, 85.5], "body": [62, 16, 219, 237], "unitHeight": 219 }, "companion72-baby-azur-punch-prepare": { "pivot": [134.5, 237], "hand": [226, 96], "body": [71, 18, 227, 237], "unitHeight": 219 }, "companion72-baby-azur-punch-contact": { "pivot": [134.5, 237], "hand": [227, 153], "body": [61, 19, 228, 237], "unitHeight": 219 }, "companion72-baby-azur-punch-recover": { "pivot": [134.5, 237], "hand": [214, 92], "body": [52, 18, 215, 237], "unitHeight": 219 }, "companion72-child-ifrit-run1": { "pivot": [134.5, 253], "hand": [218, 97], "body": [50, 41, 220, 253], "unitHeight": 209 }, "companion72-child-ifrit-run2": { "pivot": [134.5, 253], "hand": [217, 89], "body": [75, 40, 218, 253], "unitHeight": 209 }, "companion72-child-ifrit-run3": { "pivot": [134.5, 253], "hand": [219, 99], "body": [48, 46, 220, 253], "unitHeight": 209 }, "companion72-child-ifrit-run4": { "pivot": [134.5, 253], "hand": [200, 92], "body": [59, 39, 201, 253], "unitHeight": 209 }, "companion72-child-ifrit-punch-prepare": { "pivot": [134.5, 253], "hand": [191, 101], "body": [44, 44, 214, 253], "unitHeight": 209 }, "companion72-child-ifrit-punch-contact": { "pivot": [134.5, 253], "hand": [235, 130], "body": [44, 43, 236, 253], "unitHeight": 209 }, "companion72-child-ifrit-punch-recover": { "pivot": [134.5, 253], "hand": [200, 101], "body": [59, 44, 205, 253], "unitHeight": 209 }, "companion72-child-zegion-run1": { "pivot": [134.5, 247], "hand": [212, 139], "body": [46, 36, 219, 247], "unitHeight": 205 }, "companion72-child-zegion-run2": { "pivot": [134.5, 246], "hand": [195, 88], "body": [70, 34, 196, 246], "unitHeight": 205 }, "companion72-child-zegion-run3": { "pivot": [134.5, 248], "hand": [200, 153], "body": [44, 45, 211, 248], "unitHeight": 205 }, "companion72-child-zegion-run4": { "pivot": [134.5, 246], "hand": [190, 137], "body": [50, 35, 191, 246], "unitHeight": 205 }, "companion72-child-zegion-punch-prepare": { "pivot": [134.5, 246], "hand": [183, 152], "body": [44, 42, 215, 246], "unitHeight": 205 }, "companion72-child-zegion-punch-contact": { "pivot": [134.5, 246], "hand": [236, 127], "body": [27, 35, 237, 246], "unitHeight": 205 }, "companion72-child-zegion-punch-recover": { "pivot": [134.5, 245], "hand": [196, 147], "body": [53, 40, 206, 245], "unitHeight": 205 }, "companion72-child-lumier-run1": { "pivot": [134.5, 245], "hand": [214, 127], "body": [57, 26, 219, 245], "unitHeight": 217 }, "companion72-child-lumier-run2": { "pivot": [134.5, 243], "hand": [210, 76.5], "body": [67, 22, 211, 243], "unitHeight": 217 }, "companion72-child-lumier-run3": { "pivot": [134.5, 246], "hand": [209, 89], "body": [49, 30, 213, 246], "unitHeight": 217 }, "companion72-child-lumier-run4": { "pivot": [134.5, 243], "hand": [190, 124], "body": [55, 24, 191, 243], "unitHeight": 217 }, "companion72-child-lumier-punch-prepare": { "pivot": [134.5, 244], "hand": [182, 138.5], "body": [42, 28, 212, 244], "unitHeight": 217 }, "companion72-child-lumier-punch-contact": { "pivot": [134.5, 244], "hand": [235, 117], "body": [40, 26, 236, 244], "unitHeight": 217 }, "companion72-child-lumier-punch-recover": { "pivot": [134.5, 244], "hand": [188, 88], "body": [54, 27, 207, 244], "unitHeight": 217 }, "companion72-child-azur-run1": { "pivot": [134.5, 240], "hand": [215, 132], "body": [62, 33, 221, 240], "unitHeight": 205 }, "companion72-child-azur-run2": { "pivot": [134.5, 239], "hand": [203, 70], "body": [73, 29, 204, 239], "unitHeight": 205 }, "companion72-child-azur-run3": { "pivot": [134.5, 240], "hand": [208, 84], "body": [40, 35, 214, 240], "unitHeight": 205 }, "companion72-child-azur-run4": { "pivot": [134.5, 240], "hand": [191, 72], "body": [53, 30, 192, 240], "unitHeight": 205 }, "companion72-child-azur-punch-prepare": { "pivot": [134.5, 240], "hand": [183, 84.5], "body": [38, 36, 208, 240], "unitHeight": 205 }, "companion72-child-azur-punch-contact": { "pivot": [134.5, 240], "hand": [234, 118.5], "body": [41, 36, 235, 240], "unitHeight": 205 }, "companion72-child-azur-punch-recover": { "pivot": [134.5, 240], "hand": [195, 86], "body": [60, 35, 208, 240], "unitHeight": 205 }, "companion72-adult-ifrit-run1": { "pivot": [171, 359], "hand": [285, 185], "body": [44, 64, 286, 359], "unitHeight": 291 }, "companion72-adult-ifrit-run2": { "pivot": [171.5, 358], "hand": [281, 159], "body": [44, 59, 282, 358], "unitHeight": 291 }, "companion72-adult-ifrit-run3": { "pivot": [171, 358], "hand": [294, 195], "body": [34, 70, 296, 358], "unitHeight": 291 }, "companion72-adult-ifrit-run4": { "pivot": [171, 357], "hand": [282, 158.5], "body": [45, 59, 283, 357], "unitHeight": 291 }, "companion72-adult-ifrit-punch-prepare": { "pivot": [171, 359], "hand": [232, 176], "body": [22, 67, 265, 359], "unitHeight": 291 }, "companion72-adult-ifrit-punch-contact": { "pivot": [171.5, 359], "hand": [287, 152], "body": [16, 69, 288, 359], "unitHeight": 291 }, "companion72-adult-ifrit-punch-recover": { "pivot": [171, 359], "hand": [223, 256], "body": [16, 68, 254, 359], "unitHeight": 291 }, "companion72-adult-zegion-run1": { "pivot": [171, 349], "hand": [283, 189.5], "body": [45, 60, 284, 349], "unitHeight": 294 }, "companion72-adult-zegion-run2": { "pivot": [171.5, 346], "hand": [278, 162], "body": [69, 44, 279, 346], "unitHeight": 294 }, "companion72-adult-zegion-run3": { "pivot": [171, 349], "hand": [291, 196], "body": [43, 61, 292, 349], "unitHeight": 294 }, "companion72-adult-zegion-run4": { "pivot": [171, 347], "hand": [289, 165], "body": [64, 55, 290, 347], "unitHeight": 294 }, "companion72-adult-zegion-punch-prepare": { "pivot": [171, 349], "hand": [245, 157], "body": [41, 49, 269, 349], "unitHeight": 294 }, "companion72-adult-zegion-punch-contact": { "pivot": [171.5, 348], "hand": [293, 142], "body": [25, 55, 294, 348], "unitHeight": 294 }, "companion72-adult-zegion-punch-recover": { "pivot": [171, 349], "hand": [232, 242], "body": [42, 55, 266, 349], "unitHeight": 294 } };
@@ -4356,7 +4350,6 @@
   }
   function drawPaintedFighter(c, x, y, o = {}) {
     o = uprightCombatPose87(o);
-    if (drawHeroTransition83(c, assets, x, y, o)) return true;
     if (o.skin && drawCompanionAction72(c, assets, x, y, o.skin, o)) return true;
     if (o.skin && drawCompanionAction71(c, assets, x, y, o.skin, o)) return true;
     if (o.disciple && drawChildCompanion(c, assets, x, y, o.skin || "disciple-female", o)) return true;
@@ -4403,7 +4396,7 @@
     c.globalAlpha *= o.alpha ?? 1;
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = "high";
-    if (o.hitFlash > 0) c.filter = "brightness(1.4)";
+    if (o.hitFlash > 0) c.filter = `brightness(${1 + Math.min(0.12, o.hitFlash * 0.6)})`;
     drawOpaqueHeroFrame(c, sheet, frame, columns, cell, pivot, worldScale);
     c.restore();
     return true;
@@ -4504,7 +4497,7 @@
       }
       c.restore();
     }
-    if (o.hitFlash > 0) c.filter = "brightness(1.4)";
+    if (o.hitFlash > 0) c.filter = `brightness(${1 + Math.min(0.12, o.hitFlash * 0.6)})`;
     c.drawImage(sheet, frame % 4 * cell, Math.floor(frame / 4) * cell, cell, cell, -g.pivot[0] / g.worldScale, -g.pivot[1] / g.worldScale, cell / g.worldScale, cell / g.worldScale);
     c.restore();
     return true;
@@ -4680,7 +4673,7 @@
     c.globalAlpha *= o.alpha ?? 1;
     c.imageSmoothingEnabled = true;
     if (o.formFlash > 0) c.filter = "brightness(1.15)";
-    if (o.hitFlash > 0) c.filter = "brightness(1.4)";
+    if (o.hitFlash > 0) c.filter = `brightness(${1 + Math.min(0.12, o.hitFlash * 0.6)})`;
     c.drawImage(im, frame % 4 * g.cell, Math.floor(frame / 4) * g.cell, g.cell, g.cell, -pivot95[0] / scale95, -pivot95[1] / scale95, g.cell / scale95, g.cell / scale95);
     c.restore();
     return true;
@@ -5183,6 +5176,7 @@
       const dropsBefore91 = world2.drops?.length || 0;
       world2.enemies = world2.enemies.filter((x) => x !== e);
       state2.kills += 1;
+      recordProvinceKill96(state2, world2.province?.id, e.isBoss && !e.isRecruitBoss);
       state2.firstBossLoot ??= {};
       const bossKey = e.isRecruitBoss ? "vex-" + e.vexStage : world2.province?.id;
       const firstBoss = e.isBoss && !state2.firstBossLoot[bossKey];
@@ -6271,6 +6265,13 @@
     }
   }
 
+  // js/landmarkArtwork96.js
+  var LANDMARK_IDS96 = ["hanoi", "haiphong", "bacninh", "hungyen", "quangninh", "ninhbinh", "phutho", "thainguyen", "tuyenquang", "langson", "caobang", "laocai", "sonla", "dienbien", "laichau", "thanhhoa", "nghean", "hatinh", "quangtri", "hue", "danang", "quangngai", "gialai", "daklak", "khanhhoa", "lamdong", "dongnai", "tayninh", "hcm", "dongthap", "vinhlong", "cantho", "angiang", "camau"];
+  function landmarkArtwork96(id) {
+    const i = LANDMARK_IDS96.indexOf(id);
+    return i < 0 ? "" : `<span class="landmark96-art" aria-hidden="true" style="background-position:${i % 6 * 20}% ${Math.floor(i / 6) * 20}%"></span>`;
+  }
+
   // js/mapView.js
   function mapPins(provinces) {
     const pins = provinces.map((p) => ({ id: p.id, x: p.x, y: p.y, ax: p.x, ay: p.y }));
@@ -6311,7 +6312,7 @@
   // js/mapPanel88.js
   function renderTeleportMap88(ui2, body, s, world2) {
     const current = world2.province, selected = getProvince(ui2.selectedMap88 || current.id), allowed = teleportDestination88(s, selected.id), saved = getProvince(respawnPoint(s).provinceId), alreadySaved = s.respawnPoint?.kind === "stone" && s.respawnPoint.provinceId === current.id;
-    body.innerHTML = `<div class="map88-panel"><header><h3>\u0110\xE1 d\u1ECBch chuy\u1EC3n \xB7 ${current.name}</h3><p>Ch\u1ECDn map \u0111\u1EE7 c\u1EA5p r\u1ED3i b\u1EA5m D\u1ECBch chuy\u1EC3n. L\u01B0u map hi\u1EC7n t\u1EA1i \u0111\u1EC3 h\u1ED3i sinh t\u1EA1i \u0111\xE1 khi b\u1ECB h\u1EA1.</p></header><section class="map88-current"><div><b>\u0110i\u1EC3m h\u1ED3i sinh: ${saved.name}</b><small>${s.respawnPoint?.kind === "stone" ? "T\u1EA1i \u0111\xE1 d\u1ECBch chuy\u1EC3n" : "T\u1EA1i tr\u01B0\u1EDFng l\xE0ng"}</small><p>B\u1EA1n \u0111ang \u1EDF ${current.name} \xB7 Lv.${s.level}</p></div><button class="btn-sm" id="map88-save" ${alreadySaved ? "disabled" : ""}>${alreadySaved ? "\u0110\xE3 l\u01B0u map n\xE0y" : "L\u01B0u map hi\u1EC7n t\u1EA1i"}</button></section><div class="map88-selection"><div><b>${selected.name}</b><p>C\u1EA5p y\xEAu c\u1EA7u: Lv.${selected.minLevel}${selected.id === current.id ? " \xB7 \u0110ang \u1EDF \u0111\xE2y" : allowed ? " \xB7 C\xF3 th\u1EC3 d\u1ECBch chuy\u1EC3n" : " \xB7 Ch\u01B0a \u0111\u1EE7 c\u1EA5p"}</p></div><button class="btn-sm primary" id="map88-travel" ${!allowed || selected.id === current.id ? "disabled" : ""}>D\u1ECBch chuy\u1EC3n</button></div><p role="status" id="map88-notice"></p><div class="map-legend"><span>Xanh: \u0111\xE3 gh\xE9 \xB7 V\xE0ng: \u0111\u1EE7 c\u1EA5p, ch\u01B0a gh\xE9 \xB7 X\xE1m: ch\u01B0a \u0111\u1EE7 c\u1EA5p</span></div><button class="btn-sm" data-prov="trangtrai">Trang Tr\u1EA1i Linh Th\u1EA3o \xB7 Lv.1</button><div class="map-layout"><div class="vn-map-board">${renderProvinceMap(PROVINCES, s, current, getWaypointStatus)}</div><div class="region-list">${REGIONS.map((r) => `<div class="reg-block"><h4 class="reg-title">${r.name}</h4><div class="reg-provs">${PROVINCES.filter((p) => p.regionId === r.id).map((p) => `<button class="prov-row ${getWaypointStatus(s, p)} ${selected.id === p.id ? "current" : ""}" data-prov="${p.id}" aria-pressed="${selected.id === p.id}"><span>${p.name}</span><small>Lv.${p.minLevel}${s.visitedProvinces.includes(p.id) ? " \xB7 \u0110\xE3 gh\xE9" : ""}</small></button>`).join("")}</div></div>`).join("")}</div></div></div>`;
+    body.innerHTML = `<div class="map88-panel"><header><h3>\u0110\xE1 d\u1ECBch chuy\u1EC3n \xB7 ${current.name}</h3><p>Ch\u1ECDn map \u0111\u1EE7 c\u1EA5p r\u1ED3i b\u1EA5m D\u1ECBch chuy\u1EC3n. L\u01B0u map hi\u1EC7n t\u1EA1i \u0111\u1EC3 h\u1ED3i sinh t\u1EA1i \u0111\xE1 khi b\u1ECB h\u1EA1.</p></header><section class="map88-current"><div><b>\u0110i\u1EC3m h\u1ED3i sinh: ${saved.name}</b><small>${s.respawnPoint?.kind === "stone" ? "T\u1EA1i \u0111\xE1 d\u1ECBch chuy\u1EC3n" : "T\u1EA1i tr\u01B0\u1EDFng l\xE0ng"}</small><p>B\u1EA1n \u0111ang \u1EDF ${current.name} \xB7 Lv.${s.level}</p></div><button class="btn-sm" id="map88-save" ${alreadySaved ? "disabled" : ""}>${alreadySaved ? "\u0110\xE3 l\u01B0u map n\xE0y" : "L\u01B0u map hi\u1EC7n t\u1EA1i"}</button></section><div class="map88-selection">${landmarkArtwork96(selected.id)}<div><b>${selected.name}</b><p class="landmark96-caption">${selected.landmark || "Trang tr\u1EA1i linh th\u1EA3o"}</p><p>C\u1EA5p y\xEAu c\u1EA7u: Lv.${selected.minLevel}${selected.id === current.id ? " \xB7 \u0110ang \u1EDF \u0111\xE2y" : allowed ? " \xB7 C\xF3 th\u1EC3 d\u1ECBch chuy\u1EC3n" : " \xB7 Ch\u01B0a \u0111\u1EE7 c\u1EA5p"}</p></div><button class="btn-sm primary" id="map88-travel" ${!allowed || selected.id === current.id ? "disabled" : ""}>D\u1ECBch chuy\u1EC3n</button></div><p role="status" id="map88-notice"></p><div class="map-legend"><span>Xanh: \u0111\xE3 gh\xE9 \xB7 V\xE0ng: \u0111\u1EE7 c\u1EA5p, ch\u01B0a gh\xE9 \xB7 X\xE1m: ch\u01B0a \u0111\u1EE7 c\u1EA5p</span></div><button class="btn-sm" data-prov="trangtrai">Trang Tr\u1EA1i Linh Th\u1EA3o \xB7 Lv.1</button><div class="map-layout"><div class="vn-map-board">${renderProvinceMap(PROVINCES, s, current, getWaypointStatus)}</div><div class="region-list">${REGIONS.map((r) => `<div class="reg-block"><h4 class="reg-title">${r.name}</h4><div class="reg-provs">${PROVINCES.filter((p) => p.regionId === r.id).map((p) => `<button class="prov-row ${getWaypointStatus(s, p)} ${selected.id === p.id ? "current" : ""}" data-prov="${p.id}" aria-pressed="${selected.id === p.id}"><span>${p.name}</span><small>Lv.${p.minLevel}${s.visitedProvinces.includes(p.id) ? " \xB7 \u0110\xE3 gh\xE9" : ""}</small></button>`).join("")}</div></div>`).join("")}</div></div></div>`;
     body.querySelector("#map88-notice").textContent = ui2.mapNotice88 || "";
     body.querySelectorAll("[data-prov]").forEach((b) => b.onclick = () => {
       ui2.selectedMap88 = b.dataset.prov;

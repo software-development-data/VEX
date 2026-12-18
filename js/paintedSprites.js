@@ -48,7 +48,7 @@ export function loadPaintedAssets(){
 export function drawPaintedPortrait(c,race='dragon'){if(race!=='dragon'&&assets['hero-'+race+'-portrait.png']){c.drawImage(assets['hero-'+race+'-portrait.png'],0,0,c.canvas.width,c.canvas.height);return true;}if(race!=='dragon'){c.clearRect(0,0,c.canvas.width,c.canvas.height);return true;}if(!assets['portrait.png'])return false;c.drawImage(assets['portrait.png'],0,0,c.canvas.width,c.canvas.height);return true;}
 export function drawPaintedFighter(c,x,y,o={}){
  o=uprightCombatPose87(o);
- if(drawHeroTransition83(c,assets,x,y,o))return true;
+ // Keep start/strike/recovery on one character sheet; hero83 illustrations have incompatible silhouettes.
  if(o.skin&&drawCompanionAction72(c,assets,x,y,o.skin,o))return true;
  if(o.skin&&drawCompanionAction71(c,assets,x,y,o.skin,o))return true;
  if(o.disciple&&drawChildCompanion(c,assets,x,y,o.skin||'disciple-female',o))return true;
@@ -62,7 +62,7 @@ export function drawPaintedFighter(c,x,y,o={}){
  if(o.mounted){sheet=assets['riding-atlas.png'];cell=512;columns=4;pivot=[256,440];frame=o.animState==='cast'?6+paintedCastFrame(o):o.animState==='attack'?6+Math.max(0,frame-24):frame%6;}
  c.save();c.translate(x,y);c.scale(o.flip?-1:1,1);if(o.disciple)c.scale(.82,.82);c.globalAlpha*=o.alpha??1;
  // Rank remains an in-game property; the first painted costume is shared, ranks add magical insignia.
- c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';if(o.hitFlash>0)c.filter='brightness(1.4)';
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';if(o.hitFlash>0)c.filter=`brightness(${1+Math.min(.12,o.hitFlash*.6)})`;
  // Draw one full-opacity native frame: blending different silhouettes made limbs translucent.
  drawOpaqueHeroFrame(c,sheet,frame,columns,cell,pivot,worldScale);c.restore();return true;
 }
@@ -102,7 +102,7 @@ export function drawTransformedSprite(c,x,y,key,o={}){
  const scale=key==='dragon'?1:['disciple-female','disciple-rage','zegion'].includes(key)?adultCompanionScale70(key):.82,cell=g.cell;
  c.save();c.translate(x,y);c.scale(o.flip?-scale:scale,scale);c.globalAlpha*=o.alpha??1;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  if(o.formFlash>0){c.save();c.globalAlpha*=Math.min(1,o.formFlash*1.4);c.strokeStyle=key==='dragon'?'#a3dcff':'#ffb75e';c.lineWidth=1.4;c.beginPath();c.ellipse(0,-30,28+o.formFlash*15,39+o.formFlash*8,0,0,Math.PI*2);c.stroke();for(let i=0;i<10;i++){const a=i*Math.PI/5+(o.animTime||0)*2;c.fillStyle=c.strokeStyle;c.fillRect(Math.cos(a)*26,-30+Math.sin(a)*38,1.8,1.8);}c.restore();}
- if(o.hitFlash>0)c.filter='brightness(1.4)';c.drawImage(sheet,frame%4*cell,Math.floor(frame/4)*cell,cell,cell,-g.pivot[0]/g.worldScale,-g.pivot[1]/g.worldScale,cell/g.worldScale,cell/g.worldScale);c.restore();return true;
+ if(o.hitFlash>0)c.filter=`brightness(${1+Math.min(.12,o.hitFlash*.6)})`;c.drawImage(sheet,frame%4*cell,Math.floor(frame/4)*cell,cell,cell,-g.pivot[0]/g.worldScale,-g.pivot[1]/g.worldScale,cell/g.worldScale,cell/g.worldScale);c.restore();return true;
 }
 
 export function hasPaintedSkillVFX(key){return !!assets['vfx-'+key+'.png'];}
@@ -148,7 +148,7 @@ function drawRaceFighter(c,x,y,o){
  else if(['jump','fly','dash'].includes(o.animState))frame=20+(o.vy<-30?1:o.vy>30?2:3);
  else frame=Math.floor((o.animTime||0)*5)%4;
  const stable95=kind==='human'?(walking?run95.races[o.race]?.[frame-4]:action?run95.actions[o.race]?.[frame]:null):null,pivot95=stable95?.pivot||g.pivot,scale95=stable95?.scale||g.worldScale;
- c.save();c.translate(x,y);c.scale(o.flip?-1:1,1);c.globalAlpha*=o.alpha??1;c.imageSmoothingEnabled=true;if(o.formFlash>0)c.filter='brightness(1.15)';if(o.hitFlash>0)c.filter='brightness(1.4)';
+ c.save();c.translate(x,y);c.scale(o.flip?-1:1,1);c.globalAlpha*=o.alpha??1;c.imageSmoothingEnabled=true;if(o.formFlash>0)c.filter='brightness(1.15)';if(o.hitFlash>0)c.filter=`brightness(${1+Math.min(.12,o.hitFlash*.6)})`;
  c.drawImage(im,frame%4*g.cell,Math.floor(frame/4)*g.cell,g.cell,g.cell,-pivot95[0]/scale95,-pivot95[1]/scale95,g.cell/scale95,g.cell/scale95);c.restore();return true;
 }
 

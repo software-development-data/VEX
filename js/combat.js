@@ -1,3 +1,4 @@
+import{recordProvinceKill96}from'./provinceQuests96.js';
 import{saveRewards91}from'./rewardPersistence91.js';
 import {relativeMonsterXp} from './bossBalance.js';
 import {fireballFx,smallExplFx,iceLanceFx,freezeFx,chainLightFx,blackHoleFx,meteorFx,magicCircleFx,blinkOutFx,blinkInFx,healAoeFx,blessingFx,poofFx,hitSparkFx,damageNumFx,critNumFx,levelUpFx} from './paintedEffectTypes.js';
@@ -308,6 +309,7 @@ export class CombatManager {
     const dropsBefore91=world.drops?.length||0;
     world.enemies = world.enemies.filter(x => x !== e);
     state.kills += 1;
+    recordProvinceKill96(state,world.province?.id,e.isBoss&&!e.isRecruitBoss);
     state.firstBossLoot??={};const bossKey=e.isRecruitBoss?'vex-'+e.vexStage:world.province?.id;const firstBoss=e.isBoss&&!state.firstBossLoot[bossKey];const firstBonus=firstBoss?1.5:1;if(firstBoss)state.firstBossLoot[bossKey]=true;
     const petDrop=rollPetDrop(state,()=>Math.random()/((e.isBoss?1.5:1)*firstBonus));if(petDrop)world.spawnDrop(e.x,e.y-8,"pet",petDrop,petDrop.name+" ["+petDrop.tier+"]");
     if (e.isBoss) {state.bossKills += 1;recordMapBossVictory(state,world.province.id,e);}
