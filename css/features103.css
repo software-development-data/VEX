@@ -1,0 +1,23 @@
+/* Dedicated, bounded action rail. The action itself is the existing painted icon. */
+#hud-overlay .feature103-dock{position:absolute;right:0;display:grid;grid-template-columns:repeat(4,54px);gap:8px 6px;width:max-content;pointer-events:auto;z-index:15;}
+#hud-overlay .feature103-dock .feature103-action{position:relative!important;inset:auto!important;display:grid!important;grid-template-rows:38px 14px;justify-items:center;align-items:center;gap:2px;width:54px!important;height:56px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-image:none!important;border-radius:0!important;background:none!important;box-shadow:none!important;cursor:pointer;color:#fff0cc;}
+#hud-overlay .feature103-dock .feature103-action>img{display:block;width:40px!important;height:40px!important;object-fit:contain;}
+#hud-overlay .feature103-dock .feature103-action>span{display:block!important;font:700 10px/14px Arial,sans-serif!important;max-width:54px;white-space:nowrap;text-align:center;text-shadow:0 1px 2px #000,1px 0 2px #000;}
+#hud-overlay .feature103-action:focus-visible{outline:2px solid #ffe0a1!important;outline-offset:2px;}
+#hud-overlay .menu98-group[hidden]{display:none!important;}
+@media(max-width:600px){#hud-overlay .feature103-dock{grid-template-columns:repeat(4,50px);gap:4px;}#hud-overlay .feature103-dock .feature103-action{width:50px!important;height:52px!important;grid-template-rows:36px 14px;}#hud-overlay .feature103-dock .feature103-action>img{width:38px!important;height:38px!important;}}
+/* Use one authored corner system for scalable insets instead of ghosted grey frames. */
+
+#npc102-popover{border-image-source:url('../assets/painted/panel103.webp');border-image-slice:300 fill;}
+#hud-overlay .currency-row .curr-pill{background:none!important;border:6px solid transparent!important;border-image:url('../assets/painted/panel103.webp') 300 fill stretch!important;padding:0 4px!important;border-radius:0!important;}
+@media(max-height:600px) and (min-width:601px){#hud-overlay .feature103-dock{right:280px;}}
+@media(max-height:480px) and (min-width:601px) and (max-width:759px){#hud-overlay .feature103-dock{grid-template-columns:54px;right:250px;}}
+/* A short landscape screen has no room for the announcement beside currency. */
+@media(max-height:480px) and (min-width:601px) and (max-width:759px){
+ #hud-overlay~.vex-world-feed,.vex-world-feed{left:130px!important;right:200px!important;top:auto!important;bottom:28px!important;width:auto!important;height:38px!important;min-height:0!important;box-sizing:border-box;padding:5px!important;}
+ .vex-world-feed>b{display:none!important;}.vex-world-feed>span{font-size:9px!important;}.vex-world-feed>button{min-width:54px;padding:4px!important;font-size:9px!important;}
+}
+#game-modal .gardener103 label{display:grid;gap:8px;margin:12px 0;max-width:480px;}#game-modal .gardener103 select{max-width:100%;width:100%;}#game-modal .gardener-card{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:12px;border:10px solid transparent;border-image:url('../assets/painted/panel103.webp') 300 fill stretch;box-sizing:border-box;min-width:0;}#game-modal .gardener-card>img{width:48px;height:48px;object-fit:contain;}
+#npc102-popover{z-index:10000!important;}
+#game-modal .crop103-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;}#game-modal .crop103-actions select{min-width:0;max-width:100%;}
+#game-modal .gardener103 label.gardener103-feeding{display:flex;align-items:center;gap:10px;}#game-modal .gardener103-feeding input{width:18px;height:18px;margin:0;flex:none;accent-color:#dca83e;}

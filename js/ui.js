@@ -1,3 +1,4 @@
+import{gardenerSeed103}from'./gardener.js';
 import{updateCurrency102}from'./hudUtilities102.js';
 import{renderQuestJournal102}from'./questJournal102.js';
 import{closeNpc102}from'./npcInteraction102.js';
@@ -152,6 +153,7 @@ export class UIManager {
   }
 
   updateHud(state, world, player, combat) {
+    if(this.activeModal==='farm'&&this.farmTab==='gardener'){const status=document.getElementById('gardener103-status');if(status)status.textContent=!state.farm.gardenerEnabled?'Đang tắt.':gardenerSeed103(state)?'Đang chăm sóc vườn.':'Hết hạt đã chọn; vẫn chăm sóc và thu hoạch cây đang trồng.';}
     if(this.activeModal==='farm'&&this.farmTab==='tree'){const b=document.querySelector('#tree-harvest'),t=state.farm.devilTree;if(b&&t){const wait=Math.max(0,Math.ceil((t.readyAt-Date.now())/1000));b.disabled=wait>0;const fruits=document.querySelector('#tree-fruit-preview');if(fruits)fruits.hidden=wait>0;const image=document.querySelector('#tree-stage-image'),src='assets/painted/devil-tree-'+(wait?'':'ripe-')+'lv'+t.level+'.png';if(image&&image.getAttribute('src')!==src)image.src=src;b.textContent=wait?'Đang mọc · '+wait+'s':'Thu hoạch';}}
     const d = state.derived;
     const active=player.animTimer>0&&['cast','attack'].includes(player.animState),clip=SKILL_CLIPS[player.skillId];
@@ -349,7 +351,7 @@ export class UIManager {
     }
 
     else if(this.activeModal==='farm'&&state.provinceId!=='trangtrai'){titleEl.textContent='Trang Trại';bodyEl.innerHTML='<p>Rương đồ, cây quỷ và pet giữ vườn nằm ở map Trang Trại.</p><button class="btn-sm primary" id="travel-farm">Đến Trang Trại</button>';bodyEl.querySelector('#travel-farm').onclick=()=>{this.cb.travelToProvince('trangtrai',false);this.closeModal();};}
-    else if(this.activeModal==='farm'&&['chest','tree','pasture'].includes(this.farmTab)){titleEl.textContent='Trang Trại';renderFarmPanel(this,bodyEl,state,world);farmNav(this,bodyEl,state,world);}
+    else if(this.activeModal==='farm'&&['chest','tree','pasture','gardener'].includes(this.farmTab)){titleEl.textContent='Trang Trại';renderFarmPanel(this,bodyEl,state,world);farmNav(this,bodyEl,state,world);}
     else if(this.activeModal==='farm'&&this.farmTab&&this.farmTab!=='crops'){titleEl.textContent='Trang Trại · Chăm sóc linh thú';renderNursery(this,bodyEl,state,world);}
     else if (this.activeModal === "farm") {
       tickFarm(state);

@@ -10,7 +10,7 @@
 #game-modal .settings90-row small{font-size:12px;line-height:1.45;margin-top:4px;}
 #game-modal .settings90-row input[type=number]{width:76px;flex:none;}
 #game-modal select option{background:#241a14;color:#f7ead4;}
-#hud-overlay .quick-menu[data-grouped98]{position:fixed!important;top:170px!important;right:16px!important;width:min(520px,calc(100vw - 32px))!important;max-height:calc(100dvh - 186px)!important;display:none!important;grid-template-columns:none!important;padding:12px!important;box-sizing:border-box;background:none!important;border:12px solid transparent!important;border-image:url('../assets/painted/inset97.webp') 110 fill stretch!important;overflow:auto!important;overscroll-behavior:contain;z-index:32;}
+#hud-overlay .quick-menu[data-grouped98]{position:fixed!important;top:170px!important;right:16px!important;width:min(520px,calc(100vw - 32px))!important;max-height:calc(100dvh - 186px)!important;display:none!important;grid-template-columns:none!important;padding:12px!important;box-sizing:border-box;background:none!important;border:12px solid transparent!important;border-image:url('../assets/painted/panel103.webp') 300 fill stretch!important;overflow:auto!important;overscroll-behavior:contain;z-index:32;}
 #hud-overlay .menu-open .quick-menu[data-grouped98]{display:block!important;}
 #hud-overlay .menu98-group{display:block;margin:0 0 14px;}
 #hud-overlay .menu98-group:last-child{margin-bottom:0;}

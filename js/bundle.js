@@ -1,34 +1,48 @@
 (() => {
-  // js/hudUtilities102.js
-  function compactCurrency102(value) {
-    const n = Math.max(0, Math.floor(Number(value) || 0));
-    if (n < 1e4) return n.toLocaleString("vi-VN");
-    const units = [[1e15, "Q"], [1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]];
-    let index = units.findIndex(([v]) => n >= v);
-    if (index < 0) index = units.length - 1;
-    let [scale, suffix] = units[index], amount = n / scale;
-    if (amount >= 999.5 && index > 0) {
-      [scale, suffix] = units[index - 1];
-      amount = n / scale;
-    }
-    return amount.toLocaleString("vi-VN", { maximumFractionDigits: amount < 10 ? 2 : amount < 100 ? 1 : 0 }) + suffix;
-  }
-  function updateCurrency102(id, value, label) {
-    const e = document.getElementById(id);
-    if (!e) return;
-    const short = compactCurrency102(value), full = Math.max(0, Math.floor(Number(value) || 0)).toLocaleString("vi-VN");
-    if (e.textContent !== short) e.textContent = short;
-    e.title = label + ": " + full;
-    e.parentElement.title = e.title;
-    e.parentElement.setAttribute("aria-label", e.title);
-  }
-  function installHudUtilities102() {
-    const button = document.getElementById("btn-attendance69"), parent = document.querySelector(".hud-right-col");
-    if (button && parent) {
-      button.className = "hud-attendance102";
-      button.title = "\u0110i\u1EC3m danh & nh\u1EADn th\u01B0\u1EDFng";
-      parent.append(button);
-    }
+  // js/featureDock103.js
+  var HUD_FEATURES103 = [["btn-open-inventory", "Nh\xE2n v\u1EADt"], ["btn-community", "H\xF2m th\u01B0"], ["btn-attendance69", "\u0110i\u1EC3m danh"], ["btn-open-quest-journal", "Nhi\u1EC7m v\u1EE5"], ["btn-rank69", "X\u1EBFp h\u1EA1ng"], ["btn-open-farm", "Trang tr\u1EA1i"], ["btn-item-shop", "C\u1EEDa h\xE0ng"], ["btn-open-settings90", "C\xE0i \u0111\u1EB7t"]];
+  function installFeatureDock103() {
+    const parent = document.querySelector(".hud-right-col"), menu = document.querySelector(".quick-menu");
+    if (!parent || !menu) return;
+    const dock = document.createElement("nav");
+    dock.className = "feature103-dock";
+    dock.setAttribute("aria-label", "Ch\u1EE9c n\u0103ng nhanh");
+    parent.append(dock);
+    const entries = HUD_FEATURES103.map(([id, label]) => {
+      const button = document.getElementById(id);
+      if (!button) return null;
+      const home = document.createComment("home:" + id);
+      button.before(home);
+      button.classList.remove("hud-attendance102");
+      const span = button.querySelector(":scope>span");
+      const full = span?.textContent || label;
+      button.title = full;
+      button.setAttribute("aria-label", full);
+      return { button, home, span, label, full };
+    }).filter(Boolean);
+    const layout = () => {
+      const portrait = innerWidth < 601, limit = portrait ? 4 : innerWidth < 760 && innerHeight < 481 ? 2 : innerWidth >= 1100 && innerHeight >= 650 ? 8 : 4;
+      for (const [i, e] of entries.entries()) {
+        const visible = i < limit;
+        if (visible) dock.append(e.button);
+        else e.home.after(e.button);
+        e.button.classList.toggle("feature103-action", visible);
+        e.button.classList.toggle("q-btn", !visible);
+        if (e.span) e.span.textContent = visible ? e.label : e.full;
+      }
+      for (const group of menu.querySelectorAll(".menu98-group")) group.hidden = !group.querySelector("button");
+      const anchor = portrait ? document.querySelector(".vex-world-feed") : document.getElementById("btn-menu-tray"), r = anchor.getBoundingClientRect(), p = parent.getBoundingClientRect();
+      dock.style.top = Math.round(r.bottom - p.top + 10) + "px";
+      dock.dataset.visible = String(limit);
+    };
+    let frame;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(layout);
+    };
+    window.addEventListener("resize", schedule);
+    new ResizeObserver(schedule).observe(document.getElementById("viewport-stage"));
+    layout();
   }
 
   // js/progressionBalance102.js
@@ -754,6 +768,7 @@
   }
 
   // js/petProgression.js
+  var PET_MAX_LEVEL = 9;
   var petXpForNext = (level) => Math.ceil(6e3 * Math.pow(level, 3));
   var REWARDS = ["exp", "hp", "mp", "damage", "crit", "gold"];
   function ensurePet(p) {
@@ -2721,9 +2736,10 @@
       });
     } else {
       note.textContent = "B\u1EA1n c\u1EA7n gi\xFAp g\xEC?";
-      const label = { shop: npc.role.includes("D\u01B0\u1EE3c") ? "Mua v\u1EADt ph\u1EA9m h\u1ED3i ph\u1EE5c" : "Mua b\xE1n v\u1EADt ph\u1EA9m", map: "M\u1EDF b\u1EA3n \u0111\u1ED3", farm: world2.province.isFarm ? "Qu\u1EA3n l\xFD trang tr\u1EA1i" : "\u0110\u1EBFn trang tr\u1EA1i", forge: "C\u01B0\u1EDDng h\xF3a & dung h\u1EE3p", disciple: "Hu\u1EA5n luy\u1EC7n \u0111\u1EC7 t\u1EED", stats: "Ti\u1EC1m n\u0103ng nh\xE2n v\u1EADt" }[npc.menu] || npc.role;
+      const label = { shop: npc.role.includes("D\u01B0\u1EE3c") ? "Mua v\u1EADt ph\u1EA9m h\u1ED3i ph\u1EE5c" : "Mua b\xE1n v\u1EADt ph\u1EA9m", map: "M\u1EDF b\u1EA3n \u0111\u1ED3", farm: world2.province.isFarm ? "T\u1EF1 tr\u1ED3ng & ch\u0103m s\xF3c v\u01B0\u1EDDn" : "\u0110\u1EBFn trang tr\u1EA1i", forge: "C\u01B0\u1EDDng h\xF3a & dung h\u1EE3p", disciple: "Hu\u1EA5n luy\u1EC7n \u0111\u1EC7 t\u1EED", stats: "Ti\u1EC1m n\u0103ng nh\xE2n v\u1EADt" }[npc.menu] || npc.role;
       action("service", label, () => {
         closeNpc102(ui2);
+        if (npc.menu === "farm") ui2.farmTab = "gardener";
         ui2.openModal(npc.menu, s, world2);
       });
     }
@@ -3472,6 +3488,41 @@
   var critNumFx = Object.freeze({ id: "critNumFx" });
   var levelUpFx = Object.freeze({ id: "levelUpFx" });
 
+  // js/cropUse103.js
+  var CROP_USES103 = Object.freeze({ huyet_nguyet: { hp: 0.2, mp: 0, petXp: 250 }, nam_tim: { hp: 0, mp: 0.2, petXp: 400 }, hoa_bang: { hp: 0.15, mp: 0.15, petXp: 600 } });
+  function useCrop103(s, id, petUid = null, now = Date.now()) {
+    const spec = CROP_USES103[id], stock2 = s.inventory?.herbs;
+    if (!spec || !Number.isSafeInteger(stock2?.[id]) || stock2[id] < 1) return false;
+    if (petUid) {
+      const pet = s.pets?.find((p) => p.uid === petUid);
+      if (!pet || ensurePet(pet).level >= PET_MAX_LEVEL) return false;
+      stock2[id]--;
+      grantPetXP(pet, spec.petXp);
+      pet.lastCropFed103 = now;
+      s.statsDirty = true;
+      return { pet: true, xp: spec.petXp };
+    }
+    if (!(s.hp > 0) || !s.derived) return false;
+    const maxHp = s.derived.maxHp, maxMp = s.derived.maxMp, hp = spec.hp ? maxHp * spec.hp : 0, mp = spec.mp ? maxMp * spec.mp : 0;
+    if ((!hp || s.hp >= maxHp) && (!mp || s.mp >= maxMp)) return false;
+    stock2[id]--;
+    s.hp = Math.min(maxHp, s.hp + hp);
+    s.mp = Math.min(maxMp, s.mp + mp);
+    return { pet: false };
+  }
+  function feedFarmPets103(s, now = Date.now()) {
+    if (!s.farm?.gardenerFeedPets) return false;
+    let changed = false;
+    const ids = [.../* @__PURE__ */ new Set([...s.farm.pasturePetUids || [], ...(s.pets || []).filter((p) => p.uid !== s.activePetUid).map((p) => p.uid)])];
+    for (const uid of ids) {
+      const pet = s.pets.find((p) => p.uid === uid);
+      if (!pet || ensurePet(pet).level >= PET_MAX_LEVEL || now - (pet.lastCropFed103 || 0) < 3e4) continue;
+      const herb = Object.keys(CROP_USES103).find((id) => s.inventory.herbs[id] > 0);
+      if (herb && useCrop103(s, herb, uid, now)) changed = true;
+    }
+    return changed;
+  }
+
   // js/farming.js
   var WILT_OVERDUE_SEC = 86400;
   var THIEF_FINE_GOLD = 40;
@@ -3643,6 +3694,10 @@
     if ((f.manualPlants || 0) >= 1 && f.devilTree.totalHarvests >= 1) f.gardenerUnlocked = true;
     return { unlocked: !!f.gardenerUnlocked, planted: (f.manualPlants || 0) >= 1, tree: f.devilTree.totalHarvests >= 1, enabled: !!f.gardenerEnabled };
   }
+  function gardenerSeed103(s) {
+    const choice = s.farm?.gardenerSeed || "auto", stock2 = s.inventory.seeds || {};
+    return choice === "auto" ? Object.keys(HERBS).find((k) => stock2[k] > 0) : HERBS[choice] && stock2[choice] > 0 ? choice : null;
+  }
   function tickGardener(s) {
     const g = gardenerStatus(s);
     if (!g.unlocked || !g.enabled) return false;
@@ -3652,17 +3707,27 @@
     try {
       if (harvestDevilTree(s)) changed = true;
       for (const p of s.farm.plots) {
-        if ([0, 2, 4, 6, 7].includes(p.step)) {
-          if (interactFarmPlot(s, p.id, "next").ok) changed = true;
-        } else if (p.step === 1) {
-          const seed = Object.keys(s.inventory.seeds).find((k) => s.inventory.seeds[k] > 0);
-          if (seed && interactFarmPlot(s, p.id, "next", seed).ok) changed = true;
+        for (let action = 0; action < 3; action++) {
+          const seed = p.step === 1 ? gardenerSeed103(s) : null;
+          if (p.step === 1 && !seed || ![0, 1, 2, 4, 6, 7].includes(p.step)) break;
+          const result = interactFarmPlot(s, p.id, "next", seed);
+          if (!result.ok) break;
+          changed = true;
         }
       }
+      if (feedFarmPets103(s)) changed = true;
     } finally {
       s.provinceId = previous;
     }
     return changed;
+  }
+  function harvestFarm103(s) {
+    if (s.provinceId !== "trangtrai") return { plots: 0, fruits: 0 };
+    tickFarm(s);
+    let plots = 0;
+    for (const p of s.farm.plots) if (p.step === 6 && interactFarmPlot(s, p.id, "next").ok) plots++;
+    const tree = harvestDevilTree(s);
+    return { plots, fruits: tree ? tree.fruitCount : 0 };
   }
 
   // js/rankVisual69.js
@@ -4206,6 +4271,13 @@
     const bounds = ripe ? g.ripe : g, h = g.height / (bounds.floor - bounds.top), w = h * im.width / im.height;
     c.drawImage(im, x - w / 2, y - h * bounds.floor, w, h);
     return true;
+  }
+
+  // js/farmGeometry103.js
+  var FARM_ART103 = Object.freeze({ cell: 384, width: 30, pivotX: 192, soilY: 296 });
+  function farmDrawBox103(x, y) {
+    const g = FARM_ART103, scale = g.width / g.cell;
+    return { x: x - g.pivotX * scale, y: y - g.soilY * scale, w: g.width, h: g.width };
   }
 
   // assets/painted/run95-geometry.js
@@ -4885,7 +4957,8 @@
     c.save();
     if (plot.herbId === "huyet_nguyet") c.filter = "hue-rotate(125deg)";
     else if (plot.herbId === "nam_tim") c.filter = "hue-rotate(60deg)";
-    c.drawImage(im, f % 4 * 384, Math.floor(f / 4) * 384, 384, 384, x - 15, y - 28.2, 30, 30);
+    const box = farmDrawBox103(x, y);
+    c.drawImage(im, f % 4 * 384, Math.floor(f / 4) * 384, 384, 384, box.x, box.y, box.w, box.h);
     c.restore();
     if (plot.trapType) drawPaintedSkillVFX(c, "basic", x + 9, y - 5, { w: 6, h: 6, alpha: 0.65 });
     return true;
@@ -6504,6 +6577,30 @@
     }
   };
 
+  // js/hudUtilities102.js
+  function compactCurrency102(value) {
+    const n = Math.max(0, Math.floor(Number(value) || 0));
+    if (n < 1e4) return n.toLocaleString("vi-VN");
+    const units = [[1e15, "Q"], [1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]];
+    let index = units.findIndex(([v]) => n >= v);
+    if (index < 0) index = units.length - 1;
+    let [scale, suffix] = units[index], amount = n / scale;
+    if (amount >= 999.5 && index > 0) {
+      [scale, suffix] = units[index - 1];
+      amount = n / scale;
+    }
+    return amount.toLocaleString("vi-VN", { maximumFractionDigits: amount < 10 ? 2 : amount < 100 ? 1 : 0 }) + suffix;
+  }
+  function updateCurrency102(id, value, label) {
+    const e = document.getElementById(id);
+    if (!e) return;
+    const short = compactCurrency102(value), full = Math.max(0, Math.floor(Number(value) || 0)).toLocaleString("vi-VN");
+    if (e.textContent !== short) e.textContent = short;
+    e.title = label + ": " + full;
+    e.parentElement.title = e.title;
+    e.parentElement.setAttribute("aria-label", e.title);
+  }
+
   // js/questJournal102.js
   var ALL_QUESTS102 = [...STARTER_QUESTS, ...PROVINCE_QUESTS96];
   var esc2 = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -6868,7 +6965,7 @@
     for (const [lv, n] of Object.entries(s.inventory.devilFruit || {})) if (n > 0) add("Qu\u1EA3 qu\u1EF7 Lv." + lv, "devil-fruit.png", n, "recovery", `data-fruit="${lv}"`, "H\u1ED3i " + Number(lv) * 10 + "% HP v\xE0 MP.");
     add("\u0110\xE1 c\u01B0\u1EDDng h\xF3a Lv.1", stoneArtwork86(1), s.inventory.stones, "material", "", "D\xF9ng t\u1EA1i L\xF2 r\xE8n; gh\xE9p 3 vi\xEAn \u0111\u1EC3 l\xEAn c\u1EA5p \u0111\xE1.");
     for (const [lv, n] of Object.entries(s.inventory.stoneTiers || {})) if (n > 0) add("\u0110\xE1 c\u01B0\u1EDDng h\xF3a Lv." + lv, stoneArtwork86(lv), n, "material", "", "\u0110\xE1 c\u1EA5p cao t\u0103ng c\u01A1 h\u1ED9i c\u01B0\u1EDDng h\xF3a th\xE0nh c\xF4ng.");
-    for (const [id, n] of Object.entries(s.inventory.herbs || {})) if (n > 0) add(HERBS[id]?.name || id, herbArtwork86(id), n, "material", "", "Linh th\u1EA3o thu ho\u1EA1ch t\u1EEB n\xF4ng tr\u1EA1i.");
+    for (const [id, n] of Object.entries(s.inventory.herbs || {})) if (n > 0) add(HERBS[id]?.name || id, herbArtwork86(id), n, "recovery", `data-crop103="${id}"`, "N\xF4ng s\u1EA3n: h\u1ED3i " + Math.round(CROP_USES103[id].hp * 100) + "% HP / " + Math.round(CROP_USES103[id].mp * 100) + "% MP ho\u1EB7c cho pet \u0103n +" + CROP_USES103[id].petXp + " EXP.");
     for (const [id, n] of Object.entries(s.inventory.seeds || {})) if (n > 0) add("H\u1EA1t " + (HERBS[id]?.name || id), herbArtwork86(id, true), n, "material", "", "D\xF9ng gieo tr\u1ED3ng t\u1EA1i Trang Tr\u1EA1i.");
     const filter = ["all", "gear", "recovery", "material"].includes(ui2.bagFilter68) ? ui2.bagFilter68 : "all";
     root.innerHTML = `<header class="inventory68-head"><div><small>KHO V\u1EACT PH\u1EA8M</small><h3>H\xE0nh trang</h3><p>${s.gearBag.length} trang b\u1ECB \xB7 ${s.gold.toLocaleString()} v\xE0ng</p></div>${ui2.activeModal === "inventory" ? '<button class="btn-sm" id="bag-open-equipment68">Trang b\u1ECB</button>' : ""}<button class="btn-sm primary" id="bag-quick-equip62">M\u1EB7c nhanh</button></header><nav class="inventory68-tabs" aria-label="L\u1ECDc h\xE0nh trang">${[["all", "T\u1EA5t c\u1EA3"], ["gear", "Trang b\u1ECB"], ["recovery", "H\u1ED3i ph\u1EE5c"], ["material", "Nguy\xEAn li\u1EC7u"]].map(([id, label]) => `<button class="btn-chip ${id === filter ? "active" : ""}" data-bag-filter="${id}">${label}</button>`).join("")}</nav><div class="inventory68-layout"><div><div class="inventory68-grid">${items.filter((x) => filter === "all" || filter === x.group).map((x, i) => `<button class="inventory68-item" aria-pressed="false" ${x.attrs} data-bag-inspect="${items.indexOf(x)}" title="${esc4(x.name + " \xB7 " + x.desc)}" ${x.color ? `style="--rarity:${x.color}"` : ""}><img src="assets/painted/${x.image}" alt=""><span>${esc4(x.name)}</span><b>\xD7${x.count || 0}</b></button>`).join("") || '<p class="inventory68-empty">Ch\u01B0a c\xF3 v\u1EADt ph\u1EA9m thu\u1ED9c nh\xF3m n\xE0y.</p>'}</div><h4>Trang b\u1ECB \u0111ang m\u1EB7c</h4><div class="inventory68-worn">${Object.values(s.wornGear || {}).filter(Boolean).map((g) => `<button class="btn-sm" data-unequip-hero="${g.slot}"><img src="assets/painted/equip-${g.slot}.png" alt="">${esc4(gearName(g))}<small>Ch\u1ECDn \u0111\u1EC3 th\xE1o</small></button>`).join("") || "<p>Ch\u01B0a m\u1EB7c trang b\u1ECB nh\u1EB7t \u0111\u01B0\u1EE3c.</p>"}</div></div><aside class="inventory68-detail"><img id="bag-detail-image68" src="assets/painted/feature93-inventory.png" alt=""><h4 id="bag-detail-title68">Th\xF4ng tin v\u1EADt ph\u1EA9m</h4><p id="bag-detail-text68">Tr\u1ECF ho\u1EB7c ch\u1ECDn m\u1ED9t \xF4 \u0111\u1EC3 xem. B\xECnh v\xE0 qu\u1EA3 c\xF3 th\u1EC3 k\xE9o v\xE0o \xF4 d\xF9ng nhanh; trang b\u1ECB c\xF3 th\u1EC3 k\xE9o v\xE0o nh\xE2n v\u1EADt.</p><small>${(s.xpBoostUntil || 0) > Date.now() ? "EXP +25% c\xF2n " + Math.ceil((s.xpBoostUntil - Date.now()) / 6e4) + " ph\xFAt" : "Ch\u01B0a d\xF9ng cu\u1ED9n t\u0103ng EXP"}</small></aside></div>`;
@@ -6908,6 +7005,18 @@
       unequipHeroGear(s, b.dataset.unequipHero);
       refresh();
     });
+    root.querySelectorAll("[data-crop103]").forEach((b) => b.onclick = () => {
+      inspect(b);
+      const id = b.dataset.crop103, aside = root.querySelector(".inventory68-detail");
+      aside.querySelector(".crop103-actions")?.remove();
+      const actions = document.createElement("div");
+      actions.className = "crop103-actions";
+      const eligible = (s.pets || []).filter((p) => (p.level || 1) < 9);
+      actions.innerHTML = `<button class="btn-sm primary" data-crop-hero103>D\xF9ng cho s\u01B0 ph\u1EE5</button><select aria-label="Pet nh\u1EADn n\xF4ng s\u1EA3n">${eligible.map((p) => `<option value="${esc4(p.uid)}">${esc4(p.name)} \xB7 Lv.${p.level || 1}</option>`).join("") || "<option>Ch\u01B0a c\xF3 pet c\u1EA7n EXP</option>"}</select><button class="btn-sm" data-crop-pet103 ${eligible.length ? "" : "disabled"}>Cho pet \u0103n</button>`;
+      aside.append(actions);
+      actions.querySelector("[data-crop-hero103]").onclick = () => refresh(useCrop103(s, id) ? "\u0110\xE3 d\xF9ng n\xF4ng s\u1EA3n h\u1ED3i ph\u1EE5c HP/MP." : "HP/MP t\u01B0\u01A1ng \u1EE9ng \u0111\xE3 \u0111\u1EA7y ho\u1EB7c kh\xF4ng c\xF2n v\u1EADt ph\u1EA9m.");
+      actions.querySelector("[data-crop-pet103]").onclick = () => refresh(useCrop103(s, id, actions.querySelector("select").value) ? "\u0110\xE3 cho pet \u0103n n\xF4ng s\u1EA3n." : "Kh\xF4ng th\u1EC3 cho pet \u0103n.");
+    });
   }
 
   // js/farmPanels.js
@@ -6929,6 +7038,30 @@
       return;
     }
     const gardener = gardenerStatus(s);
+    if (ui2.farmTab === "gardener") {
+      body.innerHTML = `<section class="farm-extension gardener103"><h3>Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn</h3><p>T\u1EF1 x\u1EDBi \u0111\u1EA5t, gieo h\u1EA1t, t\u01B0\u1EDBi n\u01B0\u1EDBc, b\u1EAFt s\xE2u, thu ho\u1EA1ch v\xE0 tr\u1ED3ng l\u1EA1i. V\u1EADt ph\u1EA9m thu ho\u1EA1ch v\xE0o h\xE0nh trang; m\u1ED7i l\u1EA7n gieo d\xF9ng \u0111\xFAng m\u1ED9t h\u1EA1t trong t\xFAi.</p><p>${gardener.unlocked ? "\u0110\xE3 m\u1EDF kh\xF3a." : `M\u1EDF kh\xF3a: t\u1EF1 gieo m\u1ED9t l\u1EA7n (${gardener.planted ? "\u0111\xE3 xong" : "ch\u01B0a xong"}) v\xE0 h\xE1i c\xE2y qu\u1EF7 m\u1ED9t l\u1EA7n (${gardener.tree ? "\u0111\xE3 xong" : "ch\u01B0a xong"}).`}</p><label>H\u1EA1t t\u1EF1 gieo <select id="gardener103-seed"><option value="auto">T\u1EF1 ch\u1ECDn h\u1EA1t c\xF2n trong t\xFAi</option>${Object.values(HERBS).map((h) => `<option value="${h.id}" ${f.gardenerSeed === h.id ? "selected" : ""}>${h.name} \xB7 ${s.inventory.seeds[h.id] || 0} h\u1EA1t</option>`).join("")}</select></label><label class="gardener103-feeding"><input type="checkbox" id="gardener103-feed" ${f.gardenerFeedPets ? "checked" : ""}> T\u1EF1 cho pet \u1EDF tr\u1EA1i \u0103n n\xF4ng s\u1EA3n</label><p>\u01AFu ti\xEAn pet gi\u1EEF v\u01B0\u1EDDn, sau \u0111\xF3 pet \u0111ang ngh\u1EC9. M\u1ED7i pet \u0103n t\u1ED1i \u0111a m\u1ED9t m\xF3n m\u1ED7i 30 gi\xE2y; b\u1ECF qua pet \u0111\xE3 \u0111\u1EA1t Lv.9.</p><p id="gardener103-status">${!gardener.enabled ? "\u0110ang t\u1EAFt." : gardenerSeed103(s) ? "\u0110ang ch\u0103m s\xF3c v\u01B0\u1EDDn." : "H\u1EBFt h\u1EA1t \u0111\xE3 ch\u1ECDn; v\u1EABn ch\u0103m s\xF3c v\xE0 thu ho\u1EA1ch c\xE2y \u0111ang tr\u1ED3ng."}</p><button class="btn-sm primary" id="toggle-gardener" ${gardener.unlocked ? "" : "disabled"}>${gardener.enabled ? "T\u1EAFt t\u1EF1 l\xE0m v\u01B0\u1EDDn" : "B\u1EADt t\u1EF1 l\xE0m v\u01B0\u1EDDn"}</button><button class="btn-sm" id="gardener103-harvest">Thu ho\u1EA1ch to\xE0n b\u1ED9</button><button class="btn-sm" id="gardener103-crops">Tr\u1ED3ng tr\u1ECDt th\u1EE7 c\xF4ng</button><button class="btn-sm" id="gardener103-tree">C\xE2y Qu\u1EF7</button><p>Ch\u1ECDn m\u1ED9t lo\u1EA1i h\u1EA1t s\u1EBD ch\u1EC9 gieo lo\u1EA1i \u0111\xF3; h\u1EBFt h\u1EA1t th\xEC ch\u1EDD. Ch\u1EBF \u0111\u1ED9 t\u1EF1 ch\u1ECDn chuy\u1EC3n sang lo\u1EA1i c\xF2n trong t\xFAi. C\xE2y v\u1EABn c\u1EA7n \u0111\u1EE7 th\u1EDDi gian \u0111\u1EC3 l\u1EDBn.</p></section>`;
+      body.querySelector("#gardener103-harvest").onclick = () => {
+        const r = harvestFarm103(s);
+        finish(ui2, s, world2, r.plots || r.fruits ? "\u0110\xE3 thu ho\u1EA1ch " + r.plots + " \xF4 v\xE0 " + r.fruits + " qu\u1EA3 qu\u1EF7 v\xE0o h\xE0nh trang." : "Ch\u01B0a c\xF3 c\xE2y ch\xEDn \u0111\u1EC3 thu ho\u1EA1ch.");
+      };
+      body.querySelector("#gardener103-feed").onchange = (e) => {
+        f.gardenerFeedPets = e.target.checked;
+        finish(ui2, s, world2);
+      };
+      body.querySelector("#gardener103-seed").onchange = (e) => {
+        f.gardenerSeed = e.target.value;
+        finish(ui2, s, world2);
+      };
+      body.querySelector("#toggle-gardener").onclick = () => {
+        f.gardenerEnabled = !f.gardenerEnabled;
+        finish(ui2, s, world2);
+      };
+      for (const [id, tab] of [["crops", "crops"], ["tree", "tree"]]) body.querySelector("#gardener103-" + id).onclick = () => {
+        ui2.farmTab = tab;
+        ui2.renderModal(s, world2);
+      };
+      return;
+    }
     const bar = document.createElement("section");
     bar.className = "gardener-card";
     bar.innerHTML = `<img src="assets/painted/feature93-farm.png" width="64" alt="Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn"><div><b>Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn</b><p>Nhi\u1EC7m v\u1EE5: tr\u1ED3ng c\xE2y ${gardener.planted ? "1/1" : "0/1"} \xB7 h\xE1i c\xE2y qu\u1EF7 ${gardener.tree ? "1/1" : "0/1"}. ${gardener.unlocked ? "\u0110\xE3 m\u1EDF kh\xF3a. Thu ho\u1EA1ch t\u1EF1 v\xE0o h\xE0nh trang; tr\u1ED3ng l\u1EA1i d\xF9ng h\u1EA1t trong t\xFAi." : "Ho\xE0n th\xE0nh c\u1EA3 hai \u0111\u1EC3 m\u1EDF kh\xF3a."}</p><button class="btn-sm" id="toggle-gardener" ${gardener.unlocked ? "" : "disabled"}>${gardener.enabled ? "T\u1EAFt t\u1EF1 l\xE0m v\u01B0\u1EDDn" : "B\u1EADt t\u1EF1 l\xE0m v\u01B0\u1EDDn"}</button></div>`;
@@ -7017,7 +7150,7 @@
   // js/farmNursery.js
   function farmNav(ui2, body, state2, world2) {
     const tab = ui2.farmTab || "crops";
-    body.insertAdjacentHTML("afterbegin", `<nav class="farm-tabs">${[["crops", "Tr\u1ED3ng tr\u1ECDt"], ["pets", "Ch\u0103m pet"], ["mounts", "Th\xFA c\u01B0\u1EE1i"], ["pasture", "Th\u1EA3 pet (2)"], ["tree", "C\xE2y Qu\u1EF7"], ["chest", "R\u01B0\u01A1ng \u0111\u1ED3"]].map(([id, label]) => `<button class="btn-sm ${id === tab ? "primary" : ""}" data-farm-tab="${id}">${label}</button>`).join("")}</nav>`);
+    body.insertAdjacentHTML("afterbegin", `<nav class="farm-tabs">${[["crops", "Tr\u1ED3ng tr\u1ECDt"], ["gardener", "Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn"], ["pets", "Ch\u0103m pet"], ["mounts", "Th\xFA c\u01B0\u1EE1i"], ["pasture", "Th\u1EA3 pet (2)"], ["tree", "C\xE2y Qu\u1EF7"], ["chest", "R\u01B0\u01A1ng \u0111\u1ED3"]].map(([id, label]) => `<button class="btn-sm ${id === tab ? "primary" : ""}" data-farm-tab="${id}">${label}</button>`).join("")}</nav>`);
     body.querySelectorAll("[data-farm-tab]").forEach((b) => b.onclick = () => {
       ui2.farmTab = b.dataset.farmTab;
       ui2.renderModal(state2, world2);
@@ -7292,6 +7425,10 @@
       ctx.restore();
     }
     updateHud(state2, world2, player2, combat2) {
+      if (this.activeModal === "farm" && this.farmTab === "gardener") {
+        const status = document.getElementById("gardener103-status");
+        if (status) status.textContent = !state2.farm.gardenerEnabled ? "\u0110ang t\u1EAFt." : gardenerSeed103(state2) ? "\u0110ang ch\u0103m s\xF3c v\u01B0\u1EDDn." : "H\u1EBFt h\u1EA1t \u0111\xE3 ch\u1ECDn; v\u1EABn ch\u0103m s\xF3c v\xE0 thu ho\u1EA1ch c\xE2y \u0111ang tr\u1ED3ng.";
+      }
       if (this.activeModal === "farm" && this.farmTab === "tree") {
         const b = document.querySelector("#tree-harvest"), t = state2.farm.devilTree;
         if (b && t) {
@@ -7572,7 +7709,7 @@
           this.cb.travelToProvince("trangtrai", false);
           this.closeModal();
         };
-      } else if (this.activeModal === "farm" && ["chest", "tree", "pasture"].includes(this.farmTab)) {
+      } else if (this.activeModal === "farm" && ["chest", "tree", "pasture", "gardener"].includes(this.farmTab)) {
         titleEl.textContent = "Trang Tr\u1EA1i";
         renderFarmPanel(this, bodyEl, state2, world2);
         farmNav(this, bodyEl, state2, world2);
@@ -8990,8 +9127,8 @@
     const authenticated = await accountReady;
     installIcons();
     installHudAssetMetrics101();
-    installHudUtilities102();
     installGroupedMenu98();
+    installFeatureDock103();
     const menu = document.getElementById("btn-menu-tray");
     menu.addEventListener("click", () => {
       const open = document.querySelector(".hud-right-col").classList.toggle("menu-open");

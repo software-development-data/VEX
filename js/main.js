@@ -1,4 +1,4 @@
-import{installHudUtilities102}from'./hudUtilities102.js';
+import{installFeatureDock103}from'./featureDock103.js';
 import{mitigatedDamage102}from'./progressionBalance102.js';
 import{showNpc102,installNpc102,closeNpc102}from'./npcInteraction102.js';
 let npcInteraction102=null;
@@ -661,8 +661,8 @@ async function initApp() {
   const authenticated=await accountReady;
   installIcons();
   installHudAssetMetrics101();
-  installHudUtilities102();
   installGroupedMenu98();
+  installFeatureDock103();
   const menu=document.getElementById('btn-menu-tray');menu.addEventListener('click',()=>{const open=document.querySelector('.hud-right-col').classList.toggle('menu-open');menu.setAttribute('aria-expanded',String(open));});
   const tray=document.getElementById('btn-skill-tray');
   tray.addEventListener('click',()=>{const open=document.querySelector('.skills-dock').classList.toggle('tray-open');tray.setAttribute('aria-expanded',String(open));});

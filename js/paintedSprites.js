@@ -1,3 +1,4 @@
+import{farmDrawBox103}from'./farmGeometry103.js';
 import run95 from'../assets/painted/run95-geometry.js';
 import{uprightCombatPose87}from'./uprightCombat87.js';
 import {HERO_TRANSITION83_FILES,drawHeroTransition83} from './heroTransition83.js';
@@ -135,7 +136,7 @@ export function drawVillager(c,npc,time){const im=assets['npcs-atlas.png'];if(!i
 
 export function drawWaterfallAsset(c,x,y,h,time){const im=assets['waterfall-atlas.png'];if(!im)return false;const f=Math.floor(time*9)%8;c.save();c.globalAlpha=.85;c.drawImage(im,f%4*256,Math.floor(f/4)*256,256,256,x-9,y,18,h);c.restore();return true;}
 
-export function drawFarmAsset(c,x,y,plot,time){const im=assets['farm-atlas.png'];if(!im)return false;const f=Math.max(0,Math.min(7,plot.step||0));c.save();if(plot.herbId==='huyet_nguyet')c.filter='hue-rotate(125deg)';else if(plot.herbId==='nam_tim')c.filter='hue-rotate(60deg)';c.drawImage(im,f%4*384,Math.floor(f/4)*384,384,384,x-15,y-28.2,30,30);c.restore();if(plot.trapType)drawPaintedSkillVFX(c,'basic',x+9,y-5,{w:6,h:6,alpha:.65});return true;}
+export function drawFarmAsset(c,x,y,plot,time){const im=assets['farm-atlas.png'];if(!im)return false;const f=Math.max(0,Math.min(7,plot.step||0));c.save();if(plot.herbId==='huyet_nguyet')c.filter='hue-rotate(125deg)';else if(plot.herbId==='nam_tim')c.filter='hue-rotate(60deg)';const box=farmDrawBox103(x,y);c.drawImage(im,f%4*384,Math.floor(f/4)*384,384,384,box.x,box.y,box.w,box.h);c.restore();if(plot.trapType)drawPaintedSkillVFX(c,'basic',x+9,y-5,{w:6,h:6,alpha:.65});return true;}
 
 export function drawVexBoss(c,e,time){const action=['cast','attack'].includes(e.animState),superForm=e.vexStage==='super',key=superForm?(action?'super-vex-attack':'super-vex-move'):'vex',g=vexGeometry[key],phase=action?Math.min(3,Math.floor((e.actionTime||0)*(e.animState==='cast'?4:11))):Math.floor(e.animTime*7)%4,frame=superForm?(action?phase:(e.animState==='walk'?4:0)+phase):(action?8:e.animState==='walk'?4:0)+phase,im=assets[key+'-'+String(frame+1).padStart(2,'0')+'.png']||assets[key+'-01.png'];if(!im)return false;c.save();c.translate(e.x,e.y);c.scale(e.flip?-1:1,1);if(e.hitFlash>0)c.filter='brightness(1.6)';const registered=vexFrameGeometry[key+'-'+String(frame+1).padStart(2,'0')]||g;c.drawImage(im,-registered.pivot[0]/registered.worldScale,-registered.pivot[1]/registered.worldScale,im.width/registered.worldScale,im.height/registered.worldScale);c.restore();return true;}
 
