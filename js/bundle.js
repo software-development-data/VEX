@@ -1,50 +1,4 @@
 (() => {
-  // js/featureDock103.js
-  var HUD_FEATURES103 = [["btn-open-inventory", "Nh\xE2n v\u1EADt"], ["btn-community", "H\xF2m th\u01B0"], ["btn-attendance69", "\u0110i\u1EC3m danh"], ["btn-open-quest-journal", "Nhi\u1EC7m v\u1EE5"], ["btn-rank69", "X\u1EBFp h\u1EA1ng"], ["btn-open-farm", "Trang tr\u1EA1i"], ["btn-item-shop", "C\u1EEDa h\xE0ng"], ["btn-open-settings90", "C\xE0i \u0111\u1EB7t"]];
-  function installFeatureDock103() {
-    const parent = document.querySelector(".hud-right-col"), menu = document.querySelector(".quick-menu");
-    if (!parent || !menu) return;
-    const dock = document.createElement("nav");
-    dock.className = "feature103-dock";
-    dock.setAttribute("aria-label", "Ch\u1EE9c n\u0103ng nhanh");
-    parent.append(dock);
-    const entries = HUD_FEATURES103.map(([id, label]) => {
-      const button = document.getElementById(id);
-      if (!button) return null;
-      const home = document.createComment("home:" + id);
-      button.before(home);
-      button.classList.remove("hud-attendance102");
-      const span = button.querySelector(":scope>span");
-      const full = span?.textContent || label;
-      button.title = full;
-      button.setAttribute("aria-label", full);
-      return { button, home, span, label, full };
-    }).filter(Boolean);
-    const layout = () => {
-      const portrait = innerWidth < 601, limit = portrait ? 4 : innerWidth < 760 && innerHeight < 481 ? 2 : innerWidth >= 1100 && innerHeight >= 650 ? 8 : 4;
-      for (const [i, e] of entries.entries()) {
-        const visible = i < limit;
-        if (visible) dock.append(e.button);
-        else e.home.after(e.button);
-        e.button.classList.toggle("feature103-action", visible);
-        e.button.classList.toggle("q-btn", !visible);
-        if (e.span) e.span.textContent = visible ? e.label : e.full;
-      }
-      for (const group of menu.querySelectorAll(".menu98-group")) group.hidden = !group.querySelector("button");
-      const anchor = portrait ? document.querySelector(".vex-world-feed") : document.getElementById("btn-menu-tray"), r = anchor.getBoundingClientRect(), p = parent.getBoundingClientRect();
-      dock.style.top = Math.round(r.bottom - p.top + 10) + "px";
-      dock.dataset.visible = String(limit);
-    };
-    let frame;
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(layout);
-    };
-    window.addEventListener("resize", schedule);
-    new ResizeObserver(schedule).observe(document.getElementById("viewport-stage"));
-    layout();
-  }
-
   // js/progressionBalance102.js
   var STAT_LIMITS102 = Object.freeze({ hp: 999999, mp: 999999, attack: 999, def: 99, crit: 0.09, potential: 99 });
   var RACE_TARGETS102 = Object.freeze({ dragon: { hp: 12e3, mp: 1e4, attack: 420, def: 32, crit: 0.02 }, slime: { hp: 1e4, mp: 14e3, attack: 390, def: 27, crit: 0.01 }, demon: { hp: 11e3, mp: 11e3, attack: 450, def: 35, crit: 0.04 } });
@@ -57,16 +11,6 @@
   }
   function mitigatedDamage102(raw, def = 0) {
     return Math.max(1, Math.floor(Math.max(0, raw) * 100 / (100 + Math.max(0, Math.min(99, Number(def) || 0)))));
-  }
-
-  // js/villageNPCs.js
-  var VILLAGERS = [{ name: "M\u1ED9c An", role: "Th\u01B0\u01A1ng nh\xE2n", menu: "shop" }, { name: "H\u1EA3i Du", role: "D\u1EABn \u0111\u01B0\u1EDDng", menu: "map" }, { name: "R\xEAu Nh\u1ECF", role: "L\xE0m v\u01B0\u1EDDn", menu: "farm" }, { name: "Minh Th\u01B0", role: "B\u1EA3n \u0111\u1ED3", menu: "map" }, { name: "B\xE0 Di\u1EC7p", role: "D\u01B0\u1EE3c s\u01B0", menu: "shop" }, { name: "H\u1ED3ng Luy\u1EC7n", role: "Th\u1EE3 r\xE8n", menu: "forge" }, { name: "T\u1EED V\xE2n", role: "Th\u1EA7y luy\u1EC7n", menu: "disciple" }, { name: "Lam Chi", role: "Ng\u01B0\u1EDDi h\u01B0\u1EDBng d\u1EABn", menu: "stats" }];
-  var HUB_MAPS = Object.freeze(["hanoi", "danang", "hcm", "quangtri"]);
-  var NPC_PLACEMENTS = { hanoi: [0, 1, 2], danang: [5, 7], hcm: [0, 4, 6], quangtri: [3, 5, 6], trangtrai: [2] };
-  function villagersFor(world2) {
-    const id = world2.province?.id, ids = NPC_PLACEMENTS[id] || [], list = ids.map((index, i) => ({ ...VILLAGERS[index], index, x: 445 + i * 180, y: 232 }));
-    if (HUB_MAPS.includes(id)) list.push({ name: { hanoi: "An B\xECnh", danang: "H\u1EA3i An", hcm: "Gia An", quangtri: "Th\xE0nh An" }[id], role: "Tr\u01B0\u1EDFng l\xE0ng \xB7 Nhi\u1EC7m v\u1EE5 & h\u1ED3i sinh", menu: "residence", index: 7, x: 220, y: 232 });
-    return list;
   }
 
   // js/balance.js
@@ -619,6 +563,16 @@
     return REGIONS.find((r) => r.id === regionId) || REGIONS[0];
   }
 
+  // js/villageNPCs.js
+  var VILLAGERS = [{ name: "M\u1ED9c An", role: "Th\u01B0\u01A1ng nh\xE2n", menu: "shop" }, { name: "H\u1EA3i Du", role: "D\u1EABn \u0111\u01B0\u1EDDng", menu: "map" }, { name: "R\xEAu Nh\u1ECF", role: "L\xE0m v\u01B0\u1EDDn", menu: "farm" }, { name: "Minh Th\u01B0", role: "B\u1EA3n \u0111\u1ED3", menu: "map" }, { name: "B\xE0 Di\u1EC7p", role: "D\u01B0\u1EE3c s\u01B0", menu: "shop" }, { name: "H\u1ED3ng Luy\u1EC7n", role: "Th\u1EE3 r\xE8n", menu: "forge" }, { name: "T\u1EED V\xE2n", role: "Th\u1EA7y luy\u1EC7n", menu: "disciple" }, { name: "Lam Chi", role: "Ng\u01B0\u1EDDi h\u01B0\u1EDBng d\u1EABn", menu: "stats" }];
+  var HUB_MAPS = Object.freeze(["hanoi", "danang", "hcm", "quangtri"]);
+  var NPC_PLACEMENTS = { hanoi: [0, 1, 2], danang: [5, 7], hcm: [0, 4, 6], quangtri: [3, 5, 6], trangtrai: [2] };
+  function villagersFor(world2) {
+    const id = world2.province?.id, ids = NPC_PLACEMENTS[id] || [], list = ids.map((index, i) => ({ ...VILLAGERS[index], index, x: 445 + i * 180, y: 232 }));
+    if (HUB_MAPS.includes(id)) list.push({ name: { hanoi: "An B\xECnh", danang: "H\u1EA3i An", hcm: "Gia An", quangtri: "Th\xE0nh An" }[id], role: "Tr\u01B0\u1EDFng l\xE0ng \xB7 Nhi\u1EC7m v\u1EE5 & h\u1ED3i sinh", menu: "residence", index: 7, x: 220, y: 232 });
+    return list;
+  }
+
   // js/provinceQuests96.js
   function recordProvinceKill96(state2, provinceId, boss = false) {
     if (!PROVINCES.some((p) => p.id === provinceId)) return;
@@ -683,6 +637,83 @@
     state2.questClaims.push(q.id);
     state2.gold += q.gold;
     return q;
+  }
+
+  // js/questNavigation89.js
+  function questRoute89(s, province) {
+    const q = currentQuest(s);
+    if (!q) return null;
+    const base = { questId: q.id };
+    if (q.locked) return { ...base, kind: "blocked" };
+    if (s.acceptedQuestId !== q.id) return { ...base, kind: "accept", map: HUB_MAPS.includes(province.id) ? province.id : "hanoi", x: 220 };
+    if (q.ready) return { ...base, kind: "reward" };
+    if (q.provinceId) return { ...base, kind: q.kind === "survey" ? "travel" : q.kind, map: q.provinceId, x: q.kind === "boss" ? 1560 : 520 };
+    if (q.id === "farm-fruit") return { ...base, kind: "inventory", filter: "recovery" };
+    if (q.id === "equipment" && s.gearBag?.length) return { ...base, kind: "inventory", filter: "gear" };
+    if (q.id === "farm-harvest") return { ...base, kind: "harvest", map: "trangtrai", x: 1e3 };
+    if (q.id === "explore") {
+      const target2 = [FARM_MAP, ...PROVINCES].find((p) => p.minLevel <= s.level && !s.visitedProvinces.includes(p.id));
+      return target2 ? { ...base, kind: "travel", map: target2.id, x: 840 } : null;
+    }
+    const candidates = PROVINCES.filter((p) => !HUB_MAPS.includes(p.id) && p.minLevel <= s.level && (q.id !== "boss" || s.level <= p.minLevel + 5));
+    const target = candidates.find((p) => p.id === province.id) || candidates.sort((a, b) => Math.abs(a.minLevel - s.level) - Math.abs(b.minLevel - s.level))[0];
+    return target ? { ...base, kind: q.id === "boss" ? "boss" : "hunt", map: target.id, x: q.id === "boss" ? 1560 : 520 } : { ...base, kind: "blocked" };
+  }
+
+  // js/questAuto105.js
+  function questAutoPlan105(s, province) {
+    let q = currentQuest(s);
+    if (!q || q.locked) return { quest: q, route: null, mode: 0 };
+    if (s.acceptedQuestId !== q.id) q = acceptQuest(s);
+    const route = questRoute89(s, province);
+    if (route?.kind === "blocked") return { quest: q, route, mode: 0 };
+    return { quest: q, route, mode: route?.kind === "boss" ? 2 : 1 };
+  }
+
+  // js/featureDock103.js
+  var HUD_FEATURES103 = [["btn-open-inventory", "Nh\xE2n v\u1EADt"], ["btn-community", "H\xF2m th\u01B0"], ["btn-attendance69", "\u0110i\u1EC3m danh"], ["btn-open-quest-journal", "Nhi\u1EC7m v\u1EE5"], ["btn-rank69", "X\u1EBFp h\u1EA1ng"], ["btn-open-farm", "Trang tr\u1EA1i"], ["btn-item-shop", "C\u1EEDa h\xE0ng"], ["btn-open-settings90", "C\xE0i \u0111\u1EB7t"]];
+  function installFeatureDock103() {
+    const parent = document.querySelector(".hud-right-col"), menu = document.querySelector(".quick-menu");
+    if (!parent || !menu) return;
+    const dock = document.createElement("nav");
+    dock.className = "feature103-dock";
+    dock.setAttribute("aria-label", "Ch\u1EE9c n\u0103ng nhanh");
+    parent.append(dock);
+    const entries = HUD_FEATURES103.map(([id, label]) => {
+      const button = document.getElementById(id);
+      if (!button) return null;
+      const home = document.createComment("home:" + id);
+      button.before(home);
+      button.classList.remove("hud-attendance102");
+      const span = button.querySelector(":scope>span");
+      const full = span?.textContent || label;
+      button.title = full;
+      button.setAttribute("aria-label", full);
+      return { button, home, span, label, full };
+    }).filter(Boolean);
+    const layout = () => {
+      const portrait = innerWidth < 601, limit = portrait ? 4 : innerWidth < 760 && innerHeight < 481 ? 2 : innerWidth >= 1100 && innerHeight >= 650 ? 8 : 4;
+      for (const [i, e] of entries.entries()) {
+        const visible = i < limit;
+        if (visible) dock.append(e.button);
+        else e.home.after(e.button);
+        e.button.classList.toggle("feature103-action", visible);
+        e.button.classList.toggle("q-btn", !visible);
+        if (e.span) e.span.textContent = visible ? e.label : e.full;
+      }
+      for (const group of menu.querySelectorAll(".menu98-group")) group.hidden = !group.querySelector("button");
+      const anchor = portrait ? document.querySelector(".vex-world-feed") : document.getElementById("btn-menu-tray"), r = anchor.getBoundingClientRect(), p = parent.getBoundingClientRect();
+      dock.style.top = Math.round(r.bottom - p.top + 10) + "px";
+      dock.dataset.visible = String(limit);
+    };
+    let frame;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(layout);
+    };
+    window.addEventListener("resize", schedule);
+    new ResizeObserver(schedule).observe(document.getElementById("viewport-stage"));
+    layout();
   }
 
   // js/teleport88.js
@@ -2878,6 +2909,11 @@
     }
   }
 
+  // js/autoPolicy105.js
+  function autoRecoveryEnabled105(s, type) {
+    return s.gameSettings?.["autoRecovery" + type] === true || (s.autoFightMode > 0 || !!s.questAutoId105) && s.gameSettings?.autoRecoveryInAuto !== false;
+  }
+
   // js/cropUse103.js
   var CROP_USES103 = Object.freeze({ huyet_nguyet: { hp: 0.2, mp: 0, petXp: 250 }, nam_tim: { hp: 0, mp: 0.2, petXp: 400 }, hoa_bang: { hp: 0.15, mp: 0.15, petXp: 600 } });
   function useCrop103(s, id, petUid = null, now = Date.now()) {
@@ -3238,13 +3274,13 @@
     if (!(s.hp > 0) || !Number.isFinite(dt) || dt <= 0) return [];
     let c = clocks.get(s);
     if (!c) {
-      c = { time: 0, started: Date.now(), Hp: 0, Mp: 0, notice: -20 };
+      c = { time: 0, started: Date.now(), Hp: 0, Mp: 0, notice: -20, emptyHp: -20, emptyMp: -20 };
       clocks.set(s, c);
     }
     c.time = Math.max(c.time + Math.min(dt, 1), (Date.now() - c.started) / 1e3);
     const out = [];
     for (const type of ["Hp", "Mp"]) {
-      if (s.gameSettings?.["autoRecovery" + type] !== true || c.time < c[type]) continue;
+      if (!autoRecoveryEnabled105(s, type) || c.time < c[type]) continue;
       const max = s.derived?.["max" + type], value = s[type.toLowerCase()], threshold = Math.max(10, Math.min(90, Number(s.disciple?.["autoHeal" + type + "Pct"]) || (type === "Hp" ? 45 : 35))) / 100;
       if (!(max > 0) || !Number.isFinite(value) || value / max >= threshold) continue;
       c[type] = c.time + 0.8;
@@ -3260,7 +3296,14 @@
           continue;
         }
       }
-      if (!key2 || !useRecoveryItem(s, key2, "hero", false)) continue;
+      if (!key2) {
+        if (c.time - c["empty" + type] >= 15) {
+          addLog(s, "Auto " + type.toUpperCase() + ": kh\xF4ng c\xF2n v\u1EADt ph\u1EA9m ph\xF9 h\u1EE3p; b\u1ED5 sung v\xE0o t\xFAi ho\u1EB7c b\u1EADt T\u1EF1 mua trong C\xE0i \u0111\u1EB7t.");
+          c["empty" + type] = c.time;
+        }
+        continue;
+      }
+      if (!useRecoveryItem(s, key2, "hero", false)) continue;
       ensureRecoverySlots85(s);
       s.itemSlots[type === "Hp" ? 0 : 1] = key2;
       addLog(s, (bought ? "T\u1EF1 mua v\xE0 d\xF9ng " : "T\u1EF1 d\xF9ng ") + recoveryLabel104(key2));
@@ -3271,8 +3314,8 @@
   }
 
   // js/gameSettings90.js
-  var recoveryOptions = [["autoRecoveryHp", "T\u1EF1 d\xF9ng v\u1EADt ph\u1EA9m h\u1ED3i HP", "Ho\u1EA1t \u0111\u1ED9ng \u0111\u1ED9c l\u1EADp v\u1EDBi \u0111\u1EC7 t\u1EED, theo ng\u01B0\u1EE1ng HP b\xEAn d\u01B0\u1EDBi."], ["autoRecoveryMp", "T\u1EF1 d\xF9ng v\u1EADt ph\u1EA9m h\u1ED3i MP", "H\u1EBFt lo\u1EA1i \u0111ang g\xE1n s\u1EBD ch\u1ECDn b\xECnh, qu\u1EA3 ho\u1EB7c n\xF4ng s\u1EA3n h\u1ED3i \u0111\xFAng ch\u1EC9 s\u1ED1 c\xF2n trong t\xFAi."], ["autoBuyRecovery", "T\u1EF1 mua b\xECnh khi kh\xF4ng c\xF2n v\u1EADt ph\u1EA9m", "Mua 1 b\xECnh HP/MP gi\xE1 80 v\xE0ng r\u1ED3i d\xF9ng ngay; ch\u1EC9 \xE1p d\u1EE5ng cho m\u1EE5c t\u1EF1 d\xF9ng \u0111\xE3 b\u1EADt."]];
-  var options = [["compactEffects", "G\u1ECDn hi\u1EC7u \u1EE9ng chi\u1EBFn \u0111\u1EA5u", "G\u1ED9p s\u1ED1 s\xE1t th\u01B0\u01A1ng g\u1EA7n nhau \u0111\u1EC3 gi\u1EEF r\xF5 nh\xE2n v\u1EADt v\xE0 m\u1EE5c ti\xEAu."], ["companionLoot", "\u0110\u1EC7 t\u1EED t\u1EF1 nh\u1EB7t v\u1EADt ph\u1EA9m", "\u0110\u1EC7 t\u1EED \u0111ang ho\u1EA1t \u0111\u1ED9ng s\u1EBD h\xFAt v\u1EADt ph\u1EA9m g\u1EA7n \u0111\u01B0\u1EDDng \u0111i."], ["edgeTravel", "T\u1EF1 sang map khi \u0111i s\xE1t m\xE9p", "T\u1EAFt \u0111\u1EC3 \u1EDF l\u1EA1i map hi\u1EC7n t\u1EA1i. \u0110\xE1 d\u1ECBch chuy\u1EC3n v\u1EABn s\u1EED d\u1EE5ng b\xECnh th\u01B0\u1EDDng."], ["damageNumbers", "Hi\u1EC7n s\u1ED1 s\xE1t th\u01B0\u01A1ng", "Ch\u1EC9 thay \u0111\u1ED5i c\xE1ch hi\u1EC3n th\u1ECB, kh\xF4ng thay \u0111\u1ED5i s\xE1t th\u01B0\u01A1ng."], ["supportHp", "\u0110\u1EC7 t\u1EED t\u1EF1 d\xF9ng b\xECnh HP cho s\u01B0 ph\u1EE5", "C\u1EA7n \u0111\u1EC7 t\u1EED \u0111ang ho\u1EA1t \u0111\u1ED9ng v\xE0 c\xF3 b\xECnh trong h\xE0nh trang."], ["supportMp", "\u0110\u1EC7 t\u1EED t\u1EF1 d\xF9ng b\xECnh MP cho s\u01B0 ph\u1EE5", "Kh\xF4ng d\xF9ng b\xECnh khi \u0111\u1EC7 t\u1EED \u0111ang ngh\u1EC9, h\u1EE3p th\u1EC3 ho\u1EB7c ch\u1EDD h\u1ED3i sinh."]];
+  var recoveryOptions = [["autoRecoveryHp", "Lu\xF4n t\u1EF1 h\u1ED3i HP", "B\u1EADt ri\xEAng \u0111\u1EC3 d\xF9ng c\u1EA3 khi Auto \u0111ang t\u1EAFt. Kh\xF4ng c\u1EA7n \u0111\u1EC7 t\u1EED."], ["autoRecoveryMp", "Lu\xF4n t\u1EF1 h\u1ED3i MP", "B\u1EADt ri\xEAng \u0111\u1EC3 d\xF9ng c\u1EA3 khi Auto t\u1EAFt; t\u1EF1 \u0111\u1ED5i sang v\u1EADt ph\u1EA9m ph\xF9 h\u1EE3p c\xF2n trong t\xFAi."], ["autoBuyRecovery", "T\u1EF1 mua b\xECnh khi kh\xF4ng c\xF2n v\u1EADt ph\u1EA9m", "Mua 1 b\xECnh HP/MP gi\xE1 80 v\xE0ng r\u1ED3i d\xF9ng ngay; ch\u1EC9 \xE1p d\u1EE5ng cho m\u1EE5c t\u1EF1 d\xF9ng \u0111\xE3 b\u1EADt."]];
+  var options = [["autoRecoveryInAuto", "T\u1EF1 h\u1ED3i ph\u1EE5c khi b\u1EADt Auto", "M\u1EB7c \u0111\u1ECBnh b\u1EADt: Auto \u0111\xE1nh ho\u1EB7c l\xE0m nhi\u1EC7m v\u1EE5 s\u1EBD d\xF9ng HP/MP theo ng\u01B0\u1EE1ng; kh\xF4ng t\u1EF1 mua n\u1EBFu ch\u01B0a cho ph\xE9p."], ["compactEffects", "G\u1ECDn hi\u1EC7u \u1EE9ng chi\u1EBFn \u0111\u1EA5u", "G\u1ED9p s\u1ED1 s\xE1t th\u01B0\u01A1ng g\u1EA7n nhau \u0111\u1EC3 gi\u1EEF r\xF5 nh\xE2n v\u1EADt v\xE0 m\u1EE5c ti\xEAu."], ["companionLoot", "\u0110\u1EC7 t\u1EED t\u1EF1 nh\u1EB7t v\u1EADt ph\u1EA9m", "\u0110\u1EC7 t\u1EED \u0111ang ho\u1EA1t \u0111\u1ED9ng s\u1EBD h\xFAt v\u1EADt ph\u1EA9m g\u1EA7n \u0111\u01B0\u1EDDng \u0111i."], ["edgeTravel", "T\u1EF1 sang map khi \u0111i s\xE1t m\xE9p", "T\u1EAFt \u0111\u1EC3 \u1EDF l\u1EA1i map hi\u1EC7n t\u1EA1i. \u0110\xE1 d\u1ECBch chuy\u1EC3n v\u1EABn s\u1EED d\u1EE5ng b\xECnh th\u01B0\u1EDDng."], ["damageNumbers", "Hi\u1EC7n s\u1ED1 s\xE1t th\u01B0\u01A1ng", "Ch\u1EC9 thay \u0111\u1ED5i c\xE1ch hi\u1EC3n th\u1ECB, kh\xF4ng thay \u0111\u1ED5i s\xE1t th\u01B0\u01A1ng."], ["supportHp", "\u0110\u1EC7 t\u1EED t\u1EF1 d\xF9ng b\xECnh HP cho s\u01B0 ph\u1EE5", "C\u1EA7n \u0111\u1EC7 t\u1EED \u0111ang ho\u1EA1t \u0111\u1ED9ng v\xE0 c\xF3 b\xECnh trong h\xE0nh trang."], ["supportMp", "\u0110\u1EC7 t\u1EED t\u1EF1 d\xF9ng b\xECnh MP cho s\u01B0 ph\u1EE5", "Kh\xF4ng d\xF9ng b\xECnh khi \u0111\u1EC7 t\u1EED \u0111ang ngh\u1EC9, h\u1EE3p th\u1EC3 ho\u1EB7c ch\u1EDD h\u1ED3i sinh."]];
   function gameOption90(s, key2) {
     if (recoveryOptions.some(([id]) => id === key2)) return s.gameSettings?.[key2] === true;
     if (key2 === "companionLoot" && s.gameSettings?.[key2] === void 0) return s.disciple?.autoLoot !== false;
@@ -3298,27 +3341,6 @@
       body.querySelector("#settings90-saved").textContent = "\u0110\xE3 l\u01B0u ng\u01B0\u1EE1ng d\xF9ng b\xECnh.";
     });
     body.querySelector("#settings90-keys").onclick = () => ui2.openModal("skills", s, world2);
-  }
-
-  // js/questNavigation89.js
-  function questRoute89(s, province) {
-    const q = currentQuest(s);
-    if (!q) return null;
-    const base = { questId: q.id };
-    if (q.locked) return { ...base, kind: "blocked" };
-    if (s.acceptedQuestId !== q.id) return { ...base, kind: "accept", map: HUB_MAPS.includes(province.id) ? province.id : "hanoi", x: 220 };
-    if (q.ready) return { ...base, kind: "reward" };
-    if (q.provinceId) return { ...base, kind: q.kind === "survey" ? "travel" : q.kind, map: q.provinceId, x: q.kind === "boss" ? 1560 : 520 };
-    if (q.id === "farm-fruit") return { ...base, kind: "inventory", filter: "recovery" };
-    if (q.id === "equipment" && s.gearBag?.length) return { ...base, kind: "inventory", filter: "gear" };
-    if (q.id === "farm-harvest") return { ...base, kind: "harvest", map: "trangtrai", x: 1e3 };
-    if (q.id === "explore") {
-      const target2 = [FARM_MAP, ...PROVINCES].find((p) => p.minLevel <= s.level && !s.visitedProvinces.includes(p.id));
-      return target2 ? { ...base, kind: "travel", map: target2.id, x: 840 } : null;
-    }
-    const candidates = PROVINCES.filter((p) => !HUB_MAPS.includes(p.id) && p.minLevel <= s.level && (q.id !== "boss" || s.level <= p.minLevel + 5));
-    const target = candidates.find((p) => p.id === province.id) || candidates.sort((a, b) => Math.abs(a.minLevel - s.level) - Math.abs(b.minLevel - s.level))[0];
-    return target ? { ...base, kind: q.id === "boss" ? "boss" : "hunt", map: target.id, x: q.id === "boss" ? 1560 : 520 } : { ...base, kind: "blocked" };
   }
 
   // assets/painted/devil-tree-levels.js
@@ -6629,6 +6651,28 @@
     }
   };
 
+  // js/hudMeters105.js
+  function meterRatio105(value, max) {
+    return Number.isFinite(value) && Number.isFinite(max) && max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
+  }
+  function updateMeter105(id, value, max) {
+    const e = document.getElementById(id);
+    if (!e) return;
+    const safeMax = Number.isFinite(max) && max > 0 ? max : 0, safeValue = Number.isFinite(value) ? Math.max(0, Math.min(safeMax, value)) : 0, ratio = meterRatio105(safeValue, safeMax), pct = ratio * 100;
+    e.style.width = "100%";
+    e.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    e.dataset.ratio105 = String(ratio);
+    e.parentElement.setAttribute("role", "progressbar");
+    e.parentElement.setAttribute("aria-valuemin", "0");
+    e.parentElement.setAttribute("aria-valuemax", String(safeMax));
+    e.parentElement.setAttribute("aria-valuenow", String(safeValue));
+  }
+  function vitalText105(value, max, hp = false) {
+    if (!Number.isFinite(max) || max <= 0) return "0 / 0";
+    const ceiling = Number.isFinite(max) && max > 0 ? Math.ceil(max) : 0, ratio = meterRatio105(value, max), current = ratio === 1 ? ceiling : Number.isFinite(value) ? Math.max(hp && value > 0 ? 1 : 0, Math.floor(Math.min(max || 0, value))) : 0;
+    return `${current.toLocaleString("vi-VN")} / ${ceiling.toLocaleString("vi-VN")}`;
+  }
+
   // js/hudUtilities102.js
   function compactCurrency102(value) {
     const n = Math.max(0, Math.floor(Number(value) || 0));
@@ -7556,13 +7600,14 @@
       const needExp = expForNextLevel(state2.level);
       setHudText("hud-name", state2.playerName);
       setHudText("hud-level", `Lv.${state2.level}`);
-      setHudText("hud-hp-text", `${Math.floor(state2.hp).toLocaleString()} / ${Math.ceil(d.maxHp).toLocaleString()}`);
-      setHudText("hud-mp-text", `${Math.floor(state2.mp).toLocaleString()} / ${Math.ceil(d.maxMp).toLocaleString()}`);
+      setHudText("hud-hp-text", vitalText105(state2.hp, d.maxHp, true));
+      setHudText("hud-mp-text", vitalText105(state2.mp, d.maxMp));
       document.getElementById("hud-exp-text").title = "Pet/trang b\u1ECB c\u1ED9ng th\xEAm EXP; cu\u1ED9n EXP +25% trong 15 ph\xFAt. C\u1EA5p c\xE0ng cao c\u1EA7n c\xE0ng nhi\u1EC1u EXP.";
-      setHudText("hud-exp-text", `EXP ${Math.floor(state2.exp / needExp * 100)}%`);
-      document.getElementById("hud-hp-fill").style.width = `${Math.min(100, state2.hp / d.maxHp * 100)}%`;
-      document.getElementById("hud-mp-fill").style.width = `${Math.min(100, state2.mp / d.maxMp * 100)}%`;
-      document.getElementById("hud-exp-fill").style.width = `${Math.min(100, state2.exp / needExp * 100)}%`;
+      const expRatio105 = state2.level >= 120 ? 1 : meterRatio105(state2.exp, needExp);
+      setHudText("hud-exp-text", state2.level >= 120 ? "EXP \xB7 C\u1EA5p t\u1ED1i \u0111a" : `EXP ${Math.floor(state2.exp).toLocaleString("vi-VN")} / ${needExp.toLocaleString("vi-VN")} \xB7 ${(expRatio105 * 100).toLocaleString("vi-VN", { maximumFractionDigits: 2 })}%`);
+      updateMeter105("hud-hp-fill", state2.hp, d.maxHp);
+      updateMeter105("hud-mp-fill", state2.mp, d.maxMp);
+      updateMeter105("hud-exp-fill", state2.level >= 120 ? needExp : state2.exp, needExp);
       updateCurrency102("hud-gold", state2.gold, "V\xE0ng");
       updateCurrency102("hud-diamonds", state2.diamonds, "Kim c\u01B0\u01A1ng");
       const prov = world2.province;
@@ -8171,7 +8216,7 @@
       } else if (this.activeModal === "equipment") {
         titleEl.textContent = "Nh\xE2n v\u1EADt & H\xE0nh trang";
         const d = state2.derived;
-        bodyEl.innerHTML = `<div class="equipment-layout"><div class="equipment-surface"><canvas id="equipment-hero" width="240" height="300"></canvas>${EQUIP_SLOTS.map((slot, i) => `<div class="equipment-slot item-${i} ${state2.wornGear?.[slot.id] ? "occupied" : "empty"}"><img src="assets/painted/equip-${slot.id}.png" alt=""><b style="color:${GEAR_COLORS[state2.wornGear?.[slot.id]?.rarity || 0]}!important" title="${state2.wornGear?.[slot.id] ? gearName(state2.wornGear[slot.id]) : slot.name}">${state2.wornGear?.[slot.id] ? gearName(state2.wornGear[slot.id]) : slot.name}</b><small>${state2.wornGear?.[slot.id] ? "C\u01B0\u1EDDng h\xF3a +" + state2.wornGear[slot.id].enhance : state2.equip?.[slot.id] > 0 ? "Trang b\u1ECB c\u01A1 b\u1EA3n +" + state2.equip[slot.id] : "Tr\u1ED1ng"}</small></div>`).join("")}</div><div class="equipment-details"><h3>${state2.playerName} \xB7 Lv.${state2.level}</h3><p>HP ${Math.ceil(d.maxHp).toLocaleString()} \xB7 MP ${Math.ceil(d.maxMp).toLocaleString()}</p><p>C\xF4ng ${Math.round(d.physAtk)} \xB7 Ph\xE9p ${Math.round(d.spellAtk)} \xB7 Th\u1EE7 ${Math.round(d.def)}</p><p>Ch\xED m\u1EA1ng ${(d.critRate * 100).toFixed(2)}%</p><p>Ch\u1EC9 s\u1ED1 n\u1EC1n t\u1EF1 t\u0103ng theo c\u1EA5p v\xE0 t\u1ED9c; m\u1ED7i c\u1EA5p +3 ti\u1EC1m n\u0103ng. \u0110i\u1EC3m ti\u1EC1m n\u0103ng c\u1ED9ng tay c\xF2n ${state2.statPoints}.</p><button class="btn-sm primary" id="equipment-forge">C\u01B0\u1EDDng h\xF3a trang b\u1ECB</button><button class="btn-sm" id="equipment-stats">Ti\u1EC1m n\u0103ng nh\xE2n v\u1EADt</button></div></div>`;
+        bodyEl.innerHTML = `<div class="equipment-layout"><div class="equipment-surface"><canvas id="equipment-hero" width="240" height="300"></canvas>${EQUIP_SLOTS.map((slot, i) => `<div class="equipment-slot item-${i} ${state2.wornGear?.[slot.id] ? "occupied" : "empty"}"><img src="assets/painted/equip-${slot.id}.png" alt=""><b style="color:${GEAR_COLORS[state2.wornGear?.[slot.id]?.rarity || 0]}!important" title="${state2.wornGear?.[slot.id] ? gearName(state2.wornGear[slot.id]) : slot.name}">${state2.wornGear?.[slot.id] ? gearName(state2.wornGear[slot.id]) : slot.name}</b><small>${state2.wornGear?.[slot.id] ? "C\u01B0\u1EDDng h\xF3a +" + state2.wornGear[slot.id].enhance : state2.equip?.[slot.id] > 0 ? "Trang b\u1ECB c\u01A1 b\u1EA3n +" + state2.equip[slot.id] : "Tr\u1ED1ng"}</small></div>`).join("")}</div><div class="equipment-details"><h3>${state2.playerName} \xB7 Lv.${state2.level}</h3><p>HP ${Math.ceil(d.maxHp).toLocaleString("vi-VN")} \xB7 MP ${Math.ceil(d.maxMp).toLocaleString("vi-VN")}</p><p>C\xF4ng ${Math.round(d.physAtk)} \xB7 Ph\xE9p ${Math.round(d.spellAtk)} \xB7 Th\u1EE7 ${Math.round(d.def)}</p><p>Ch\xED m\u1EA1ng ${(d.critRate * 100).toFixed(2)}%</p><p>Ch\u1EC9 s\u1ED1 n\u1EC1n t\u1EF1 t\u0103ng theo c\u1EA5p v\xE0 t\u1ED9c; m\u1ED7i c\u1EA5p +3 ti\u1EC1m n\u0103ng. \u0110i\u1EC3m ti\u1EC1m n\u0103ng c\u1ED9ng tay c\xF2n ${state2.statPoints}.</p><button class="btn-sm primary" id="equipment-forge">C\u01B0\u1EDDng h\xF3a trang b\u1ECB</button><button class="btn-sm" id="equipment-stats">Ti\u1EC1m n\u0103ng nh\xE2n v\u1EADt</button></div></div>`;
         const cv = bodyEl.querySelector("#equipment-hero"), c = cv.getContext("2d");
         c.translate(120, 280);
         c.scale(3.3, 3.3);
@@ -8352,6 +8397,8 @@
     if (!await requireAccount()) return;
     state = suspendRiding(ensureZegion(ensureTransformations(loadedState)));
     state.autoFightMode = 0;
+    state.questAutoId105 = null;
+    state.questAutoKind105 = null;
     autoFight = false;
     cancelNavigation90();
     grantExp(state, 0);
@@ -8512,19 +8559,55 @@
     const m = MOUNTS.find((x) => x.id === state.activeMount);
     addLog(state, ` \u0110\u1ED5i tr\u1EA1ng th\xE1i: ${m?.name || "\u0110i B\u1ED9"}`);
   }
-  function toggleAutoFight() {
-    state.autoFightMode = ((state.autoFightMode || 0) + 1) % 3;
-    autoFight = state.autoFightMode > 0;
+  function setAutoMode105(mode, questId = null, kind = null) {
+    state.autoFightMode = mode;
+    autoFight = mode > 0;
+    state.questAutoId105 = questId;
+    state.questAutoKind105 = kind;
     if (!autoFight) {
       state.autoReturn = null;
       state.autoHuntPreference = null;
     }
-    const btn = document.getElementById("btn-auto-fight");
-    if (btn) {
-      btn.classList.toggle("active", autoFight);
-      btn.textContent = [" AUTO: T\u1EAET", " AUTO: QU\xC1I", " AUTO: BOSS"][state.autoFightMode];
+    const button = document.getElementById("btn-auto-fight");
+    if (button) {
+      button.classList.toggle("active", autoFight);
+      button.textContent = questId ? " AUTO: NHI\u1EC6M V\u1EE4" : [" AUTO: T\u1EAET", " AUTO: QU\xC1I", " AUTO: BOSS"][mode];
+      button.dataset.autoMode105 = String(mode);
+      button.dataset.questAuto105 = questId || "";
     }
-    addLog(state, autoFight ? " \u0110\xE3 B\u1EACT ch\u1EBF \u0111\u1ED9 T\u1EF1 \u0110\u1ED9ng Bay & S\u0103n Qu\xE1i!" : " \u0110\xE3 T\u1EAET ch\u1EBF \u0111\u1ED9 Auto \u0110\xE1nh.");
+  }
+  function toggleAutoFight() {
+    if (state.questAutoId105) {
+      cancelNavigation90();
+      setAutoMode105(0);
+    } else setAutoMode105(((state.autoFightMode || 0) + 1) % 3);
+    addLog(state, autoFight ? "\u0110\xE3 b\u1EADt Auto; t\u1EF1 h\u1ED3i ph\u1EE5c theo ng\u01B0\u1EE1ng trong C\xE0i \u0111\u1EB7t." : "\u0110\xE3 t\u1EAFt Auto.");
+  }
+  function startQuestAuto105() {
+    closeNpc102(ui);
+    cancelNavigation90();
+    player.isFlying = false;
+    state.autoReturn = null;
+    state.autoHuntPreference = null;
+    const plan = questAutoPlan105(state, world.province), q = plan.quest, route = plan.route;
+    if (!q) {
+      setAutoMode105(0);
+      addLog(state, "\u0110\xE3 ho\xE0n th\xE0nh c\xE1c nhi\u1EC7m v\u1EE5.");
+      return;
+    }
+    if (!plan.mode) {
+      setAutoMode105(0);
+      addLog(state, q.locked ? "C\u1EA7n Lv." + (q.minLevel || 1) + " \u0111\u1EC3 nh\u1EADn nhi\u1EC7m v\u1EE5." : "Ch\u01B0a c\xF3 map ph\xF9 h\u1EE3p \u0111\u1EC3 l\xE0m nhi\u1EC7m v\u1EE5.");
+      return;
+    }
+    setAutoMode105(plan.mode, q.id, route?.kind);
+    if (route?.kind === "inventory") {
+      ui.bagFilter68 = route.filter;
+      ui.openModal("equipment", state, world);
+      addLog(state, "Auto \u0111\xE3 m\u1EDF h\xE0nh trang; ch\u1ECDn v\u1EADt ph\u1EA9m ho\u1EB7c trang b\u1ECB \u0111\u1EC3 ho\xE0n th\xE0nh nhi\u1EC7m v\u1EE5.");
+    } else if (route && route.kind !== "reward") state.questNavigation = route;
+    addLog(state, "Auto nhi\u1EC7m v\u1EE5: " + q.name);
+    saveState(state);
   }
   function setupControls() {
     window.addEventListener("loot-updated91", () => {
@@ -8597,10 +8680,11 @@
         if (k === "escape") ui.closeModal();
         return;
       }
-      if (state.questNavigation && ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
+      if ((state.questNavigation || state.questAutoId105) && ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
         state.questNavigation = null;
         keys.a = false;
         keys.d = false;
+        if (state.questAutoId105) setAutoMode105(0);
       }
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
         e.preventDefault();
@@ -8754,39 +8838,7 @@
         journeyControl.click();
       }
     };
-    document.getElementById("hud-journey").onclick = () => {
-      closeNpc102(ui);
-      if (autoFight) {
-        state.autoFightMode = 2;
-        toggleAutoFight();
-      }
-      keys.w = false;
-      player.isFlying = false;
-      const q = currentQuest(state);
-      if (q && state.acceptedQuestId !== q.id) {
-        const accepted = acceptQuest(state);
-        if (accepted) {
-          addLog(state, "\u0110\xE3 nh\u1EADn nhi\u1EC7m v\u1EE5: " + accepted.name);
-          saveState(state);
-        } else addLog(state, "C\u1EA7n Lv." + (q.minLevel || 1) + " \u0111\u1EC3 nh\u1EADn nhi\u1EC7m v\u1EE5.");
-        return;
-      }
-      const route = questRoute89(state, world.province);
-      if (!route) {
-        addLog(state, "\u0110\xE3 ho\xE0n th\xE0nh nhi\u1EC7m v\u1EE5 kh\u1EDFi \u0111\u1EA7u.");
-        return;
-      }
-      if (route.kind === "inventory") {
-        ui.bagFilter68 = route.filter;
-        ui.openModal("equipment", state, world);
-        return;
-      }
-      if (route.kind === "blocked") {
-        addLog(state, "Ch\u01B0a c\xF3 map ph\xF9 h\u1EE3p c\u1EA5p hi\u1EC7n t\u1EA1i. H\xE3y luy\u1EC7n c\u1EA5p tr\u01B0\u1EDBc.");
-        return;
-      }
-      if (route.kind !== "reward") state.questNavigation = route;
-    };
+    document.getElementById("hud-journey").onclick = startQuestAuto105;
     const questPanel = journeyControl.closest(".journey-panel");
     questPanel.onclick = journeyControl.onclick;
     journeyControl.onclick = null;
@@ -8794,7 +8846,7 @@
     journeyControl.removeAttribute("role");
     journeyControl.removeAttribute("tabindex");
     questPanel.setAttribute("role", "button");
-    questPanel.setAttribute("aria-label", "Nh\u1EADn nhi\u1EC7m v\u1EE5 ho\u1EB7c \u0111i t\u1EDBi m\u1EE5c ti\xEAu");
+    questPanel.setAttribute("aria-label", "Nh\u1EADn nhi\u1EC7m v\u1EE5 v\xE0 t\u1EF1 \u0111\u1ED9ng th\u1EF1c hi\u1EC7n");
     questPanel.tabIndex = 0;
     questPanel.onkeydown = (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -8854,8 +8906,8 @@
     const downHeld = keys["s"] || keys["arrowdown"] || joy.active && joy.dy > 0.45;
     if (keys["a"] || keys["arrowleft"]) mx -= 1;
     if (keys["d"] || keys["arrowright"]) mx += 1;
-    if (autoFight && Math.abs(mx) < 0.1 && !upHeld && !downHeld && world.enemies.length > 0) {
-      const eligibleEnemies = world.enemies.filter((e) => e.hp > 0 && (!e.isBoss || state.autoFightMode === 2 && bossEligible(state.level, world.province, e)));
+    if (autoFight && (!state.questAutoId105 || ["hunt", "boss"].includes(state.questAutoKind105)) && Math.abs(mx) < 0.1 && !upHeld && !downHeld && world.enemies.length > 0) {
+      const eligibleEnemies = world.enemies.filter((e) => e.hp > 0 && (state.questAutoKind105 !== "boss" || e.isBoss) && (!e.isBoss || state.autoFightMode === 2 && bossEligible(state.level, world.province, e)));
       const matching = state.autoHuntPreference?.map === world.province.id ? eligibleEnemies.filter((e) => e.fx === state.autoHuntPreference.fx) : [], huntPool = matching.length ? matching : eligibleEnemies;
       let target = huntPool[0], bestD = Infinity;
       for (const e of huntPool) {
@@ -9093,11 +9145,13 @@
         state.questNavigation = null;
         keys.a = false;
         keys.d = false;
+        if (state.questAutoId105) setAutoMode105(0);
       } else if (world.province.id !== route.map) {
         if (travelToProvince(route.map, true) === false) {
           state.questNavigation = null;
           keys.a = false;
           keys.d = false;
+          if (state.questAutoId105) setAutoMode105(0);
         }
       } else {
         const delta = route.x - player.x;
@@ -9106,13 +9160,16 @@
         if (Math.abs(delta) <= 12) {
           keys.a = false;
           keys.d = false;
-          state.questNavigation = null;
-          if (route.kind === "accept") {
-            const accepted = acceptQuest(state);
-            if (accepted) addLog(state, "\u0110\xE3 nh\u1EADn nhi\u1EC7m v\u1EE5: " + accepted.name);
-          } else if (route.kind === "harvest") treeInteraction83?.activate();
-          else if (route.kind === "boss" || route.kind === "hunt") addLog(state, currentQuest(state)?.hint || "\u0110\xE3 t\u1EDBi khu v\u1EF1c nhi\u1EC7m v\u1EE5.");
-          saveState(state);
+          const waiting = route.kind === "harvest" && Date.now() < (state.farm.devilTree?.readyAt || 0);
+          if (!waiting) {
+            state.questNavigation = null;
+            if (route.kind === "accept") {
+              const accepted = acceptQuest(state);
+              if (accepted) addLog(state, "\u0110\xE3 nh\u1EADn nhi\u1EC7m v\u1EE5: " + accepted.name);
+            } else if (route.kind === "harvest") treeInteraction83?.activate();
+            else if (route.kind === "boss" || route.kind === "hunt") addLog(state, currentQuest(state)?.hint || "\u0110\xE3 t\u1EDBi khu v\u1EF1c nhi\u1EC7m v\u1EE5.");
+            saveState(state);
+          }
         }
       }
     }
@@ -9155,6 +9212,10 @@
     if (quest?.ready && state.acceptedQuestId === quest.id) {
       const reward = claimQuest(state);
       if (reward) {
+        if (state.questAutoId105 === reward.id) {
+          cancelNavigation90();
+          setAutoMode105(0);
+        }
         grantExp(state, reward.xp);
         addLog(state, "T\u1EF1 nh\u1EADn th\u01B0\u1EDFng: " + reward.name);
         saveState(state);

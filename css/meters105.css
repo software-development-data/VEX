@@ -1,0 +1,17 @@
+/* Full-width painted textures are clipped by progress, never resized by progress. */
+#hud-overlay .meter105-fill{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;transition:none;background:none;border:0;}
+#hud-overlay .meter105-fill>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;display:block;border:0;border-radius:0;}
+#hud-overlay .bar-track102,#hud-overlay .xp102-track{isolation:isolate;}
+#hud-overlay .player-box .bar-wrap>span{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:0 10px;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none;}
+#hud-overlay .xp-footer #hud-exp-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 20px;box-sizing:border-box;font-variant-numeric:tabular-nums;}
+/* Keep the measured interior above the old rim's opaque highlights at compact scales. */
+#hud-overlay .player-box .bar-track102,#hud-overlay .xp-footer .xp102-track{z-index:3;}
+#hud-overlay .xp-footer #hud-exp-text{z-index:4;}
+/* Compensate typography for the inherited whole-frame portrait scale. */
+@media(max-width:480px) and (orientation:portrait){
+ #hud-overlay .player-box .bar-wrap>span{font-size:12px!important;}
+ #hud-overlay .player-top-line{font-size:18px!important;}
+ #hud-overlay .evolution-hud{font-size:11px!important;}
+ #hud-overlay .player-box .lv-pill{font-size:14px!important;}
+}
+@media(max-width:360px) and (orientation:portrait){#hud-overlay .player-box .bar-wrap>span{font-size:16px!important;}#hud-overlay .player-top-line{font-size:20px!important;}#hud-overlay .player-box .lv-pill{font-size:16px!important;}}

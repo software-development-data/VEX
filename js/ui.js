@@ -1,3 +1,4 @@
+import{updateMeter105,meterRatio105,vitalText105}from'./hudMeters105.js';
 import{gardenerSeed103}from'./gardener.js';
 import{updateCurrency102}from'./hudUtilities102.js';
 import{renderQuestJournal102}from'./questJournal102.js';
@@ -178,14 +179,12 @@ export class UIManager {
 
     setHudText("hud-name",state.playerName);
     setHudText("hud-level",`Lv.${state.level}`);
-    setHudText("hud-hp-text",`${Math.floor(state.hp).toLocaleString()} / ${Math.ceil(d.maxHp).toLocaleString()}`);
-    setHudText("hud-mp-text",`${Math.floor(state.mp).toLocaleString()} / ${Math.ceil(d.maxMp).toLocaleString()}`);
+    setHudText("hud-hp-text",vitalText105(state.hp,d.maxHp,true));
+    setHudText("hud-mp-text",vitalText105(state.mp,d.maxMp));
     document.getElementById('hud-exp-text').title='Pet/trang bị cộng thêm EXP; cuộn EXP +25% trong 15 phút. Cấp càng cao cần càng nhiều EXP.';
-    setHudText("hud-exp-text",`EXP ${Math.floor((state.exp / needExp) * 100)}%`);
-
-    document.getElementById("hud-hp-fill").style.width = `${Math.min(100, (state.hp / d.maxHp) * 100)}%`;
-    document.getElementById("hud-mp-fill").style.width = `${Math.min(100, (state.mp / d.maxMp) * 100)}%`;
-    document.getElementById("hud-exp-fill").style.width = `${Math.min(100, (state.exp / needExp) * 100)}%`;
+    const expRatio105=state.level>=120?1:meterRatio105(state.exp,needExp);
+    setHudText("hud-exp-text",state.level>=120?'EXP · Cấp tối đa':`EXP ${Math.floor(state.exp).toLocaleString('vi-VN')} / ${needExp.toLocaleString('vi-VN')} · ${(expRatio105*100).toLocaleString('vi-VN',{maximumFractionDigits:2})}%`);
+    updateMeter105('hud-hp-fill',state.hp,d.maxHp);updateMeter105('hud-mp-fill',state.mp,d.maxMp);updateMeter105('hud-exp-fill',state.level>=120?needExp:state.exp,needExp);
 
     updateCurrency102("hud-gold",state.gold,"Vàng");
     updateCurrency102("hud-diamonds",state.diamonds,"Kim cương");
@@ -717,7 +716,7 @@ export class UIManager {
     else if(this.activeModal==='inventory'){titleEl.textContent='Hành trang';bodyEl.innerHTML='';appendHeroBag(this,bodyEl,state,world);}
     else if(this.activeModal==='equipment'){
       titleEl.textContent='Nhân vật & Hành trang';const d=state.derived;
-      bodyEl.innerHTML=`<div class="equipment-layout"><div class="equipment-surface"><canvas id="equipment-hero" width="240" height="300"></canvas>${EQUIP_SLOTS.map((slot,i)=>`<div class="equipment-slot item-${i} ${state.wornGear?.[slot.id]?'occupied':'empty'}"><img src="assets/painted/equip-${slot.id}.png" alt=""><b style="color:${GEAR_COLORS[state.wornGear?.[slot.id]?.rarity||0]}!important" title="${state.wornGear?.[slot.id]?gearName(state.wornGear[slot.id]):slot.name}">${state.wornGear?.[slot.id]?gearName(state.wornGear[slot.id]):slot.name}</b><small>${state.wornGear?.[slot.id]?'Cường hóa +'+state.wornGear[slot.id].enhance:state.equip?.[slot.id]>0?'Trang bị cơ bản +'+state.equip[slot.id]:'Trống'}</small></div>`).join('')}</div><div class="equipment-details"><h3>${state.playerName} · Lv.${state.level}</h3><p>HP ${Math.ceil(d.maxHp).toLocaleString()} · MP ${Math.ceil(d.maxMp).toLocaleString()}</p><p>Công ${Math.round(d.physAtk)} · Phép ${Math.round(d.spellAtk)} · Thủ ${Math.round(d.def)}</p><p>Chí mạng ${(d.critRate*100).toFixed(2)}%</p><p>Chỉ số nền tự tăng theo cấp và tộc; mỗi cấp +3 tiềm năng. Điểm tiềm năng cộng tay còn ${state.statPoints}.</p><button class="btn-sm primary" id="equipment-forge">Cường hóa trang bị</button><button class="btn-sm" id="equipment-stats">Tiềm năng nhân vật</button></div></div>`;
+      bodyEl.innerHTML=`<div class="equipment-layout"><div class="equipment-surface"><canvas id="equipment-hero" width="240" height="300"></canvas>${EQUIP_SLOTS.map((slot,i)=>`<div class="equipment-slot item-${i} ${state.wornGear?.[slot.id]?'occupied':'empty'}"><img src="assets/painted/equip-${slot.id}.png" alt=""><b style="color:${GEAR_COLORS[state.wornGear?.[slot.id]?.rarity||0]}!important" title="${state.wornGear?.[slot.id]?gearName(state.wornGear[slot.id]):slot.name}">${state.wornGear?.[slot.id]?gearName(state.wornGear[slot.id]):slot.name}</b><small>${state.wornGear?.[slot.id]?'Cường hóa +'+state.wornGear[slot.id].enhance:state.equip?.[slot.id]>0?'Trang bị cơ bản +'+state.equip[slot.id]:'Trống'}</small></div>`).join('')}</div><div class="equipment-details"><h3>${state.playerName} · Lv.${state.level}</h3><p>HP ${Math.ceil(d.maxHp).toLocaleString('vi-VN')} · MP ${Math.ceil(d.maxMp).toLocaleString('vi-VN')}</p><p>Công ${Math.round(d.physAtk)} · Phép ${Math.round(d.spellAtk)} · Thủ ${Math.round(d.def)}</p><p>Chí mạng ${(d.critRate*100).toFixed(2)}%</p><p>Chỉ số nền tự tăng theo cấp và tộc; mỗi cấp +3 tiềm năng. Điểm tiềm năng cộng tay còn ${state.statPoints}.</p><button class="btn-sm primary" id="equipment-forge">Cường hóa trang bị</button><button class="btn-sm" id="equipment-stats">Tiềm năng nhân vật</button></div></div>`;
       const cv=bodyEl.querySelector('#equipment-hero'),c=cv.getContext('2d');c.translate(120,280);c.scale(3.3,3.3);drawPixelFighter(c,0,0,{race:heroRace(state).id,level:state.level,academy:state.academy,animState:'idle',animTime:0});
       appendHeroBag(this,bodyEl,state,world);
       bodyEl.querySelector('#equipment-forge').onclick=()=>this.openModal('forge',state,world);bodyEl.querySelector('#equipment-stats').onclick=()=>this.openModal('stats',state,world);

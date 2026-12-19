@@ -1,0 +1,2 @@
+import{acceptQuest,currentQuest}from'./quests.js';import{questRoute89}from'./questNavigation89.js';
+export function questAutoPlan105(s,province){let q=currentQuest(s);if(!q||q.locked)return{quest:q,route:null,mode:0};if(s.acceptedQuestId!==q.id)q=acceptQuest(s);const route=questRoute89(s,province);if(route?.kind==='blocked')return{quest:q,route,mode:0};return{quest:q,route,mode:route?.kind==='boss'?2:1};}
