@@ -1,0 +1,6 @@
+import{CROP_USES103}from'./cropUse103.js';import{HERBS}from'./data/items.js';import{herbArtwork86}from'./materialArtwork86.js';
+export function recoverySpec104(key){if(key==='potionsHp')return{hp:.5,mp:0};if(key==='potionsMp')return{hp:0,mp:.5};if(/^fruit:[1-9]$/.test(key||'')){const rate=Number(key.slice(6))*.1;return{hp:rate,mp:rate};}if(typeof key==='string'&&key.startsWith('crop:')&&Object.hasOwn(CROP_USES103,key.slice(5)))return CROP_USES103[key.slice(5)];return null;}
+export function recoveryStock104(s,key){if(!recoverySpec104(key))return 0;const n=key.startsWith('fruit:')?s.inventory?.devilFruit?.[key.slice(6)]:key.startsWith('crop:')?s.inventory?.herbs?.[key.slice(5)]:s.inventory?.[key];return Number.isSafeInteger(n)&&n>0?n:0;}
+export function recoveryLabel104(key){return key==='potionsHp'?'Bình HP':key==='potionsMp'?'Bình MP':key?.startsWith('crop:')?HERBS[key.slice(5)]?.name||'Nông sản':'Quả quỷ Lv.'+key?.slice(6);}
+export function recoveryArt104(key){return key==='potionsHp'?'loot-hp.png':key==='potionsMp'?'loot-mp.png':key?.startsWith('crop:')?herbArtwork86(key.slice(5)):'devil-fruit.png';}
+export function availableRecovery104(s){return['potionsHp','potionsMp',...Array.from({length:9},(_,i)=>'fruit:'+(i+1)),...Object.keys(CROP_USES103).map(id=>'crop:'+id)].filter(key=>recoveryStock104(s,key)>0);}

@@ -2878,8 +2878,88 @@
     }
   }
 
+  // js/cropUse103.js
+  var CROP_USES103 = Object.freeze({ huyet_nguyet: { hp: 0.2, mp: 0, petXp: 250 }, nam_tim: { hp: 0, mp: 0.2, petXp: 400 }, hoa_bang: { hp: 0.15, mp: 0.15, petXp: 600 } });
+  function useCrop103(s, id, petUid = null, now = Date.now()) {
+    const fruit = /^fruit:[1-9]$/.test(id || ""), field = fruit ? id.slice(6) : id, spec = fruit ? { hp: Number(field) * 0.1, mp: Number(field) * 0.1, petXp: Number(field) * 300 } : Object.hasOwn(CROP_USES103, id) ? CROP_USES103[id] : null, stock = fruit ? s.inventory?.devilFruit : s.inventory?.herbs;
+    if (!spec || !Number.isSafeInteger(stock?.[field]) || stock[field] < 1) return false;
+    if (petUid) {
+      const pet = s.pets?.find((p) => p.uid === petUid);
+      if (!pet || ensurePet(pet).level >= PET_MAX_LEVEL) return false;
+      stock[field]--;
+      grantPetXP(pet, spec.petXp);
+      pet.lastCropFed103 = now;
+      s.statsDirty = true;
+      return { pet: true, xp: spec.petXp };
+    }
+    if (!(s.hp > 0) || !s.derived) return false;
+    const maxHp = s.derived.maxHp, maxMp = s.derived.maxMp, hp = spec.hp ? maxHp * spec.hp : 0, mp = spec.mp ? maxMp * spec.mp : 0;
+    if ((!hp || s.hp >= maxHp) && (!mp || s.mp >= maxMp)) return false;
+    stock[field]--;
+    if (fruit) s.devilFruitUsed = (s.devilFruitUsed || 0) + 1;
+    s.hp = Math.min(maxHp, s.hp + hp);
+    s.mp = Math.min(maxMp, s.mp + mp);
+    return { pet: false };
+  }
+  function feedFarmPets103(s, now = Date.now()) {
+    if (!s.farm?.gardenerFeedPets) return false;
+    let changed = false;
+    const ids = [.../* @__PURE__ */ new Set([...s.farm.pasturePetUids || [], ...(s.pets || []).filter((p) => p.uid !== s.activePetUid).map((p) => p.uid)])];
+    for (const uid of ids) {
+      const pet = s.pets.find((p) => p.uid === uid);
+      if (!pet || ensurePet(pet).level >= PET_MAX_LEVEL || now - (pet.lastCropFed103 || 0) < 3e4) continue;
+      const food = Object.keys(CROP_USES103).find((id) => s.inventory.herbs[id] > 0) || (s.farm.gardenerFeedFruit ? Array.from({ length: 9 }, (_, i) => "fruit:" + (i + 1)).find((key2) => s.inventory.devilFruit?.[key2.slice(6)] > 0) : null);
+      if (food && useCrop103(s, food, uid, now)) changed = true;
+    }
+    return changed;
+  }
+
+  // js/materialArtwork86.js
+  function stoneArtwork86(level = 1) {
+    const n = Number(level);
+    return `material86-stone-${Number.isInteger(n) && n >= 1 && n <= 9 ? n : 1}.png`;
+  }
+  var herbs86 = /* @__PURE__ */ new Set(["huyet_nguyet", "nam_tim", "hoa_bang"]);
+  function herbArtwork86(id, seed = false) {
+    return herbs86.has(id) ? `material86-${seed ? "seed" : "herb"}-${id}.png` : seed ? "item-seeds.png" : "item-herbs.png";
+  }
+  function stackArtwork86(key2) {
+    const [group, id] = String(key2).split(".");
+    if (group === "stones") return stoneArtwork86(1);
+    if (group === "stoneTiers") return stoneArtwork86(id);
+    if (group === "herbs" || group === "seeds") return herbArtwork86(id, group === "seeds");
+    if (group === "devilFruit") return "devil-fruit.png";
+    return { potionsHp: "loot-hp.png", potionsMp: "loot-mp.png", xpScrolls: "item-xp-scroll.png" }[key2] || "feature93-inventory.png";
+  }
+
+  // js/recoveryItems104.js
+  function recoverySpec104(key2) {
+    if (key2 === "potionsHp") return { hp: 0.5, mp: 0 };
+    if (key2 === "potionsMp") return { hp: 0, mp: 0.5 };
+    if (/^fruit:[1-9]$/.test(key2 || "")) {
+      const rate = Number(key2.slice(6)) * 0.1;
+      return { hp: rate, mp: rate };
+    }
+    if (typeof key2 === "string" && key2.startsWith("crop:") && Object.hasOwn(CROP_USES103, key2.slice(5))) return CROP_USES103[key2.slice(5)];
+    return null;
+  }
+  function recoveryStock104(s, key2) {
+    if (!recoverySpec104(key2)) return 0;
+    const n = key2.startsWith("fruit:") ? s.inventory?.devilFruit?.[key2.slice(6)] : key2.startsWith("crop:") ? s.inventory?.herbs?.[key2.slice(5)] : s.inventory?.[key2];
+    return Number.isSafeInteger(n) && n > 0 ? n : 0;
+  }
+  function recoveryLabel104(key2) {
+    return key2 === "potionsHp" ? "B\xECnh HP" : key2 === "potionsMp" ? "B\xECnh MP" : key2?.startsWith("crop:") ? HERBS[key2.slice(5)]?.name || "N\xF4ng s\u1EA3n" : "Qu\u1EA3 qu\u1EF7 Lv." + key2?.slice(6);
+  }
+  function recoveryArt104(key2) {
+    return key2 === "potionsHp" ? "loot-hp.png" : key2 === "potionsMp" ? "loot-mp.png" : key2?.startsWith("crop:") ? herbArtwork86(key2.slice(5)) : "devil-fruit.png";
+  }
+  function availableRecovery104(s) {
+    return ["potionsHp", "potionsMp", ...Array.from({ length: 9 }, (_, i) => "fruit:" + (i + 1)), ...Object.keys(CROP_USES103).map((id) => "crop:" + id)].filter((key2) => recoveryStock104(s, key2) > 0);
+  }
+
   // js/itemActions.js
-  var recoveryKey85 = (key2) => typeof key2 === "string" && /^(potionsHp|potionsMp|fruit:[1-9])$/.test(key2);
+  var recoveryKey85 = (key2) => !!recoverySpec104(key2);
   function ensureRecoverySlots85(s) {
     const slots = Array.isArray(s.itemSlots) ? s.itemSlots : [];
     s.itemSlots = [0, 1].map((i) => recoveryKey85(slots[i]) ? slots[i] : i === 0 ? "potionsHp" : "potionsMp");
@@ -2889,15 +2969,15 @@
     if (!recoveryKey85(key2) || !["hero", "ifrit", "zegion"].includes(kind)) return false;
     const d = kind === "hero" ? s : kind === "ifrit" ? s.disciple : s.secondDisciple;
     if (!d || kind !== "hero" && !d.unlocked || !Number.isFinite(d.hp) || d.hp <= 0 || d.deadUntil > Date.now()) return false;
-    const fruit = key2.startsWith("fruit:"), lv = Number(key2.split(":")[1]), stock2 = fruit ? s.inventory?.devilFruit : s.inventory, field = fruit ? lv : key2;
-    if (!stock2 || !Number.isInteger(stock2[field]) || stock2[field] <= 0) return false;
-    const maxHp = kind === "hero" ? s.derived?.maxHp : d.maxHp || 50, maxMp = kind === "hero" ? s.derived?.maxMp : d.maxMp || 50, hp = fruit || key2 === "potionsHp", mp = fruit || key2 === "potionsMp";
+    const spec = recoverySpec104(key2), fruit = key2.startsWith("fruit:"), crop = key2.startsWith("crop:"), stock = fruit ? s.inventory?.devilFruit : crop ? s.inventory?.herbs : s.inventory, field = fruit ? key2.slice(6) : crop ? key2.slice(5) : key2;
+    if (!recoveryStock104(s, key2)) return false;
+    const maxHp = kind === "hero" ? s.derived?.maxHp : d.maxHp || 50, maxMp = kind === "hero" ? s.derived?.maxMp : d.maxMp || 50, hp = spec.hp > 0, mp = spec.mp > 0;
     if (hp && (!Number.isFinite(maxHp) || maxHp <= 0) || mp && (!Number.isFinite(maxMp) || maxMp <= 0)) return false;
     if ((!hp || d.hp >= maxHp) && (!mp || (d.mp ?? maxMp) >= maxMp)) return false;
-    stock2[field]--;
+    stock[field]--;
     if (fruit) s.devilFruitUsed = (s.devilFruitUsed || 0) + 1;
-    if (hp) d.hp = Math.min(maxHp, Math.round((d.hp + maxHp * (fruit ? lv * 0.1 : 0.5)) * 1e6) / 1e6);
-    if (mp) d.mp = Math.min(maxMp, Math.round(((d.mp ?? maxMp) + maxMp * (fruit ? lv * 0.1 : 0.5)) * 1e6) / 1e6);
+    if (hp) d.hp = Math.min(maxHp, Math.round((d.hp + maxHp * spec.hp) * 1e6) / 1e6);
+    if (mp) d.mp = Math.min(maxMp, Math.round(((d.mp ?? maxMp) + maxMp * spec.mp) * 1e6) / 1e6);
     if (persist) saveState(s);
     return true;
   }
@@ -2930,38 +3010,38 @@
     dock.after(bar);
     const refresh = () => {
       bar.querySelectorAll("[data-item-slot]").forEach((b) => {
-        const key2 = s.itemSlots[Number(b.dataset.itemSlot)], fruit = key2.startsWith("fruit:"), stock2 = Number(fruit ? s.inventory.devilFruit?.[key2.split(":")[1]] : s.inventory[key2]) || 0;
-        const image = b.querySelector("img"), src = "assets/painted/" + (key2 === "potionsHp" ? "loot-hp.png" : key2 === "potionsMp" ? "loot-mp.png" : "devil-fruit.png");
+        const key2 = s.itemSlots[Number(b.dataset.itemSlot)], stock = recoveryStock104(s, key2), image = b.querySelector("img"), src = "assets/painted/" + recoveryArt104(key2), label = recoveryLabel104(key2);
         if (image.getAttribute("src") !== src) image.src = src;
         b.dataset.recoveryKey = key2;
-        b.setAttribute("aria-label", key2 === "potionsHp" ? "D\xF9ng b\xECnh HP" : key2 === "potionsMp" ? "D\xF9ng b\xECnh MP" : "D\xF9ng qu\u1EA3 h\u1ED3i ph\u1EE5c");
-        b.dataset.stock = stock2;
-        b.querySelector(".item-stock").textContent = stock2;
-        b.classList.toggle("empty", stock2 === 0);
-        b.title = (key2 === "potionsHp" ? "B\xECnh HP" : key2 === "potionsMp" ? "B\xECnh MP" : "Qu\u1EA3 h\u1ED3i ph\u1EE5c") + " \xB7 C\xF2n " + stock2 + " \xB7 B\u1EA5m \u0111\u1EC3 d\xF9ng";
+        b.setAttribute("aria-label", "D\xF9ng " + label.charAt(0).toLocaleLowerCase("vi") + label.slice(1));
+        b.dataset.stock = stock;
+        b.querySelector(".item-stock").textContent = stock;
+        b.classList.toggle("empty", stock === 0);
+        b.title = label + " \xB7 C\xF2n " + stock + " \xB7 B\u1EA5m \u0111\u1EC3 d\xF9ng";
       });
     };
     const paint2 = () => {
-      bar.innerHTML = s.itemSlots.map((key2, i) => `<button data-item-slot="${i}" title="B\u1EA5m \u0111\u1EC3 d\xF9ng; b\u1EA5m chu\u1ED9t ph\u1EA3i \u0111\u1EC3 \u0111\u1ED5i v\u1EADt ph\u1EA9m"><img src="assets/painted/${key2 === "potionsHp" ? "loot-hp.png" : key2 === "potionsMp" ? "loot-mp.png" : "devil-fruit.png"}" alt=""><span class="item-stock"></span></button>`).join("");
-      bar.querySelectorAll("button").forEach((b) => {
-        const i = Number(b.dataset.itemSlot), key2 = s.itemSlots[i];
-        b.setAttribute("aria-label", key2 === "potionsHp" ? "D\xF9ng b\xECnh HP" : key2 === "potionsMp" ? "D\xF9ng b\xECnh MP" : "D\xF9ng qu\u1EA3 h\u1ED3i ph\u1EE5c");
+      bar.replaceChildren();
+      s.itemSlots.forEach((key2, i) => {
+        const b = document.createElement("button");
+        b.dataset.itemSlot = i;
+        b.innerHTML = '<img alt=""><span class="item-stock"></span>';
         b.onclick = (e) => {
           e.preventDefault();
           e.stopPropagation();
-          const key3 = s.itemSlots[i], ok = useRecoveryItem(s, key3);
+          const current = s.itemSlots[i], ok = useRecoveryItem(s, current);
           if (ok) {
             b.classList.remove("item-used");
             void b.offsetWidth;
             b.classList.add("item-used");
             setTimeout(() => b.classList.remove("item-used"), 280);
-            addLog(s, key3 === "potionsHp" ? "\u0110\xE3 d\xF9ng b\xECnh HP." : key3 === "potionsMp" ? "\u0110\xE3 d\xF9ng b\xECnh MP." : "\u0110\xE3 d\xF9ng qu\u1EA3 h\u1ED3i ph\u1EE5c.");
-          } else addLog(s, Number(b.dataset.stock) <= 0 ? "\u0110\xE3 h\u1EBFt v\u1EADt ph\u1EA9m h\u1ED3i ph\u1EE5c." : s.hp <= 0 ? "Kh\xF4ng th\u1EC3 d\xF9ng khi \u0111\xE3 ch\u1EBFt." : "HP/MP t\u01B0\u01A1ng \u1EE9ng \u0111\xE3 \u0111\u1EA7y.");
+            addLog(s, "\u0110\xE3 d\xF9ng " + recoveryLabel104(current) + ".");
+          } else addLog(s, recoveryStock104(s, current) <= 0 ? "\u0110\xE3 h\u1EBFt v\u1EADt ph\u1EA9m h\u1ED3i ph\u1EE5c." : s.hp <= 0 ? "Kh\xF4ng th\u1EC3 d\xF9ng khi \u0111\xE3 ch\u1EBFt." : "HP/MP t\u01B0\u01A1ng \u1EE9ng \u0111\xE3 \u0111\u1EA7y.");
           refresh();
         };
         b.oncontextmenu = (e) => {
           e.preventDefault();
-          const choices = ["potionsHp", "potionsMp", ...Object.entries(s.inventory.devilFruit || {}).filter(([, n]) => n > 0).map(([lv]) => "fruit:" + lv)];
+          const choices = [.../* @__PURE__ */ new Set(["potionsHp", "potionsMp", ...availableRecovery104(s)])];
           s.itemSlots[i] = choices[(choices.indexOf(s.itemSlots[i]) + 1) % choices.length];
           saveState(s);
           paint2();
@@ -2970,12 +3050,13 @@
         b.ondrop = (e) => {
           e.preventDefault();
           const key3 = e.dataTransfer.getData("vex-item");
-          if (/^(potionsHp|potionsMp|fruit:[1-9])$/.test(key3)) {
+          if (recoveryKey85(key3)) {
             s.itemSlots[i] = key3;
             saveState(s);
             paint2();
           }
         };
+        bar.append(b);
       });
       refresh();
     };
@@ -3015,6 +3096,27 @@
         saveState(s);
         paint2();
       });
+      if (key2?.startsWith("fruit:")) {
+        const pets = (s.pets || []).filter((p) => (p.level || 1) < 9);
+        if (pets.length) {
+          const select = document.createElement("select");
+          select.setAttribute("aria-label", "Pet nh\u1EADn qu\u1EA3");
+          pets.forEach((p) => {
+            const option = document.createElement("option");
+            option.value = p.uid;
+            option.textContent = p.name + " \xB7 Lv." + (p.level || 1);
+            select.append(option);
+          });
+          menu.append(select);
+          action("Cho pet \u0103n qu\u1EA3", () => {
+            if (useCrop103(s, key2, select.value)) {
+              recalcVitality(s, false);
+              saveState(s);
+              ui2.renderModal(s, world2);
+            }
+          });
+        }
+      }
       action("V\u1EE9t b\u1ECF 1", () => {
         if (b.dataset.equipHero) s.gearBag = s.gearBag.filter((g) => g.uid !== b.dataset.equipHero);
         else if (key2?.startsWith("fruit:")) s.inventory.devilFruit[key2.split(":")[1]] = Math.max(0, (s.inventory.devilFruit[key2.split(":")[1]] || 0) - 1);
@@ -3025,6 +3127,8 @@
       action("\u0110\xF3ng", () => {
       });
       document.body.append(menu);
+      const bounds = menu.getBoundingClientRect();
+      menu.style.top = Math.max(8, Math.min(innerHeight - bounds.height - 8, e.clientY)) + "px";
     }, true);
     const game = document.getElementById("game-canvas");
     game.ondragover = (e) => e.preventDefault();
@@ -3057,32 +3161,14 @@
         b.draggable = true;
         b.ondragstart = (e) => e.dataTransfer.setData("vex-companion-gear", b.dataset.cequip);
       });
-      body.querySelectorAll("[data-use-potion],[data-fruit],[data-equip-hero]").forEach((b) => {
+      body.querySelectorAll("[data-use-potion],[data-fruit],[data-equip-hero],[data-crop103]").forEach((b) => {
         b.draggable = true;
         b.ondragstart = (e) => {
           if (b.dataset.equipHero) e.dataTransfer.setData("vex-gear", b.dataset.equipHero);
-          else e.dataTransfer.setData("vex-item", b.dataset.fruit ? "fruit:" + b.dataset.fruit : "potions" + b.dataset.usePotion);
+          else e.dataTransfer.setData("vex-item", b.dataset.fruit ? "fruit:" + b.dataset.fruit : b.dataset.crop103 ? "crop:" + b.dataset.crop103 : "potions" + b.dataset.usePotion);
         };
       });
     }).observe(body, { childList: true, subtree: true });
-  }
-
-  // js/materialArtwork86.js
-  function stoneArtwork86(level = 1) {
-    const n = Number(level);
-    return `material86-stone-${Number.isInteger(n) && n >= 1 && n <= 9 ? n : 1}.png`;
-  }
-  var herbs86 = /* @__PURE__ */ new Set(["huyet_nguyet", "nam_tim", "hoa_bang"]);
-  function herbArtwork86(id, seed = false) {
-    return herbs86.has(id) ? `material86-${seed ? "seed" : "herb"}-${id}.png` : seed ? "item-seeds.png" : "item-herbs.png";
-  }
-  function stackArtwork86(key2) {
-    const [group, id] = String(key2).split(".");
-    if (group === "stones") return stoneArtwork86(1);
-    if (group === "stoneTiers") return stoneArtwork86(id);
-    if (group === "herbs" || group === "seeds") return herbArtwork86(id, group === "seeds");
-    if (group === "devilFruit") return "devil-fruit.png";
-    return { potionsHp: "loot-hp.png", potionsMp: "loot-mp.png", xpScrolls: "item-xp-scroll.png" }[key2] || "feature93-inventory.png";
   }
 
   // js/itemShop.js
@@ -3137,15 +3223,16 @@
 
   // js/autoRecovery95.js
   var clocks = /* @__PURE__ */ new WeakMap();
-  var stock = (s, key2) => typeof key2 !== "string" ? 0 : key2.startsWith("fruit:") ? s.inventory?.devilFruit?.[key2.split(":")[1]] || 0 : s.inventory?.[key2] || 0;
   function recoveryChoice95(s, type, ratio, threshold) {
-    const assigned = s.itemSlots?.[type === "Hp" ? 0 : 1], potion = "potions" + type;
-    if ((assigned === potion || /^fruit:[1-9]$/.test(assigned || "")) && stock(s, assigned) > 0) return assigned;
-    if (stock(s, potion) > 0) return potion;
-    const fruit = Object.entries(s.inventory?.devilFruit || {}).filter(([lv, n]) => Number.isInteger(+lv) && +lv >= 1 && +lv <= 9 && n > 0).map(([lv]) => +lv).sort((a, b) => a - b);
-    if (!fruit.length) return null;
-    const need = Math.min(0.9, Math.max(0.1, threshold - ratio + 0.15));
-    return "fruit:" + (fruit.find((lv) => lv / 10 >= need) || fruit.at(-1));
+    const assigned = s.itemSlots?.[type === "Hp" ? 0 : 1], potion = "potions" + type, stat = type.toLowerCase();
+    if (recoverySpec104(assigned)?.[stat] > 0 && recoveryStock104(s, assigned) > 0) return assigned;
+    if (recoveryStock104(s, potion) > 0) return potion;
+    const fruit = Array.from({ length: 9 }, (_, i) => i + 1).filter((lv) => recoveryStock104(s, "fruit:" + lv) > 0);
+    if (fruit.length) {
+      const need = Math.min(0.9, Math.max(0.1, threshold - ratio + 0.15));
+      return "fruit:" + (fruit.find((lv) => lv / 10 >= need) || fruit.at(-1));
+    }
+    return availableRecovery104(s).filter((key2) => key2.startsWith("crop:") && recoverySpec104(key2)[stat] > 0).sort((a, b) => Number(recoverySpec104(a)[stat === "hp" ? "mp" : "hp"] > 0) - Number(recoverySpec104(b)[stat === "hp" ? "mp" : "hp"] > 0))[0] || null;
   }
   function tickAutoRecovery95(s, dt) {
     if (!(s.hp > 0) || !Number.isFinite(dt) || dt <= 0) return [];
@@ -3176,7 +3263,7 @@
       if (!key2 || !useRecoveryItem(s, key2, "hero", false)) continue;
       ensureRecoverySlots85(s);
       s.itemSlots[type === "Hp" ? 0 : 1] = key2;
-      addLog(s, (bought ? "T\u1EF1 mua v\xE0 d\xF9ng " : "T\u1EF1 d\xF9ng ") + (key2 === "potionsHp" ? "b\xECnh HP" : key2 === "potionsMp" ? "b\xECnh MP" : "qu\u1EA3 qu\u1EF7 Lv." + key2.split(":")[1]));
+      addLog(s, (bought ? "T\u1EF1 mua v\xE0 d\xF9ng " : "T\u1EF1 d\xF9ng ") + recoveryLabel104(key2));
       out.push({ type, key: key2, bought });
       saveRewards91(s);
     }
@@ -3184,7 +3271,7 @@
   }
 
   // js/gameSettings90.js
-  var recoveryOptions = [["autoRecoveryHp", "T\u1EF1 d\xF9ng v\u1EADt ph\u1EA9m h\u1ED3i HP", "Ho\u1EA1t \u0111\u1ED9ng \u0111\u1ED9c l\u1EADp v\u1EDBi \u0111\u1EC7 t\u1EED, theo ng\u01B0\u1EE1ng HP b\xEAn d\u01B0\u1EDBi."], ["autoRecoveryMp", "T\u1EF1 d\xF9ng v\u1EADt ph\u1EA9m h\u1ED3i MP", "H\u1EBFt lo\u1EA1i \u0111ang g\xE1n s\u1EBD ch\u1ECDn b\xECnh ho\u1EB7c qu\u1EA3 c\xF2n trong t\xFAi."], ["autoBuyRecovery", "T\u1EF1 mua b\xECnh khi kh\xF4ng c\xF2n v\u1EADt ph\u1EA9m", "Mua 1 b\xECnh HP/MP gi\xE1 80 v\xE0ng r\u1ED3i d\xF9ng ngay; ch\u1EC9 \xE1p d\u1EE5ng cho m\u1EE5c t\u1EF1 d\xF9ng \u0111\xE3 b\u1EADt."]];
+  var recoveryOptions = [["autoRecoveryHp", "T\u1EF1 d\xF9ng v\u1EADt ph\u1EA9m h\u1ED3i HP", "Ho\u1EA1t \u0111\u1ED9ng \u0111\u1ED9c l\u1EADp v\u1EDBi \u0111\u1EC7 t\u1EED, theo ng\u01B0\u1EE1ng HP b\xEAn d\u01B0\u1EDBi."], ["autoRecoveryMp", "T\u1EF1 d\xF9ng v\u1EADt ph\u1EA9m h\u1ED3i MP", "H\u1EBFt lo\u1EA1i \u0111ang g\xE1n s\u1EBD ch\u1ECDn b\xECnh, qu\u1EA3 ho\u1EB7c n\xF4ng s\u1EA3n h\u1ED3i \u0111\xFAng ch\u1EC9 s\u1ED1 c\xF2n trong t\xFAi."], ["autoBuyRecovery", "T\u1EF1 mua b\xECnh khi kh\xF4ng c\xF2n v\u1EADt ph\u1EA9m", "Mua 1 b\xECnh HP/MP gi\xE1 80 v\xE0ng r\u1ED3i d\xF9ng ngay; ch\u1EC9 \xE1p d\u1EE5ng cho m\u1EE5c t\u1EF1 d\xF9ng \u0111\xE3 b\u1EADt."]];
   var options = [["compactEffects", "G\u1ECDn hi\u1EC7u \u1EE9ng chi\u1EBFn \u0111\u1EA5u", "G\u1ED9p s\u1ED1 s\xE1t th\u01B0\u01A1ng g\u1EA7n nhau \u0111\u1EC3 gi\u1EEF r\xF5 nh\xE2n v\u1EADt v\xE0 m\u1EE5c ti\xEAu."], ["companionLoot", "\u0110\u1EC7 t\u1EED t\u1EF1 nh\u1EB7t v\u1EADt ph\u1EA9m", "\u0110\u1EC7 t\u1EED \u0111ang ho\u1EA1t \u0111\u1ED9ng s\u1EBD h\xFAt v\u1EADt ph\u1EA9m g\u1EA7n \u0111\u01B0\u1EDDng \u0111i."], ["edgeTravel", "T\u1EF1 sang map khi \u0111i s\xE1t m\xE9p", "T\u1EAFt \u0111\u1EC3 \u1EDF l\u1EA1i map hi\u1EC7n t\u1EA1i. \u0110\xE1 d\u1ECBch chuy\u1EC3n v\u1EABn s\u1EED d\u1EE5ng b\xECnh th\u01B0\u1EDDng."], ["damageNumbers", "Hi\u1EC7n s\u1ED1 s\xE1t th\u01B0\u01A1ng", "Ch\u1EC9 thay \u0111\u1ED5i c\xE1ch hi\u1EC3n th\u1ECB, kh\xF4ng thay \u0111\u1ED5i s\xE1t th\u01B0\u01A1ng."], ["supportHp", "\u0110\u1EC7 t\u1EED t\u1EF1 d\xF9ng b\xECnh HP cho s\u01B0 ph\u1EE5", "C\u1EA7n \u0111\u1EC7 t\u1EED \u0111ang ho\u1EA1t \u0111\u1ED9ng v\xE0 c\xF3 b\xECnh trong h\xE0nh trang."], ["supportMp", "\u0110\u1EC7 t\u1EED t\u1EF1 d\xF9ng b\xECnh MP cho s\u01B0 ph\u1EE5", "Kh\xF4ng d\xF9ng b\xECnh khi \u0111\u1EC7 t\u1EED \u0111ang ngh\u1EC9, h\u1EE3p th\u1EC3 ho\u1EB7c ch\u1EDD h\u1ED3i sinh."]];
   function gameOption90(s, key2) {
     if (recoveryOptions.some(([id]) => id === key2)) return s.gameSettings?.[key2] === true;
@@ -3488,41 +3575,6 @@
   var critNumFx = Object.freeze({ id: "critNumFx" });
   var levelUpFx = Object.freeze({ id: "levelUpFx" });
 
-  // js/cropUse103.js
-  var CROP_USES103 = Object.freeze({ huyet_nguyet: { hp: 0.2, mp: 0, petXp: 250 }, nam_tim: { hp: 0, mp: 0.2, petXp: 400 }, hoa_bang: { hp: 0.15, mp: 0.15, petXp: 600 } });
-  function useCrop103(s, id, petUid = null, now = Date.now()) {
-    const spec = CROP_USES103[id], stock2 = s.inventory?.herbs;
-    if (!spec || !Number.isSafeInteger(stock2?.[id]) || stock2[id] < 1) return false;
-    if (petUid) {
-      const pet = s.pets?.find((p) => p.uid === petUid);
-      if (!pet || ensurePet(pet).level >= PET_MAX_LEVEL) return false;
-      stock2[id]--;
-      grantPetXP(pet, spec.petXp);
-      pet.lastCropFed103 = now;
-      s.statsDirty = true;
-      return { pet: true, xp: spec.petXp };
-    }
-    if (!(s.hp > 0) || !s.derived) return false;
-    const maxHp = s.derived.maxHp, maxMp = s.derived.maxMp, hp = spec.hp ? maxHp * spec.hp : 0, mp = spec.mp ? maxMp * spec.mp : 0;
-    if ((!hp || s.hp >= maxHp) && (!mp || s.mp >= maxMp)) return false;
-    stock2[id]--;
-    s.hp = Math.min(maxHp, s.hp + hp);
-    s.mp = Math.min(maxMp, s.mp + mp);
-    return { pet: false };
-  }
-  function feedFarmPets103(s, now = Date.now()) {
-    if (!s.farm?.gardenerFeedPets) return false;
-    let changed = false;
-    const ids = [.../* @__PURE__ */ new Set([...s.farm.pasturePetUids || [], ...(s.pets || []).filter((p) => p.uid !== s.activePetUid).map((p) => p.uid)])];
-    for (const uid of ids) {
-      const pet = s.pets.find((p) => p.uid === uid);
-      if (!pet || ensurePet(pet).level >= PET_MAX_LEVEL || now - (pet.lastCropFed103 || 0) < 3e4) continue;
-      const herb = Object.keys(CROP_USES103).find((id) => s.inventory.herbs[id] > 0);
-      if (herb && useCrop103(s, herb, uid, now)) changed = true;
-    }
-    return changed;
-  }
-
   // js/farming.js
   var WILT_OVERDUE_SEC = 86400;
   var THIEF_FINE_GOLD = 40;
@@ -3695,8 +3747,8 @@
     return { unlocked: !!f.gardenerUnlocked, planted: (f.manualPlants || 0) >= 1, tree: f.devilTree.totalHarvests >= 1, enabled: !!f.gardenerEnabled };
   }
   function gardenerSeed103(s) {
-    const choice = s.farm?.gardenerSeed || "auto", stock2 = s.inventory.seeds || {};
-    return choice === "auto" ? Object.keys(HERBS).find((k) => stock2[k] > 0) : HERBS[choice] && stock2[choice] > 0 ? choice : null;
+    const choice = s.farm?.gardenerSeed || "auto", stock = s.inventory.seeds || {};
+    return choice === "auto" ? Object.keys(HERBS).find((k) => stock[k] > 0) : HERBS[choice] && stock[choice] > 0 ? choice : null;
   }
   function tickGardener(s) {
     const g = gardenerStatus(s);
@@ -5517,7 +5569,7 @@
       const goldMul = 1;
       const goldGain = Math.max(1, Math.floor((Number(e.gold) || 1) * goldMul));
       if (Math.random() / firstBonus < (e.isBoss ? DROP_RATES.bossGold : DROP_RATES.gold)) world2.spawnDrop(e.x, e.y, "gold", goldGain, `${goldGain}V`);
-      if (Math.random() / firstBonus < (e.isBoss ? DROP_RATES.bossGear : DROP_RATES.gear)) world2.spawnDrop(e.x, e.y, "gear", rollGear({ ...world2.province, minLevel: e.level || world2.province.minLevel }), "Trang b\u1ECB");
+      if (Math.random() / firstBonus < (e.isBoss ? DROP_RATES.bossGear : DROP_RATES.gear)) world2.spawnDrop(e.x, e.y, "gear", rollGear({ ...world2.province, minLevel: e.level || world2.province?.minLevel }), "Trang b\u1ECB");
       if (Math.random() / firstBonus < (e.isBoss ? DROP_RATES.bossXpScroll : DROP_RATES.xpScroll)) world2.spawnDrop(e.x, e.y, "xpScroll", 1, "Cu\u1ED9n EXP");
       if (Math.random() / firstBonus < (e.isBoss ? DROP_RATES.bossStone : DROP_RATES.stone)) {
         const tier = Math.min(9, 1 + Math.floor((e.level || world2.province?.minLevel || 1) / 15) + (e.isBoss ? 1 : 0));
@@ -7012,8 +7064,13 @@
       const actions = document.createElement("div");
       actions.className = "crop103-actions";
       const eligible = (s.pets || []).filter((p) => (p.level || 1) < 9);
-      actions.innerHTML = `<button class="btn-sm primary" data-crop-hero103>D\xF9ng cho s\u01B0 ph\u1EE5</button><select aria-label="Pet nh\u1EADn n\xF4ng s\u1EA3n">${eligible.map((p) => `<option value="${esc4(p.uid)}">${esc4(p.name)} \xB7 Lv.${p.level || 1}</option>`).join("") || "<option>Ch\u01B0a c\xF3 pet c\u1EA7n EXP</option>"}</select><button class="btn-sm" data-crop-pet103 ${eligible.length ? "" : "disabled"}>Cho pet \u0103n</button>`;
+      actions.innerHTML = `<button class="btn-sm" data-crop-slot104="0">G\xE1n \xF4 HP</button><button class="btn-sm" data-crop-slot104="1">G\xE1n \xF4 MP</button><button class="btn-sm primary" data-crop-hero103>D\xF9ng cho s\u01B0 ph\u1EE5</button><select aria-label="Pet nh\u1EADn n\xF4ng s\u1EA3n">${eligible.map((p) => `<option value="${esc4(p.uid)}">${esc4(p.name)} \xB7 Lv.${p.level || 1}</option>`).join("") || "<option>Ch\u01B0a c\xF3 pet c\u1EA7n EXP</option>"}</select><button class="btn-sm" data-crop-pet103 ${eligible.length ? "" : "disabled"}>Cho pet \u0103n</button>`;
       aside.append(actions);
+      actions.querySelectorAll("[data-crop-slot104]").forEach((button) => button.onclick = () => {
+        ensureRecoverySlots85(s);
+        s.itemSlots[Number(button.dataset.cropSlot104)] = "crop:" + id;
+        refresh("\u0110\xE3 g\xE1n n\xF4ng s\u1EA3n v\xE0o \xF4 d\xF9ng nhanh.");
+      });
       actions.querySelector("[data-crop-hero103]").onclick = () => refresh(useCrop103(s, id) ? "\u0110\xE3 d\xF9ng n\xF4ng s\u1EA3n h\u1ED3i ph\u1EE5c HP/MP." : "HP/MP t\u01B0\u01A1ng \u1EE9ng \u0111\xE3 \u0111\u1EA7y ho\u1EB7c kh\xF4ng c\xF2n v\u1EADt ph\u1EA9m.");
       actions.querySelector("[data-crop-pet103]").onclick = () => refresh(useCrop103(s, id, actions.querySelector("select").value) ? "\u0110\xE3 cho pet \u0103n n\xF4ng s\u1EA3n." : "Kh\xF4ng th\u1EC3 cho pet \u0103n.");
     });
@@ -7039,7 +7096,11 @@
     }
     const gardener = gardenerStatus(s);
     if (ui2.farmTab === "gardener") {
-      body.innerHTML = `<section class="farm-extension gardener103"><h3>Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn</h3><p>T\u1EF1 x\u1EDBi \u0111\u1EA5t, gieo h\u1EA1t, t\u01B0\u1EDBi n\u01B0\u1EDBc, b\u1EAFt s\xE2u, thu ho\u1EA1ch v\xE0 tr\u1ED3ng l\u1EA1i. V\u1EADt ph\u1EA9m thu ho\u1EA1ch v\xE0o h\xE0nh trang; m\u1ED7i l\u1EA7n gieo d\xF9ng \u0111\xFAng m\u1ED9t h\u1EA1t trong t\xFAi.</p><p>${gardener.unlocked ? "\u0110\xE3 m\u1EDF kh\xF3a." : `M\u1EDF kh\xF3a: t\u1EF1 gieo m\u1ED9t l\u1EA7n (${gardener.planted ? "\u0111\xE3 xong" : "ch\u01B0a xong"}) v\xE0 h\xE1i c\xE2y qu\u1EF7 m\u1ED9t l\u1EA7n (${gardener.tree ? "\u0111\xE3 xong" : "ch\u01B0a xong"}).`}</p><label>H\u1EA1t t\u1EF1 gieo <select id="gardener103-seed"><option value="auto">T\u1EF1 ch\u1ECDn h\u1EA1t c\xF2n trong t\xFAi</option>${Object.values(HERBS).map((h) => `<option value="${h.id}" ${f.gardenerSeed === h.id ? "selected" : ""}>${h.name} \xB7 ${s.inventory.seeds[h.id] || 0} h\u1EA1t</option>`).join("")}</select></label><label class="gardener103-feeding"><input type="checkbox" id="gardener103-feed" ${f.gardenerFeedPets ? "checked" : ""}> T\u1EF1 cho pet \u1EDF tr\u1EA1i \u0103n n\xF4ng s\u1EA3n</label><p>\u01AFu ti\xEAn pet gi\u1EEF v\u01B0\u1EDDn, sau \u0111\xF3 pet \u0111ang ngh\u1EC9. M\u1ED7i pet \u0103n t\u1ED1i \u0111a m\u1ED9t m\xF3n m\u1ED7i 30 gi\xE2y; b\u1ECF qua pet \u0111\xE3 \u0111\u1EA1t Lv.9.</p><p id="gardener103-status">${!gardener.enabled ? "\u0110ang t\u1EAFt." : gardenerSeed103(s) ? "\u0110ang ch\u0103m s\xF3c v\u01B0\u1EDDn." : "H\u1EBFt h\u1EA1t \u0111\xE3 ch\u1ECDn; v\u1EABn ch\u0103m s\xF3c v\xE0 thu ho\u1EA1ch c\xE2y \u0111ang tr\u1ED3ng."}</p><button class="btn-sm primary" id="toggle-gardener" ${gardener.unlocked ? "" : "disabled"}>${gardener.enabled ? "T\u1EAFt t\u1EF1 l\xE0m v\u01B0\u1EDDn" : "B\u1EADt t\u1EF1 l\xE0m v\u01B0\u1EDDn"}</button><button class="btn-sm" id="gardener103-harvest">Thu ho\u1EA1ch to\xE0n b\u1ED9</button><button class="btn-sm" id="gardener103-crops">Tr\u1ED3ng tr\u1ECDt th\u1EE7 c\xF4ng</button><button class="btn-sm" id="gardener103-tree">C\xE2y Qu\u1EF7</button><p>Ch\u1ECDn m\u1ED9t lo\u1EA1i h\u1EA1t s\u1EBD ch\u1EC9 gieo lo\u1EA1i \u0111\xF3; h\u1EBFt h\u1EA1t th\xEC ch\u1EDD. Ch\u1EBF \u0111\u1ED9 t\u1EF1 ch\u1ECDn chuy\u1EC3n sang lo\u1EA1i c\xF2n trong t\xFAi. C\xE2y v\u1EABn c\u1EA7n \u0111\u1EE7 th\u1EDDi gian \u0111\u1EC3 l\u1EDBn.</p></section>`;
+      body.innerHTML = `<section class="farm-extension gardener103"><h3>Ng\u01B0\u1EDDi l\xE0m v\u01B0\u1EDDn</h3><p>T\u1EF1 x\u1EDBi \u0111\u1EA5t, gieo h\u1EA1t, t\u01B0\u1EDBi n\u01B0\u1EDBc, b\u1EAFt s\xE2u, thu ho\u1EA1ch v\xE0 tr\u1ED3ng l\u1EA1i. V\u1EADt ph\u1EA9m thu ho\u1EA1ch v\xE0o h\xE0nh trang; m\u1ED7i l\u1EA7n gieo d\xF9ng \u0111\xFAng m\u1ED9t h\u1EA1t trong t\xFAi.</p><p>${gardener.unlocked ? "\u0110\xE3 m\u1EDF kh\xF3a." : `M\u1EDF kh\xF3a: t\u1EF1 gieo m\u1ED9t l\u1EA7n (${gardener.planted ? "\u0111\xE3 xong" : "ch\u01B0a xong"}) v\xE0 h\xE1i c\xE2y qu\u1EF7 m\u1ED9t l\u1EA7n (${gardener.tree ? "\u0111\xE3 xong" : "ch\u01B0a xong"}).`}</p><label>H\u1EA1t t\u1EF1 gieo <select id="gardener103-seed"><option value="auto">T\u1EF1 ch\u1ECDn h\u1EA1t c\xF2n trong t\xFAi</option>${Object.values(HERBS).map((h) => `<option value="${h.id}" ${f.gardenerSeed === h.id ? "selected" : ""}>${h.name} \xB7 ${s.inventory.seeds[h.id] || 0} h\u1EA1t</option>`).join("")}</select></label><label class="gardener103-feeding"><input type="checkbox" id="gardener103-feed" ${f.gardenerFeedPets ? "checked" : ""}> T\u1EF1 cho pet \u1EDF tr\u1EA1i \u0103n n\xF4ng s\u1EA3n</label><label class="gardener103-feeding"><input type="checkbox" id="gardener104-fruit" ${f.gardenerFeedFruit ? "checked" : ""}> Cho ph\xE9p d\xF9ng c\u1EA3 qu\u1EA3 qu\u1EF7 khi h\u1EBFt n\xF4ng s\u1EA3n</label><p>\u01AFu ti\xEAn pet gi\u1EEF v\u01B0\u1EDDn, sau \u0111\xF3 pet \u0111ang ngh\u1EC9. M\u1ED7i pet \u0103n t\u1ED1i \u0111a m\u1ED9t m\xF3n m\u1ED7i 30 gi\xE2y; b\u1ECF qua pet \u0111\xE3 \u0111\u1EA1t Lv.9.</p><p id="gardener103-status">${!gardener.enabled ? "\u0110ang t\u1EAFt." : gardenerSeed103(s) ? "\u0110ang ch\u0103m s\xF3c v\u01B0\u1EDDn." : "H\u1EBFt h\u1EA1t \u0111\xE3 ch\u1ECDn; v\u1EABn ch\u0103m s\xF3c v\xE0 thu ho\u1EA1ch c\xE2y \u0111ang tr\u1ED3ng."}</p><button class="btn-sm primary" id="toggle-gardener" ${gardener.unlocked ? "" : "disabled"}>${gardener.enabled ? "T\u1EAFt t\u1EF1 l\xE0m v\u01B0\u1EDDn" : "B\u1EADt t\u1EF1 l\xE0m v\u01B0\u1EDDn"}</button><button class="btn-sm" id="gardener103-harvest">Thu ho\u1EA1ch to\xE0n b\u1ED9</button><button class="btn-sm" id="gardener103-crops">Tr\u1ED3ng tr\u1ECDt th\u1EE7 c\xF4ng</button><button class="btn-sm" id="gardener103-tree">C\xE2y Qu\u1EF7</button><p>Ch\u1ECDn m\u1ED9t lo\u1EA1i h\u1EA1t s\u1EBD ch\u1EC9 gieo lo\u1EA1i \u0111\xF3; h\u1EBFt h\u1EA1t th\xEC ch\u1EDD. Ch\u1EBF \u0111\u1ED9 t\u1EF1 ch\u1ECDn chuy\u1EC3n sang lo\u1EA1i c\xF2n trong t\xFAi. C\xE2y v\u1EABn c\u1EA7n \u0111\u1EE7 th\u1EDDi gian \u0111\u1EC3 l\u1EDBn.</p></section>`;
+      body.querySelector("#gardener104-fruit").onchange = (e) => {
+        f.gardenerFeedFruit = e.target.checked;
+        finish(ui2, s, world2);
+      };
       body.querySelector("#gardener103-harvest").onclick = () => {
         const r = harvestFarm103(s);
         finish(ui2, s, world2, r.plots || r.fruits ? "\u0110\xE3 thu ho\u1EA1ch " + r.plots + " \xF4 v\xE0 " + r.fruits + " qu\u1EA3 qu\u1EF7 v\xE0o h\xE0nh trang." : "Ch\u01B0a c\xF3 c\xE2y ch\xEDn \u0111\u1EC3 thu ho\u1EA1ch.");

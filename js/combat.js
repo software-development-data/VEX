@@ -319,7 +319,7 @@ export class CombatManager {
     const goldGain=Math.max(1,Math.floor((Number(e.gold)||1)*goldMul));
 
     if(Math.random()/firstBonus<(e.isBoss?DROP_RATES.bossGold:DROP_RATES.gold))world.spawnDrop(e.x,e.y,"gold",goldGain,`${goldGain}V`);
-    if(Math.random()/firstBonus<(e.isBoss?DROP_RATES.bossGear:DROP_RATES.gear))world.spawnDrop(e.x,e.y,"gear",rollGear({...world.province,minLevel:e.level||world.province.minLevel}),"Trang bị");
+    if(Math.random()/firstBonus<(e.isBoss?DROP_RATES.bossGear:DROP_RATES.gear))world.spawnDrop(e.x,e.y,"gear",rollGear({...world.province,minLevel:e.level||world.province?.minLevel}),"Trang bị");
     if(Math.random()/firstBonus<(e.isBoss?DROP_RATES.bossXpScroll:DROP_RATES.xpScroll))world.spawnDrop(e.x,e.y,"xpScroll",1,"Cuộn EXP");
     if (Math.random()/firstBonus < (e.isBoss ? DROP_RATES.bossStone : DROP_RATES.stone)) {
       const tier=Math.min(9,1+Math.floor((e.level||world.province?.minLevel||1)/15)+(e.isBoss?1:0));world.spawnDrop(e.x+8,e.y,'stone',e.isBoss?3:1,(e.isBoss?'3 ':'')+'Đá Lv.'+tier);if(world.drops?.length)world.drops.at(-1).stoneTier=tier;
